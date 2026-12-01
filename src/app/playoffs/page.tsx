@@ -7,7 +7,9 @@ import OddsTable from "./OddsTable";
 import PlayoffTabs from "./PlayoffTabs";
 import { fmtInt } from "@/lib/format";
 
-// Revalidated hourly with the layout; the numbers change once a week.
+// Rendered on every visit (three small queries), so the odds are current the moment the weekly
+// sync has written them; a cached copy would show the old week to the first visitor after it.
+export const dynamic = "force-dynamic";
 // A failed query throws, so a stale copy of the page stays up instead of an empty one.
 async function load() {
   const [latest, trend, schedule] = await Promise.all([

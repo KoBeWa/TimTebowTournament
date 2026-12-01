@@ -8,6 +8,10 @@ import StatTile from "@/components/ui/StatTile";
 import { closestToHalf, fmtPct } from "@/lib/playoffs";
 import { fmtNum } from "@/lib/format";
 
+// The home page shows the current week and the playoff race: re-rendered at least every 5 minutes
+// (the rest of the site hourly), so the weekly sync shows up soon after it ran.
+export const revalidate = 300;
+
 type Standing = { manager_id: string; reg_rank: number; wins: number; losses: number; ties: number; points_for: number };
 type Matchup = { week: number; manager_a: string; score_a: number; manager_b: string; score_b: number; is_playoff: boolean };
 
