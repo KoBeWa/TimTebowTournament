@@ -234,7 +234,7 @@ function Paths({ d }: { d: LiveOdds }) {
   const [id, setId] = useState(() => (open[0] ?? d.teams[0]).manager);
   const exact = d.exact[id];
   const live = d.status === "pre" ? undefined : Object.fromEntries(d.teams.map((t) => [t.manager, t.live]));
-  const decided = d.teams.filter((t) => !open.includes(t));
+  const decided = d.teams.filter((t) => d.exact[t.manager] && !open.includes(t));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
