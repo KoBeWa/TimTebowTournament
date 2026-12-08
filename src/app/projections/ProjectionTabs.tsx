@@ -141,7 +141,9 @@ function SeasonTable({ rows }: { rows: ProjRow[] }) {
       const decided = g.filter((r) => r.proj !== r.oppProj && r.score !== r.oppScore);
       const hit = decided.filter((r) => (r.proj > r.oppProj) === (r.score > r.oppScore)).length;
       const avgScore = mean(g.map((r) => r.score)), avgProj = mean(g.map((r) => r.proj));
-      return { season, n: g.length, share: decided.length ? hit / decided.length : null, avgScore, avgProj, diff: avgScore - avgProj };
+      // One row per manager and game: count each pairing once.
+      const games = new Set(g.map((r) => `${r.week}:${[r.manager, r.opponent].sort().join("|")}`)).size;
+      return { season, n: games, share: decided.length ? hit / decided.length : null, avgScore, avgProj, diff: avgScore - avgProj };
     });
   }, [rows]);
   return (
