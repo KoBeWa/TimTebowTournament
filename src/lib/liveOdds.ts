@@ -11,6 +11,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { CURRENT_SEASON } from "@/lib/constants";
+import type { ExactPaths, Scenarios } from "@/lib/playoffs";
 
 const LEAGUE_ID = "1321866747418001408"; // Sleeper league of the 2026 season
 const SLEEPER = "https://api.sleeper.app/v1";
@@ -47,6 +48,8 @@ export type LiveOdds = {
   teams: LiveTeam[];       // sorted by live playoff odds, best first
   // The table if every game ends as projected: after this week, and after the regular season
   standings: { week: StandingRow[]; season: StandingRow[] };
+  // Exact paths per manager from the weekly sync (only for the last few games), read against live points
+  exact: Record<string, ExactPaths>;
 };
 export type StandingRow = {
   manager: string;
@@ -111,7 +114,7 @@ function teamParams(played: Record<string, number[]>) {
 export async function liveOdds(): Promise<LiveOdds | null> {
   const season = CURRENT_SEASON;
   const [oddsQ, schedQ, playedQ] = await Promise.all([
-    supabase.from("playoff_odds").select("week, manager_id, wins, losses, ties, points_for, playoff_pct")
+    supabase.from("playoff_odds").select("week, manager_id, wins, losses, ties, points_for, playoff_pct, scenarios")
       .eq("season_year", season).order("week", { ascending: false }).limit(8),
     supabase.from("playoff_schedule").select("week, manager_id, opponent_id, proj_points").eq("season_year", season),
     supabase.from("weekly_matchups").select("week, manager_a, score_a, manager_b, score_b, is_playoff")
@@ -297,6 +300,10 @@ export async function liveOdds(): Promise<LiveOdds | null> {
     sims: SIMS,
     teams,
     standings,
+    exact: Object.fromEntries(base.flatMap((o) => {
+      const e = (o.scenarios as Scenarios | null)?.exact;
+      return e ? [[o.manager_id, e]] : [];
+    })),
   };
 }
 
