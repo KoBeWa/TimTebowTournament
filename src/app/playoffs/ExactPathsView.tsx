@@ -4,8 +4,8 @@ import { fmtPct, type ExactGame, type ExactPaths, type ExactRow } from "@/lib/pl
 
 // The exact paths of one manager: for every combination of the remaining results that matters to
 // them, in, out, or the points they need against the rivals on the cut-off line.
-// With `live` (this week's points per manager while the last week runs) every line also shows
-// where things stand right now.
+// With `live` (this week's points per manager) every line also shows where things stand right now;
+// only when the remaining games are all in this week.
 
 function gameText(me: string, g: ExactGame, w: 0 | 1) {
   const win = w === 1 ? g.a : g.b;
@@ -111,7 +111,9 @@ function Row({ me, e, row, live }: { me: string; e: ExactPaths; row: ExactRow; l
   );
 }
 
-export default function ExactPathsView({ me, exact, live }: { me: string; exact: ExactPaths; live?: Record<string, number> }) {
+export default function ExactPathsView({ me, exact, live: liveIn }: { me: string; exact: ExactPaths; live?: Record<string, number> }) {
+  // Live points are this week's only: they say nothing about margins or games of later weeks
+  const live = exact.weeks === 1 ? liveIn : undefined;
   return (
     <div className="space-y-3">
       <ul className="cell divide-y divide-border-light">

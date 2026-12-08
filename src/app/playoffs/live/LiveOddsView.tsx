@@ -226,7 +226,11 @@ function Games({ d }: { d: LiveOdds }) {
 // Exact paths of one manager, each line read against the live points of this week
 function Paths({ d }: { d: LiveOdds }) {
   const selectId = useId();
-  const open = d.teams.filter((t) => d.exact[t.manager]?.rows.some((r) => r.status !== d.exact[t.manager].rows[0].status));
+  // Open: the outcome differs between lines, or hangs on points
+  const open = d.teams.filter((t) => {
+    const rows = d.exact[t.manager]?.rows ?? [];
+    return rows.some((r) => r.status === "pts" || r.status !== rows[0].status);
+  });
   const [id, setId] = useState(() => (open[0] ?? d.teams[0]).manager);
   const exact = d.exact[id];
   const live = d.status === "pre" ? undefined : Object.fromEntries(d.teams.map((t) => [t.manager, t.live]));
