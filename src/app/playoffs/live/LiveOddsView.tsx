@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, RefreshCw } from "lucide-react";
 import Tabs from "@/components/ui/Tabs";
 import ManagerName from "@/components/ui/ManagerName";
 import { fmtNum } from "@/lib/format";
 import { fmtPct } from "@/lib/playoffs";
 import type { LiveOdds, LiveTeam, StandingRow } from "@/lib/liveOdds";
+import ExactPathsView from "../ExactPathsView";
 
 const REFRESH_MS = 60_000;
 type Payload = LiveOdds | { status: "off" } | { status: "error"; message: string };
@@ -222,6 +223,34 @@ function Games({ d }: { d: LiveOdds }) {
   );
 }
 
+// Exact paths of one manager, each line read against the live points of this week
+function Paths({ d }: { d: LiveOdds }) {
+  const selectId = useId();
+  const open = d.teams.filter((t) => d.exact[t.manager]?.rows.some((r) => r.status !== d.exact[t.manager].rows[0].status));
+  const [id, setId] = useState(() => (open[0] ?? d.teams[0]).manager);
+  const exact = d.exact[id];
+  const live = d.status === "pre" ? undefined : Object.fromEntries(d.teams.map((t) => [t.manager, t.live]));
+  const decided = d.teams.filter((t) => !open.includes(t));
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor={selectId} className="text-sm text-text-muted">Manager</label>
+        <select id={selectId} value={id} onChange={(e) => setId(e.target.value)} className="min-w-40">
+          {d.teams.map((t) => <option key={t.manager} value={t.manager}>{t.manager}</option>)}
+        </select>
+        {decided.length > 0 && (
+          <span className="text-sm text-text-muted">
+            Schon entschieden: {decided.map((t) => t.manager).join(", ")}
+          </span>
+        )}
+      </div>
+      {exact ? <ExactPathsView me={id} exact={exact} live={live} /> : (
+        <div className="cell p-5 text-sm text-text-secondary">Die genauen Wege gibt es, sobald nur noch wenige Spiele offen sind.</div>
+      )}
+    </div>
+  );
+}
+
 export default function LiveOddsView() {
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -303,6 +332,16 @@ export default function LiveOddsView() {
         <p className="mb-4 text-sm text-text-muted">Alle Teams im Vergleich, neu gerechnet aus den aktuellen Punkten und den Projektionen der noch offenen Spieler.</p>
         <Table d={live} />
       </section>
+
+      {Object.keys(live.exact).length > 0 && (
+        <section>
+          <h2 className="section-title mb-1">Wann wer reinkommt</h2>
+          <p className="mb-4 text-sm text-text-muted">
+            Jede Kombination der letzten Ergebnisse, genau durchgerechnet. Daneben, wer gerade führt und wie viele Punkte im Vergleich fehlen.
+          </p>
+          <Paths d={live} />
+        </section>
+      )}
 
       <section>
         <h2 className="section-title mb-1">Live-Tabelle</h2>

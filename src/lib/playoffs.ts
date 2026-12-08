@@ -37,7 +37,22 @@ export type ScenarioRow = {
   out_if?: { rival: string; min_wins: number; games: number; pct: number };
 };
 export type RivalGrid = { rival: string; games: number; grid: [number | null, number][][] }; // [own wins][rival wins] -> [odds, share]
-export type Scenarios = { games: number; rows: ScenarioRow[]; rivals: RivalGrid[] };
+export type Scenarios = { games: number; rows: ScenarioRow[]; rivals: RivalGrid[]; exact?: ExactPaths };
+
+// Every combination of the remaining results, worked out exactly (Scrape playoff_odds.exact_paths,
+// only for the last few games). `when[k]` is the winner of games[k]: 1 = a, 0 = b, null = either.
+// "pts": in when the manager out-scores at least `need` of `beat` over the remaining weeks, each by
+// more than `gap` points (a negative gap: may score up to that many points fewer).
+export type ExactGame = { week: number; a: string; b: string };
+export type ExactRow = {
+  when: (0 | 1 | null)[];
+  status: "in" | "out" | "pts";
+  share: number;
+  pct: number | null;
+  need?: number;
+  beat?: { rival: string; gap: number }[];
+};
+export type ExactPaths = { weeks: number; reach: number; games: ExactGame[]; rows: ExactRow[] };
 export type TrendRow = { week: number; manager_id: string; playoff_pct: number };
 export type GameRow = {
   week: number;

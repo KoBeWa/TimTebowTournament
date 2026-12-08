@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import ManagerName from "@/components/ui/ManagerName";
+import ExactPathsView from "./ExactPathsView";
 import { closestToHalf, fmtPct, type OddsRow, type RivalGrid, type RivalLimit, type ScenarioRow } from "@/lib/playoffs";
 
 // "Ritz höchstens 1 von 3 Spielen gewinnt", in the plainest words that fit
@@ -154,6 +155,14 @@ export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
             ? `Für ${id} stehen keine Hauptrunden-Spiele mehr an.`
             : "Die Szenarien erscheinen mit der nächsten wöchentlichen Berechnung."}
         </div>
+      ) : sc.exact ? (
+        <section>
+          <h2 className="section-title mb-1">Wann {id} in die Playoffs kommt</h2>
+          <p className="mb-4 text-sm text-text-muted">
+            Jede Kombination der restlichen Ergebnisse, genau durchgerechnet. Wo es am Ende an den Punkten hängt, steht der nötige Abstand dabei.
+          </p>
+          <ExactPathsView me={id} exact={sc.exact} />
+        </section>
       ) : (
         <>
           <section>
