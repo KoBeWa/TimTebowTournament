@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { getChampionsBySeason } from "@/lib/queries";
-import { SEASONS } from "@/lib/constants";
+import { CURRENT_SEASON, SEASONS } from "@/lib/constants";
+import OddsTrend from "@/app/playoffs/OddsTrend";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Crown } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -21,6 +22,7 @@ async function getSeasonData(year: number) {
     champMap,
     { data: allPlay },
     { data: luck },
+    { data: odds },
   ] = await Promise.all([
     supabase.from("seasons").select("reg_season_weeks, total_managers, playoff_teams").eq("year", year).single(),
     supabase.from("season_results").select("manager_id, reg_rank, wins, losses, ties, points_for, points_against, max_points_for, lineup_efficiency").eq("season_year", year).order("reg_rank", { ascending: true }),
@@ -28,12 +30,14 @@ async function getSeasonData(year: number) {
     getChampionsBySeason(),
     supabase.from("v_all_play").select("manager_id, ap_wins, ap_losses, ap_ties, ap_win_pct").eq("season_year", year),
     supabase.from("v_luck").select("manager_id, luck").eq("season_year", year),
+    supabase.from("playoff_odds").select("week, manager_id, playoff_pct").eq("season_year", year).order("week"),
   ]);
 
   return {
     seasonInfo, results: results ?? [], playoffs: playoffs ?? [], champs: champMap[year],
     allPlay: new Map((allPlay ?? []).map((r) => [r.manager_id, r])),
     luck: new Map((luck ?? []).map((r) => [r.manager_id, Number(r.luck)])),
+    trend: (odds ?? []).map((r) => ({ week: r.week as number, manager_id: r.manager_id as string, playoff_pct: Number(r.playoff_pct) })),
   };
 }
 
@@ -42,7 +46,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
   const year = parseInt(seasonStr);
   if (isNaN(year)) notFound();
 
-  const { seasonInfo, results, playoffs, champs, allPlay, luck } = await getSeasonData(year);
+  const { seasonInfo, results, playoffs, champs, allPlay, luck, trend } = await getSeasonData(year);
   if (!seasonInfo) notFound();
 
   const finalRank = new Map(playoffs.map((p) => [p.manager_id, p.final_rank as number]));
@@ -159,6 +163,17 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
           </table>
         </div>
       </section>
+
+      {year < CURRENT_SEASON && trend.length > 0 && (
+        <section>
+          <h2 className="section-title text-ink">Playoff-Rennen</h2>
+          <p className="mb-4 mt-1 text-xs text-text-muted">
+            Die Playoff-Chancen Woche für Woche, so wie sie damals ausgesehen hätten.
+          </p>
+          <OddsTrend trend={trend} season={year}
+            note="Nachträglich gerechnet: Saisondurchschnitte bis zur jeweiligen Woche, für die nächste Woche die Projektion der aufgestellten Spieler (ab 2018 Sleeper, davor NFL.com, soweit vorhanden)." />
+        </section>
+      )}
 
       <section>
         <h2 className="section-title mb-4 text-ink">Playoffs</h2>
