@@ -66,7 +66,8 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
     .flatMap((m) => { const v = values[m][hover]; return v == null ? [] : [{ mgr: m as string, v }]; })
     .sort((a, b) => b.v - a.v);
   const tipLeft = hover == null ? 0 : (x(hover) / W) * 100;
-  const everyLabel = Math.max(1, Math.ceil((n * 30) / (W - PAD.l - PAD.r)));
+  // Room per label ("Woche 13" needs about 60px), counted back from the last week so it always shows
+  const everyLabel = Math.max(1, Math.ceil((n * (W < 500 ? 26 : 64)) / (W - PAD.l - PAD.r)));
 
   function toggle(m: string) {
     setHidden((h) => {
@@ -106,7 +107,7 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
             ))}
             {weeks.map((w, i) => (
               <text key={w} x={x(i)} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>
-                {i % everyLabel === 0 ? (w === 0 ? "Start" : W < 500 ? w : `Woche ${w}`) : ""}
+                {(n - 1 - i) % everyLabel === 0 ? (w === 0 ? "Start" : W < 500 ? w : `Woche ${w}`) : ""}
               </text>
             ))}
             {[...visible].sort((a, b) => (a === focus ? 1 : b === focus ? -1 : 0)).map((m) => (
