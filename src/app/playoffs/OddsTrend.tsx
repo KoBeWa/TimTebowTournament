@@ -8,7 +8,9 @@ const PAD = { l: 44, r: 14, t: 12, b: 28 };
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 // Playoff odds per manager over the weeks of the season
-export default function OddsTrend({ trend, season }: { trend: TrendRow[]; season: number }) {
+export default function OddsTrend({ trend, season, note = "Die Wochen vor der aktuellen sind nur aus den Saisondurchschnitten gerechnet, ohne Projektionen." }: {
+  trend: TrendRow[]; season: number; note?: string;
+}) {
   const [focus, setFocus] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<number | null>(null);
@@ -104,7 +106,7 @@ export default function OddsTrend({ trend, season }: { trend: TrendRow[]; season
             ))}
             {weeks.map((w, i) => (
               <text key={w} x={x(i)} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>
-                {i % everyLabel === 0 ? (W < 500 ? w : `Woche ${w}`) : ""}
+                {i % everyLabel === 0 ? (w === 0 ? "Start" : W < 500 ? w : `Woche ${w}`) : ""}
               </text>
             ))}
             {[...visible].sort((a, b) => (a === focus ? 1 : b === focus ? -1 : 0)).map((m) => (
@@ -131,7 +133,7 @@ export default function OddsTrend({ trend, season }: { trend: TrendRow[]; season
             <div className={`pointer-events-none rounded-lg border border-border bg-solid px-3 py-2 text-xs ${
               W < 500 ? "mt-2 grid grid-cols-2 gap-x-4" : "absolute top-2 z-10 min-w-[10rem]"}`}
               style={W < 500 ? undefined : tipLeft > 55 ? { right: `${100 - tipLeft + 2}%` } : { left: `${tipLeft + 2}%` }}>
-              <div className="col-span-2 mb-1 text-text-muted">Nach Woche {weeks[hover]}</div>
+              <div className="col-span-2 mb-1 text-text-muted">{weeks[hover] === 0 ? "Vor der Saison" : `Nach Woche ${weeks[hover]}`}</div>
               {rows.map((r) => (
                 <div key={r.mgr} className={`flex items-center justify-between gap-4 py-0.5 ${focus && focus !== r.mgr ? "opacity-40" : ""}`}>
                   <span className="flex items-center gap-1.5 text-text-secondary">
@@ -144,9 +146,7 @@ export default function OddsTrend({ trend, season }: { trend: TrendRow[]; season
             </div>
           )}
         </div>
-        <p className="mt-2 px-1 text-xs text-text-faint">
-          Die Wochen vor der aktuellen sind nur aus den Saisondurchschnitten gerechnet, ohne Projektionen.
-        </p>
+        <p className="mt-2 px-1 text-xs text-text-faint">{note}</p>
       </div>
     </div>
   );

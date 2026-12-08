@@ -33,7 +33,7 @@ export const MANAGER_COLORS: Record<string, string> = {
 };
 
 export type NavIconName =
-  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live";
+  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live" | "projection";
 export type NavLink = { label: string; href: string; desc?: string; icon?: NavIconName };
 export type NavGroup = { label: string; icon: "calendar" | "trophy" | "users" | "shirt"; links: NavLink[] };
 
@@ -55,6 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       { label: "History", href: "/history", icon: "history", desc: "Ewige Tabelle und alle Seasons" },
       { label: "Rankings", href: "/rankings", icon: "ranking", desc: "Wer draftet, managt und coacht am besten" },
+      { label: "Projektionen", href: "/projections", icon: "projection", desc: "Wer die Projektion schlägt" },
       { label: "Trophy Room", href: "/trophies", icon: "award", desc: "Rekorde und Achievements" },
       ...(MOCK_DRAFT_OPEN ? [{ label: "Mock Draft", href: "/mock-draft", icon: "target" as const, desc: "Den NFL Draft tippen" }] : []),
     ],
