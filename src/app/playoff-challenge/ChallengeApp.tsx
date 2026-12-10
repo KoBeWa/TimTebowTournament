@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Tabs from "@/components/ui/Tabs";
 import type { PcEntry, PcGame, PcLineupRow, PcPlayer, PcTeam, PointsMap } from "@/lib/playoffChallenge";
 import MyTeam from "./MyTeam";
@@ -26,9 +27,28 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
+const LIVE_WINDOW = 5 * 60 * 60 * 1000;
+const REFRESH_MS = 60 * 1000;
+
+/** While a game is running, reload the server data (points, revealed lineups) every minute.
+ *  router.refresh keeps client state, so an unsaved lineup stays as it is. */
+function useLiveRefresh(games: PcGame[]) {
+  const router = useRouter();
+  useEffect(() => {
+    const tick = () => {
+      const now = Date.now();
+      const live = games.some((g) => !g.final && Date.parse(g.kickoff) <= now && now - Date.parse(g.kickoff) < LIVE_WINDOW);
+      if (live && document.visibilityState === "visible") router.refresh();
+    };
+    const t = setInterval(tick, REFRESH_MS);
+    return () => clearInterval(t);
+  }, [games, router]);
+}
+
 export default function ChallengeApp(data: ChallengeData) {
   const [tab, setTab] = useState<TabKey>("team");
   const [ownEntryId, setOwnEntryId] = useState<string | null>(null);
+  useLiveRefresh(data.games);
   return (
     <div className="space-y-6">
       <Tabs tabs={TABS.map((t) => ({ key: t.key, label: t.label }))} value={tab} onChange={setTab} label="Bereich" />
