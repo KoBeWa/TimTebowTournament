@@ -33,7 +33,7 @@ export const MANAGER_COLORS: Record<string, string> = {
 };
 
 export type NavIconName =
-  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live" | "projection";
+  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live" | "projection" | "challenge";
 export type NavLink = { label: string; href: string; desc?: string; icon?: NavIconName };
 export type NavGroup = { label: string; icon: "calendar" | "trophy" | "users" | "shirt"; links: NavLink[] };
 
@@ -47,6 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Playoff-Chancen", href: "/playoffs", icon: "odds", desc: "Chancen und Path to Playoffs" },
       { label: "Live-Prognose", href: "/playoffs/live", icon: "live", desc: "Playoff-Chancen während des Spieltags" },
       { label: `Tabelle ${CURRENT_SEASON}`, href: `/history/${CURRENT_SEASON}`, icon: "table", desc: "Standings und Playoffs" },
+      { label: "Playoff-Challenge", href: "/playoff-challenge", icon: "challenge", desc: "NFL-Playoffs mit eigenem Team" },
     ],
   },
   {
