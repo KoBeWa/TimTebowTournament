@@ -45,7 +45,7 @@ export function AuthPanel() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
         if (error) setError(authMessage(error.message));
         else if (data.session) setInfo("Du bist registriert und eingeloggt.");
-        else setInfo("Fast geschafft: Wir haben dir eine E-Mail geschickt. Bitte bestätige sie über den Link, danach kannst du dich einloggen.");
+        else setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon einen Account, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirect });
         if (error) setError(authMessage(error.message));
