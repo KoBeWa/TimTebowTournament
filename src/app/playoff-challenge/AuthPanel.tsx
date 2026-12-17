@@ -36,13 +36,18 @@ export function AuthPanel() {
 
   const switchMode = (m: Mode) => { setMode(m); setError(null); setInfo(null); setSignedUp(false); setResent(false); };
 
-  // The same reply whatever happens, so nobody can probe which addresses exist
+  // Supabase answers the same for known and unknown addresses; a failure here is
+  // a rate limit or network problem, so keep the button for another try
   async function resend() {
-    setResending(true);
+    setResending(true); setError(null);
     try {
-      await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${location.origin}/playoff-challenge` } });
-    } catch { /* same reply */ }
-    setResending(false); setResent(true);
+      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${location.origin}/playoff-challenge` } });
+      if (error) setError(authMessage(error.message));
+      else setResent(true);
+    } catch {
+      setError("Das hat nicht geklappt. Bitte versuche es noch einmal.");
+    }
+    setResending(false);
   }
 
   async function submit(e: React.FormEvent) {
