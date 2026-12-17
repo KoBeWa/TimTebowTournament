@@ -15,27 +15,44 @@ export function authMessage(msg: string): string {
   if (m.includes("rate limit") || m.includes("security purposes")) return "Zu viele Versuche. Bitte warte einen Moment.";
   if (m.includes("same password") || m.includes("different from the old")) return "Das neue Passwort muss sich vom alten unterscheiden.";
   if (m.includes("valid email") || m.includes("invalid format")) return "Bitte gib eine gültige E-Mail-Adresse ein.";
-  return msg;
+  return "Das hat nicht geklappt. Bitte versuche es noch einmal.";
 }
 
 const MODES: { key: "login" | "register"; label: string }[] = [
-  { key: "login", label: "Einloggen" },
   { key: "register", label: "Registrieren" },
+  { key: "login", label: "Einloggen" },
 ];
 
 export function AuthPanel() {
-  const [mode, setMode] = useState<Mode>("login");
+  const [mode, setMode] = useState<Mode>("register");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [signedUp, setSignedUp] = useState(false);
+  const [resent, setResent] = useState(false);
+  const [resending, setResending] = useState(false);
 
-  const switchMode = (m: Mode) => { setMode(m); setError(null); setInfo(null); };
+  const switchMode = (m: Mode) => { setMode(m); setError(null); setInfo(null); setSignedUp(false); setResent(false); };
+
+  // Supabase answers the same for known and unknown addresses; a failure here is
+  // a rate limit or network problem, so keep the button for another try
+  async function resend() {
+    setResending(true); setError(null);
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${location.origin}/playoff-challenge` } });
+      if (error) setError(authMessage(error.message));
+      else setResent(true);
+    } catch {
+      setError("Das hat nicht geklappt. Bitte versuche es noch einmal.");
+    }
+    setResending(false);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setError(null); setInfo(null);
+    setBusy(true); setError(null); setInfo(null); setSignedUp(false); setResent(false);
     const redirect = `${location.origin}/playoff-challenge`;
     try {
       if (mode === "login") {
@@ -45,7 +62,7 @@ export function AuthPanel() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
         if (error) setError(authMessage(error.message));
         else if (data.session) setInfo("Du bist registriert und eingeloggt.");
-        else setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon einen Account, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“.");
+        else { setSignedUp(true); setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon einen Account, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“."); }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirect });
         if (error) setError(authMessage(error.message));
@@ -58,7 +75,7 @@ export function AuthPanel() {
   }
 
   return (
-    <div className="cell max-w-md space-y-4 p-5">
+    <div className="cell w-full space-y-4 p-5">
       {mode === "forgot"
         ? <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Passwort vergessen</h2>
         : <Tabs tabs={MODES} value={mode} onChange={switchMode} label="Zugang" />}
@@ -76,8 +93,18 @@ export function AuthPanel() {
               onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
           </div>
         )}
+        {mode === "register" && !signedUp && <p className="text-sm text-text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
         {error && <p role="alert" className="text-sm text-negative">{error}</p>}
         {info && <p role="status" className="text-sm text-text-secondary">{info}</p>}
+        {signedUp && (
+          <div className="space-y-1 text-sm text-text-muted">
+            <p>Keine Mail bekommen? Schau im Spam-Ordner nach.</p>
+            {resent
+              ? <p role="status" className="text-text-secondary">Wenn die Adresse noch nicht bestätigt ist, ist die Mail unterwegs.</p>
+              : <button type="button" disabled={resending} onClick={resend}
+                  className="min-h-11 text-ink underline underline-offset-2 disabled:opacity-60">{resending ? "Einen Moment" : "Mail erneut senden"}</button>}
+          </div>
+        )}
         <button type="submit" disabled={busy} className="btn-primary">
           {busy ? "Einen Moment" : mode === "login" ? "Einloggen" : mode === "register" ? "Registrieren" : "Link senden"}
         </button>
@@ -104,7 +131,7 @@ export function RecoveryForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="cell max-w-md space-y-3 p-5">
+    <form onSubmit={submit} className="cell w-full max-w-md space-y-3 p-5">
       <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Neues Passwort setzen</h2>
       <div className="space-y-1">
         <label htmlFor="pc-newpw" className="text-sm text-text-muted">Neues Passwort</label>

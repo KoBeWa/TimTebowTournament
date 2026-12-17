@@ -69,7 +69,7 @@ export default async function PlayoffChallengePage({ searchParams }: { searchPar
   return (
     <div className="space-y-6">
       <PageHeader title="Playoff-Challenge"
-        description="Stell vor jeder Playoff-Runde dein Team auf. Wer einen Spieler Runde für Runde im Team lässt, bekommt seine Punkte verdoppelt." />
+        description="Acht Spieler pro Runde, doppelte Punkte für jeden, den du behältst." />
       <ChallengeApp season={season} serverNow={now} games={games} teams={teams} players={players}
         entries={entries} publicRows={publicRows} points={points} pointsFailed={failed} />
     </div>

@@ -54,7 +54,7 @@ export default function ChallengeApp(data: ChallengeData) {
       <Tabs tabs={TABS.map((t) => ({ key: t.key, label: t.label }))} value={tab} onChange={setTab} label="Bereich" />
       {/* All panels stay mounted so an unsaved lineup survives a tab change */}
       <div hidden={tab !== "team"}><MyTeam data={data} onEntry={setOwnEntryId} /></div>
-      <div hidden={tab !== "board"}><Leaderboard data={data} ownEntryId={ownEntryId} /></div>
+      <div hidden={tab !== "board"}><Leaderboard data={data} ownEntryId={ownEntryId} onJoin={() => setTab("team")} /></div>
       <div hidden={tab !== "rules"}><Rules /></div>
     </div>
   );
