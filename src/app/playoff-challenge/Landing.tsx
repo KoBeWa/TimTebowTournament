@@ -1,17 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { Layers, Lock, Users } from "lucide-react";
+import Link from "next/link";
 import StatTile from "@/components/ui/StatTile";
 import type { ChallengeData } from "./ChallengeApp";
-import PlayerImage from "./PlayerImage";
-import { dateKickoff } from "./shared";
-
-const POINTS = [
-  { icon: Users, text: "8 Spieler pro Runde" },
-  { icon: Layers, text: "Behalten lohnt sich: ×2, ×4, ×8" },
-  { icon: Lock, text: "Gesperrt ab Anpfiff" },
-];
+import Formation from "./Formation";
+import { Cutout } from "./PlayerImage";
+import { Ladder } from "./Rules";
+import { SLOT_LABELS, dateKickoff, lastName } from "./shared";
 
 /** Five faces: the best scorers so far, or the quarterbacks of the top seeds before any points exist */
 function featured(data: ChallengeData) {
@@ -31,53 +27,57 @@ function featured(data: ChallengeData) {
 
 export const seasonOver = (data: ChallengeData) => data.games.length > 0 && data.games.every((g) => g.final);
 
-// "Patrick Mahomes II" -> "Mahomes"
-const lastName = (name: string) => {
-  const parts = name.split(" ").filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w));
-  return parts[parts.length - 1] ?? name;
-};
-
 export default function Landing({ data, now }: { data: ChallengeData; now: number }) {
   const faces = useMemo(() => featured(data), [data]);
   const upcoming = data.games.map((g) => g.kickoff).filter((k) => Date.parse(k) > now).sort()[0];
   const noGames = data.games.length === 0;
   const over = seasonOver(data);
   return (
-    <div className="space-y-4">
-      <section className="cell-accent space-y-6 p-5 sm:p-6">
-        <p className="max-w-xl text-lg leading-snug tracking-[-0.01em] text-ink">
-          Stell in jeder Playoff-Runde dein Team aus acht NFL-Spielern auf. Wer einen Spieler Runde für Runde behält, bekommt seine Punkte verdoppelt.
-        </p>
-        <ul className="space-y-2.5">
-          {POINTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 text-sm text-text-secondary">
-              <Icon size={18} aria-hidden className="shrink-0 text-text-muted" />{text}
-            </li>
-          ))}
-        </ul>
-        {faces.length > 0 && (
-          <ul className="grid grid-cols-5 gap-2 border-t border-border pt-5 sm:gap-3">
+    <div className="min-w-0 space-y-6">
+      <section className="turf overflow-hidden rounded-[var(--radius-card)]">
+        <div className="px-4 pt-6 sm:px-8 sm:pt-8">
+          <h2 className="display-title text-3xl sm:text-4xl">Wer bleibt, zählt doppelt</h2>
+          <p className="mt-3 max-w-[54ch] text-base">
+            Stell in jeder Playoff-Runde acht NFL-Spieler auf. Behältst du einen Spieler, verdoppeln sich seine Punkte jede Runde. Jeder Spieler ist ab seinem Anpfiff gesperrt.
+          </p>
+          <Ladder className="mt-6" />
+        </div>
+        {faces.length > 0 ? (
+          <ul className="turf-mown mt-6 grid grid-cols-5 items-end border-t-4 border-accent px-1 pt-4 sm:px-5">
             {faces.map((p) => (
-              <li key={p.player_id} className="min-w-0 space-y-1.5">
-                <div className="aspect-square w-full overflow-hidden rounded-[6px] [&_img]:!size-full [&_span]:!size-full">
-                  <PlayerImage player={p} size={96} />
-                </div>
-                <p className="truncate text-xs text-text-secondary">{lastName(p.name)}</p>
+              <li key={p.player_id} className="flex min-w-0 flex-col items-center">
+                <Cutout player={p} className="h-14 sm:h-24" />
+                <p className="w-full border-t-2 border-chalk bg-turf-deep px-1 py-1.5 text-center text-xs font-bold leading-tight [overflow-wrap:anywhere] sm:text-sm">{lastName(p.name)}</p>
               </li>
             ))}
           </ul>
+        ) : (
+          <div className="mt-6 border-t border-rule">
+            <Formation label="Die acht Plätze eines Teams">
+              {(slot) => (
+                <div className="flex flex-col items-center gap-1">
+                  <span aria-hidden className="size-9 rounded-full border-2 border-dashed border-chalk sm:size-12" />
+                  <span className="text-xs font-bold sm:text-sm">{SLOT_LABELS[slot]}</span>
+                </div>
+              )}
+            </Formation>
+          </div>
         )}
-        {noGames && <p className="text-sm text-text-muted">Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt.</p>}
-        {over && <p className="text-sm text-text-secondary">Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar.</p>}
+        {(noGames || over) && (
+          <p className="border-t border-rule px-4 py-4 text-sm sm:px-8">
+            {noGames ? "Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt." : data.entries.length ? "Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar." : "Die Playoffs sind vorbei."}
+          </p>
+        )}
       </section>
       {(data.entries.length > 0 || !over) && (
-        <div className="grid max-w-md grid-cols-2 gap-3">
+        <div className="grid max-w-md grid-cols-2 gap-6">
           {data.entries.length > 0 && <StatTile label="Teams dabei" value={data.entries.length} />}
           {noGames
-            ? <StatTile label="Playoff-Start" value="Nach Woche 18" />
+            ? <StatTile label="Playoff-Start" value="Januar" hint="nach Woche 18" />
             : upcoming && <StatTile label="Nächster Anpfiff" value={dateKickoff(upcoming)} />}
         </div>
       )}
+      {noGames && <Link href={`/playoff-challenge?season=${data.season - 1}`} className="more">Playoffs {data.season - 1} ansehen</Link>}
     </div>
   );
 }

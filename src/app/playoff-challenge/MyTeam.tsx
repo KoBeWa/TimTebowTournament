@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { CURRENT_SEASON } from "@/lib/constants";
 import { groupLineups, type RoundLineups } from "@/lib/playoffChallenge";
 import { AuthPanel, RecoveryForm } from "./AuthPanel";
 import type { ChallengeData } from "./ChallengeApp";
@@ -15,6 +17,7 @@ type Entry = { id: string; name: string };
 
 export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry: (id: string | null) => void }) {
   const { season, serverNow } = data;
+  const past = season < CURRENT_SEASON;
   const router = useRouter();
 
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -76,9 +79,9 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
 
   if (!session) {
     return (
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <Landing data={data} now={now} />
-        {!seasonOver(data) && <AuthPanel />}
+        {!past && !seasonOver(data) && <AuthPanel />}
       </div>
     );
   }
@@ -88,22 +91,24 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
       {recovery && <RecoveryForm onDone={() => { setRecovery(false); }} />}
 
       {!recovery && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <span>Eingeloggt als <span className="text-ink">{session.user.email}</span></span>
-          <button type="button" className="btn" onClick={signOut}>Abmelden</button>
+          <button type="button" className="btn" onClick={signOut}>Ausloggen</button>
         </div>
       )}
 
       {loadError && (
         <div role="alert" className="cell flex flex-wrap items-center gap-3 p-4 text-sm">
-          <span className="text-negative">Das Team konnte nicht geladen werden. Bitte versuche es noch einmal.</span>
+          <span className="text-bad">Das Team konnte nicht geladen werden. Bitte versuche es noch einmal.</span>
           <button type="button" className="btn" onClick={() => void loadOwn()}>Erneut versuchen</button>
         </div>
       )}
 
       {!loadError && entry === undefined && <LineupSkeleton />}
 
-      {entry === null && <JoinForm season={season} onJoined={() => void loadOwn()} />}
+      {entry === null && (past
+        ? <p className="cell p-5">In den Playoffs {season} hattest du kein Team. <Link href="/playoff-challenge" className="more">Zur aktuellen Challenge</Link></p>
+        : <JoinForm season={season} onJoined={() => void loadOwn()} />)}
 
       {entry && (
         <LineupEditor data={data} entry={entry} saved={saved} version={version} now={now} busy={loading}
@@ -136,14 +141,14 @@ function JoinForm({ season, onJoined }: { season: number; onJoined: () => void }
     if (error) setError(friendlyError(error.message)); else onJoined();
   }
   return (
-    <form onSubmit={submit} className="cell max-w-md space-y-3 p-5">
-      <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Wie heißt dein Team?</h2>
+    <form onSubmit={submit} className="cell-accent max-w-md space-y-3 p-5">
+      <h2 className="section-title">Wie heißt dein Team?</h2>
       <div className="space-y-1">
-        <label htmlFor="pc-teamname" className="text-sm text-text-muted">Teamname (2 bis 30 Zeichen)</label>
+        <label htmlFor="pc-teamname" className="text-sm text-muted">Teamname (2 bis 30 Zeichen)</label>
         <input id="pc-teamname" name="teamname" type="text" required minLength={2} maxLength={30} autoComplete="off" value={name}
-          onChange={(e) => setName(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+          onChange={(e) => setName(e.target.value)} className="w-full" />
       </div>
-      {error && <p role="alert" className="text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Teilnehmen"}</button>
     </form>
   );

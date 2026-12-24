@@ -1,6 +1,4 @@
-Self-hosted so a build never depends on Google Fonts being reachable.
+Self-hosted fonts, so a build does not depend on Google Fonts. Both under the SIL Open Font License 1.1.
 
-- `host-grotesk-latin-variable.woff2`: Host Grotesk (variable weight), from `@fontsource-variable/host-grotesk` 5.3.0
-- `atkinson-hyperlegible-mono-latin-{400,500}-normal.woff2`: Atkinson Hyperlegible Mono, from `@fontsource/atkinson-hyperlegible-mono` 5.3.0
-
-Both are licensed under the SIL Open Font License 1.1.
+- `anybody-latin-variable.woff2`: Anybody (weight 100 to 900, width 50 to 150 %), from `@fontsource-variable/anybody`
+- `archivo-latin-variable.woff2`: Archivo (weight 100 to 900, width 62 to 125 %), from `@fontsource-variable/archivo`

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MANAGERS, MANAGER_COLORS } from "@/lib/constants";
 import Tabs from "@/components/ui/Tabs";
+import Helmet from "@/components/manager/Helmet";
 import type { MetricKey, TrendData } from "./trends";
 import { fmtInt, fmtPctPoints } from "@/lib/format";
 
@@ -13,11 +14,10 @@ const METRICS: { key: MetricKey; label: string; hint: string; format: (v: number
   { key: "winPct", label: "Siegquote", hint: "Anteil gewonnener Spiele bis zu dieser Woche", format: (v) => fmtPctPoints(v) },
   { key: "points", label: "Punkte", hint: "Punkte insgesamt", format: (v) => fmtInt(v) },
   { key: "elo", label: "Elo", hint: "Elo-Rating nach jedem Spiel", format: (v) => `${v}` },
-  { key: "titles", label: "Titel", hint: "Meisterschaften insgesamt", format: (v) => `${v}` },
+  { key: "titles", label: "Titel", hint: "Titel insgesamt", format: (v) => `${v}` },
   { key: "rank", label: "Platz", hint: "Platz in der ewigen Tabelle (Siege, dann Punkte)", format: (v) => `${v}.` },
 ];
 
-const PAD = { l: 44, r: 12, t: 12, b: 28 };
 
 function niceTicks(min: number, max: number, count = 5) {
   const span = max - min || 1;
@@ -46,7 +46,10 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const H = Math.round(Math.min(340, Math.max(240, W * 0.42)));
+  const H = Math.round(Math.min(380, Math.max(260, W * 0.42)));
+  // On wide screens every line is labelled where it ends
+  const labelled = W >= 640;
+  const PAD = { l: 44, r: labelled ? 108 : 12, t: 14, b: 28 };
 
   const m = METRICS.find((x) => x.key === metric)!;
   const values = data.series[metric];
@@ -99,6 +102,18 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
     .sort((a, b) => (metric === "rank" ? a.v - b.v : b.v - a.v));
   const tipLeft = hover == null ? 0 : (x(hover) / W) * 100;
 
+  // End labels, pushed apart so names never sit on top of each other
+  const ends = !labelled ? [] : visible.flatMap((mgr) => {
+    const i = values[mgr].findLastIndex((v) => v != null);
+    return i < 0 ? [] : [{ mgr: mgr as string, i, v: values[mgr][i]!, at: y(values[mgr][i]!) }];
+  }).sort((a, b) => a.at - b.at);
+  const slots = ends.map((e) => e.at);
+  for (let i = 1; i < slots.length; i++) slots[i] = Math.max(slots[i], slots[i - 1] + 19);
+  for (let i = slots.length - 1, max = H - PAD.b; i >= 0; i--, max -= 19) slots[i] = Math.min(slots[i], max);
+
+  // Where the Elo ratings stop, if they lag behind the games
+  const eloEnd = Math.max(-1, ...MANAGERS.map((mgr) => data.series.elo[mgr].findLastIndex((v) => v != null)));
+
   function toggle(mgr: string) {
     setHidden((h) => {
       const next = new Set(h);
@@ -108,24 +123,25 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-text-muted">{m.hint}</p>
-        <Tabs tabs={METRICS} value={metric} onChange={(k) => { setMetric(k); setHover(null); }} size="sm" label="Kennzahl" />
-      </div>
+    <section>
+      <h2 className="section-title">Der Verlauf seit 2015</h2>
+      <p className="mb-4 mt-2 max-w-[62ch] text-muted">{m.hint}. Ein Tipp auf einen Namen blendet seine Linie aus oder ein.</p>
+      <Tabs tabs={METRICS} value={metric} onChange={(k) => { setMetric(k); setHover(null); }} label="Kennzahl" />
 
-      <div className="cell p-4 sm:p-5">
+      <div className="cell mt-4 p-3 sm:p-5">
         {/* Legend: hover highlights, click shows/hides */}
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5 mb-2 px-1">
+        <div className="mb-3 grid grid-cols-4 gap-1 sm:flex sm:flex-wrap">
           {MANAGERS.map((mgr) => {
             const off = hidden.has(mgr);
             return (
-              <button key={mgr} onClick={() => toggle(mgr)}
+              <button key={mgr} type="button" onClick={() => toggle(mgr)}
                 onMouseEnter={() => setFocus(mgr)} onMouseLeave={() => setFocus(null)}
                 onFocus={() => setFocus(mgr)} onBlur={() => setFocus(null)}
                 aria-pressed={!off}
-                className={`flex min-h-11 items-center gap-1.5 px-2 text-xs ${off ? "text-text-faint line-through" : "text-text-secondary hover:text-ink"}`}>
-                <span className="inline-block h-0.5 w-4" style={{ backgroundColor: off ? "var(--color-border-strong)" : COLORS[mgr] }} />
+                className={`flex min-h-11 items-center justify-center gap-1.5 rounded-[var(--radius-card)] border px-2 text-xs sm:px-3 sm:text-sm ${
+                  off ? "border-dashed border-rule text-muted line-through" : "border-rule-2 font-semibold text-ink hover:border-ink"}`}>
+                <Helmet id={mgr} size={18} className={`max-sm:hidden ${off ? "grayscale" : ""}`} />
+                <span aria-hidden className={`h-3 w-1 shrink-0 sm:hidden ${off ? "hidden" : ""}`} style={{ backgroundColor: COLORS[mgr] }} />
                 {mgr}
               </button>
             );
@@ -138,8 +154,8 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
             {/* grid + y axis */}
             {scale.ticks.map((t) => (
               <g key={t}>
-                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-border-light)" strokeWidth={1} />
-                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
+                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
+                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-muted)">
                   {metric === "rank" ? `${t}.` : metric === "points" ? (t >= 1000 ? `${t / 1000}k` : t) : t}
                 </text>
               </g>
@@ -147,8 +163,8 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
             {/* season boundaries + x labels */}
             {seasonStarts.map((s, k) => (
               <g key={s.season}>
-                {k > 0 && <line x1={x(s.i)} x2={x(s.i)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-border-light)" strokeDasharray="2 4" />}
-                <text x={x(s.i)} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor={k === 0 ? "start" : "middle"}>
+                {k > 0 && <line x1={x(s.i)} x2={x(s.i)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-rule)" strokeDasharray="2 4" />}
+                <text x={x(s.i)} y={H - 8} fontSize={11} fill="var(--color-muted)" textAnchor={k === 0 ? "start" : "middle"}>
                   {k % labelEvery === 0 ? (W < 500 ? `'${String(s.season).slice(2)}` : s.season) : ""}
                 </text>
               </g>
@@ -159,10 +175,17 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
                 strokeWidth={focus === mgr ? 3 : 2} strokeLinejoin="round" strokeLinecap="round"
                 opacity={focus && focus !== mgr ? 0.18 : 1} />
             ))}
+            {ends.map((e, k) => (
+              <g key={e.mgr} opacity={focus && focus !== e.mgr ? 0.25 : 1}>
+                <path d={`M${x(e.i)},${y(e.v)}L${W - PAD.r + 12},${slots[k]}`} stroke={COLORS[e.mgr]} strokeWidth={1.5} strokeDasharray="1 4" strokeLinecap="round" fill="none" />
+                <g transform={`translate(${W - PAD.r + 12},${slots[k] - 9})`}><Helmet id={e.mgr} size={18} /></g>
+                <text x={W - PAD.r + 36} y={slots[k]} dominantBaseline="central" fontSize={13} fontWeight={600} fill="var(--color-ink)">{e.mgr}</text>
+              </g>
+            ))}
             {/* crosshair */}
             {hover != null && (
               <g>
-                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-text-faint)" strokeWidth={1} />
+                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-faint)" strokeWidth={1} />
                 {tooltipRows.map((r) => (
                   <circle key={r.mgr} cx={x(hover)} cy={y(r.v)} r={4} fill={COLORS[r.mgr]}
                     stroke="var(--color-paper-2)" strokeWidth={2} opacity={focus && focus !== r.mgr ? 0.25 : 1} />
@@ -174,26 +197,26 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
           </svg>
 
           {hover != null && tooltipRows.length > 0 && (
-            <div className={`pointer-events-none rounded-lg border border-border bg-solid px-3 py-2 text-xs ${
+            <div className={`pointer-events-none rounded-[var(--radius-card)] border border-rule-2 bg-paper-2 px-3 py-2 text-xs ${
               W < 500 ? "mt-2 grid grid-cols-2 gap-x-4" : "absolute top-2 z-10 min-w-[10rem]"}`}
               style={W < 500 ? undefined : tipLeft > 55 ? { right: `${100 - tipLeft + 2}%` } : { left: `${tipLeft + 2}%` }}>
-              <div className="col-span-2 mb-1 text-text-muted">{data.weeks[hover].season}, Woche {data.weeks[hover].week}</div>
+              <div className="col-span-2 mb-1 text-muted">{data.weeks[hover].season}, Woche {data.weeks[hover].week}</div>
               {tooltipRows.map((r) => (
                 <div key={r.mgr} className={`flex items-center justify-between gap-4 py-0.5 ${focus && focus !== r.mgr ? "opacity-40" : ""}`}>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
+                  <span className="flex items-center gap-1.5 text-ink-2">
                     <span className="inline-block h-2 w-[3px]" style={{ backgroundColor: COLORS[r.mgr] }} />
                     {r.mgr}
                   </span>
-                  <span className="measured text-ink">{m.format(r.v)}</span>
+                  <span className="tabular-nums text-ink">{m.format(r.v)}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
-        {metric === "elo" && (
-          <p className="mt-2 px-1 text-xs text-text-faint">Elo wird aktuell bis zur Saison 2025 berechnet.</p>
+        {metric === "elo" && eloEnd >= 0 && eloEnd < n - 1 && (
+          <p className="mt-2 px-1 text-xs text-muted">Elo ist bis {data.weeks[eloEnd].season}, Woche {data.weeks[eloEnd].week} berechnet.</p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

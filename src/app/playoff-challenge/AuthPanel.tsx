@@ -10,7 +10,7 @@ export function authMessage(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes("invalid login")) return "E-Mail oder Passwort stimmt nicht.";
   if (m.includes("not confirmed")) return "Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.";
-  if (m.includes("already registered")) return "Mit dieser E-Mail gibt es schon einen Account. Bitte logge dich ein.";
+  if (m.includes("already registered")) return "Mit dieser E-Mail gibt es schon ein Konto. Bitte logge dich ein.";
   if (m.includes("at least") && m.includes("character")) return "Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen.";
   if (m.includes("rate limit") || m.includes("security purposes")) return "Zu viele Versuche. Bitte warte einen Moment.";
   if (m.includes("same password") || m.includes("different from the old")) return "Das neue Passwort muss sich vom alten unterscheiden.";
@@ -62,11 +62,11 @@ export function AuthPanel() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
         if (error) setError(authMessage(error.message));
         else if (data.session) setInfo("Du bist registriert und eingeloggt.");
-        else { setSignedUp(true); setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon einen Account, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“."); }
+        else { setSignedUp(true); setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon ein Konto, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“."); }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirect });
         if (error) setError(authMessage(error.message));
-        else setInfo("Wenn es zu dieser E-Mail einen Account gibt, haben wir dir einen Link zum Zurücksetzen geschickt.");
+        else setInfo("Wenn es zu dieser E-Mail ein Konto gibt, haben wir dir einen Link zum Zurücksetzen geschickt.");
       }
     } catch {
       setError("Das hat nicht geklappt. Bitte versuche es noch einmal.");
@@ -75,32 +75,32 @@ export function AuthPanel() {
   }
 
   return (
-    <div className="cell w-full space-y-4 p-5">
+    <div className="cell-accent w-full min-w-0 space-y-4 p-5 lg:sticky lg:top-20">
       {mode === "forgot"
-        ? <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Passwort vergessen</h2>
+        ? <h2 className="section-title">Passwort vergessen</h2>
         : <Tabs tabs={MODES} value={mode} onChange={switchMode} label="Zugang" />}
       <form onSubmit={submit} className="space-y-3">
         <div className="space-y-1">
-          <label htmlFor="pc-email" className="text-sm text-text-muted">E-Mail</label>
+          <label htmlFor="pc-email" className="text-sm text-muted">E-Mail</label>
           <input id="pc-email" type="email" name="email" autoComplete="email" required value={email}
-            onChange={(e) => setEmail(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+            onChange={(e) => setEmail(e.target.value)} className="w-full" />
         </div>
         {mode !== "forgot" && (
           <div className="space-y-1">
-            <label htmlFor="pc-password" className="text-sm text-text-muted">Passwort</label>
+            <label htmlFor="pc-password" className="text-sm text-muted">Passwort</label>
             <input id="pc-password" type="password" name="password" required minLength={6}
               autoComplete={mode === "login" ? "current-password" : "new-password"} value={password}
-              onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+              onChange={(e) => setPassword(e.target.value)} className="w-full" />
           </div>
         )}
-        {mode === "register" && !signedUp && <p className="text-sm text-text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
-        {error && <p role="alert" className="text-sm text-negative">{error}</p>}
-        {info && <p role="status" className="text-sm text-text-secondary">{info}</p>}
+        {mode === "register" && !signedUp && <p className="text-sm text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
+        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+        {info && <p role="status" className="text-sm text-ink-2">{info}</p>}
         {signedUp && (
-          <div className="space-y-1 text-sm text-text-muted">
+          <div className="space-y-1 text-sm text-muted">
             <p>Keine Mail bekommen? Schau im Spam-Ordner nach.</p>
             {resent
-              ? <p role="status" className="text-text-secondary">Wenn die Adresse noch nicht bestätigt ist, ist die Mail unterwegs.</p>
+              ? <p role="status" className="text-ink-2">Wenn die Adresse noch nicht bestätigt ist, ist die Mail unterwegs.</p>
               : <button type="button" disabled={resending} onClick={resend}
                   className="min-h-11 text-ink underline underline-offset-2 disabled:opacity-60">{resending ? "Einen Moment" : "Mail erneut senden"}</button>}
           </div>
@@ -131,14 +131,14 @@ export function RecoveryForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="cell w-full max-w-md space-y-3 p-5">
-      <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Neues Passwort setzen</h2>
+    <form onSubmit={submit} className="cell-accent w-full max-w-md space-y-3 p-5">
+      <h2 className="section-title">Neues Passwort setzen</h2>
       <div className="space-y-1">
-        <label htmlFor="pc-newpw" className="text-sm text-text-muted">Neues Passwort</label>
+        <label htmlFor="pc-newpw" className="text-sm text-muted">Neues Passwort</label>
         <input id="pc-newpw" type="password" name="new-password" autoComplete="new-password" required minLength={6} value={password}
-          onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+          onChange={(e) => setPassword(e.target.value)} className="w-full" />
       </div>
-      {error && <p role="alert" className="text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Passwort speichern"}</button>
     </form>
   );

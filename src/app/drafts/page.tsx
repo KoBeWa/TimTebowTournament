@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase";
-import { LEAGUE_FOUNDED } from "@/lib/constants";
+import { SEASONS } from "@/lib/constants";
+import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import { type DraftPick } from "./DraftBrowser";
 import { type PositionData } from "./PositionStats";
 import DraftsTabs from "./DraftsTabs";
+import { cleanName } from "./shared";
+
+export const metadata = { title: "Drafts" };
 
 
 // NFL team name → abbreviation (for DST picks whose player_name IS the team name)
@@ -49,8 +53,8 @@ async function getAllData() {
 
   // ── Week-1 stats (paginated: 1106 rows > 1000 limit) ──
   const [statsPage1, statsPage2] = await Promise.all([
-    supabase.from("player_weekly_stats").select("player_id, season, team").eq("week", 1).in("player_id", gsisIds).range(0, 999),
-    supabase.from("player_weekly_stats").select("player_id, season, team").eq("week", 1).in("player_id", gsisIds).range(1000, 1999),
+    supabase.from("player_weekly_stats").select("player_id, season, team").eq("week", 1).in("player_id", gsisIds).order("player_id").order("season").range(0, 999),
+    supabase.from("player_weekly_stats").select("player_id, season, team").eq("week", 1).in("player_id", gsisIds).order("player_id").order("season").range(1000, 1999),
   ]);
 
   const allStats = [...(statsPage1.data ?? []), ...(statsPage2.data ?? [])];
@@ -72,15 +76,11 @@ async function getAllData() {
     return { ...p, team: latest ?? null };
   });
 
-  return { picks: picksWithTeam, grades: grades ?? [] };
+  return { picks: picksWithTeam.map((p) => ({ ...p, player_name: cleanName(p.player_name) })), grades: grades ?? [] };
 }
 
 function avg(arr: number[]) {
   return arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
-}
-
-function draftNumber(yr: number) {
-  return yr - LEAGUE_FOUNDED + 1;
 }
 
 export default async function DraftsPage() {
@@ -165,7 +165,17 @@ export default async function DraftsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Drafts" description="Jeder Pick, jede Runde, jede Note" />
+      <PageHeader title="Drafts" description="Wer draftet am besten? Jeder Pick seit 2015 mit seiner Note." />
+      <nav aria-label="Draftboards nach Saison">
+        <h2 className="mb-2 text-sm text-muted">Die Draftboards</h2>
+        <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-12">
+          {[...SEASONS].reverse().map((s) => (
+            <li key={s}>
+              <Link href={`/drafts/${s}`} className="score flex min-h-11 items-center justify-center border border-rule-2 bg-paper-2 text-lg hover:border-ink hover:bg-surface-2">{s}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <DraftsTabs
         avgPickValue={avgPickValue}
         avgTeamValue={avgTeamValue}
@@ -173,10 +183,11 @@ export default async function DraftsPage() {
         top10={top10}
         worst10={worst10}
         ownerRankings={ownerRankings}
-        bestDrafts={bestDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg, draftNo: draftNumber(d.season_year) }))}
-        worstDrafts={worstDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg, draftNo: draftNumber(d.season_year) }))}
+        bestDrafts={bestDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}
+        worstDrafts={worstDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}
         positionData={positionData}
         picks={picksWithGrade as DraftPick[]}
+        drafts={draftList.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}
       />
     </div>
   );

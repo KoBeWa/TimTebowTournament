@@ -1,13 +1,18 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { CURRENT_SEASON } from "@/lib/constants";
 import {
   ROUNDS, ROUND_LABELS, SLOTS, formatPts, groupLineups, rankEntries, scoreEntry, type ScoredEntry,
 } from "@/lib/playoffChallenge";
 import type { ChallengeData } from "./ChallengeApp";
 import PlayerImage, { TeamLogo, TileBox } from "./PlayerImage";
 import { MultChip, ROUND_SHORT, SLOT_LABELS } from "./shared";
+
+// One shade per round, so the bar shows where the points came from
+const ROUND_FILL: Record<number, string> = { 1: "bg-cool", 2: "bg-faint", 3: "bg-ink-2", 4: "bg-accent" };
 
 export default function Leaderboard({ data, ownEntryId, onJoin }: { data: ChallengeData; ownEntryId: string | null; onJoin?: () => void }) {
   const { entries, publicRows, points, players, pointsFailed, games } = data;
@@ -23,16 +28,25 @@ export default function Leaderboard({ data, ownEntryId, onJoin }: { data: Challe
 
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
 
+  if (entries.length === 0 && data.season < CURRENT_SEASON) {
+    return (
+      <div className="cell max-w-2xl p-5">
+        <p>In den Playoffs {data.season} hat niemand mitgespielt.</p>
+        <Link href="/playoff-challenge" className="more">Zur aktuellen Challenge</Link>
+      </div>
+    );
+  }
+
   if (entries.length === 0) {
     return (
-      <div className="cell-accent max-w-xl space-y-4 p-6">
-        <p className="text-base text-ink">Noch niemand dabei. Das erste Team gehört dir.</p>
+      <div className="turf max-w-2xl space-y-5 rounded-[var(--radius-card)] px-4 py-8 sm:px-8">
+        <h2 className="display-title text-2xl sm:text-3xl">Noch niemand dabei</h2>
+        <p>Das erste Team gehört dir.</p>
         {onJoin && <button type="button" className="btn-primary" onClick={onJoin}>Jetzt mitspielen</button>}
       </div>
     );
   }
 
-  const cell = (s: ScoredEntry, r: number) => (s.perRound[r] && points[r] ? formatPts(s.perRound[r].total) : "–");
   const best = (s: ScoredEntry) => {
     let top: { id: string; total: number } | null = null;
     for (const r of ROUNDS) for (const x of s.perRound[r]?.slots ?? []) {
@@ -40,118 +54,100 @@ export default function Leaderboard({ data, ownEntryId, onJoin }: { data: Challe
     }
     return top ? byId.get(top.id) : undefined;
   };
+  const leader = Math.max(1, rows[0]?.total ?? 0);
 
   return (
-    <div className="space-y-3">
+    <div className="max-w-4xl space-y-3">
       {pointsFailed && (
-        <div role="status" className="cell p-4 text-sm text-text-secondary">
+        <p role="status" className="border-l-4 border-bad py-1 pl-3 text-sm">
           Die Punkte konnten gerade nicht von Sleeper geladen werden. Fehlende Punkte zählen vorerst als 0.
-        </div>
+        </p>
       )}
-      <div className="cell overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-text-muted">
-              <th className="w-12 px-2 py-2.5 text-right font-normal sm:w-14 sm:px-4">Platz</th>
-              <th className="px-4 py-2.5 font-normal">Name</th>
-              {ROUNDS.map((r) => (
-                <th key={r} className="hidden px-4 py-2.5 text-right font-normal md:table-cell">{ROUND_LABELS[r]}</th>
-              ))}
-              <th className="px-4 py-2.5 text-right font-normal">Gesamt</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((e, i) => {
-              const isOpen = open.has(e.id);
-              const own = e.id === ownEntryId;
-              const top = best(e);
-              const above = own ? [...rows.slice(0, i)].reverse().find((o) => o.place < e.place) : undefined;
-              const roundParts = ROUNDS.filter((r) => e.perRound[r] && points[r]).map((r) => `${ROUND_SHORT[r]} ${formatPts(e.perRound[r].total)}`);
-              return (
-                <Fragment key={e.id}>
-                  <tr className="border-b border-border-light last:border-0">
-                    <td className={`measured px-2 py-2.5 text-right sm:px-4 ${e.place <= 3 ? "font-medium text-ink" : "text-text-muted"}`}>{e.place}</td>
-                    <td className="w-full max-w-0 px-0 py-0 md:w-auto md:max-w-none">
-                      <button type="button" aria-expanded={isOpen} onClick={() => toggle(e.id)}
-                        className="flex min-h-14 w-full items-center gap-2 px-2 text-left hover:bg-surface-2 sm:gap-2.5 sm:px-4">
-                        {isOpen ? <ChevronDown size={14} aria-hidden className="shrink-0 text-text-muted" /> : <ChevronRight size={14} aria-hidden className="shrink-0 text-text-muted" />}
-                        <span aria-hidden className={`h-8 w-[3px] shrink-0 rounded-sm ${own ? "bg-red" : "bg-transparent"}`} />
-                        {top && <PlayerImage player={top} size={28} />}
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-2">
-                            <span className="truncate font-medium text-ink">{e.name}</span>
-                            {own && <span className="hidden text-xs text-text-muted md:inline">du</span>}
-                          </span>
-                          {(roundParts.length > 0 || own) && (
-                            <span className="flex flex-wrap gap-x-2 text-xs text-text-muted md:hidden">
-                              {own && <span>du</span>}
-                              {roundParts.map((t) => <span key={t} className="measured">{t}</span>)}
-                            </span>
-                          )}
-                          {above && (
-                            <span className="block truncate text-xs text-text-muted">
-                              <span className="measured">{formatPts(above.total - e.total)}</span> hinter Platz <span className="measured">{above.place}</span>
-                            </span>
-                          )}
+      <ol aria-label="Rangliste" className="border-t-2 border-ink">
+        {rows.map((e, i) => {
+          const isOpen = open.has(e.id);
+          const own = e.id === ownEntryId;
+          const top = best(e);
+          const above = own ? [...rows.slice(0, i)].reverse().find((o) => o.place < e.place) : undefined;
+          const played = ROUNDS.filter((r) => e.perRound[r] && points[r]);
+          return (
+            <li key={e.id} className="border-b border-rule">
+              <button type="button" aria-expanded={isOpen} onClick={() => toggle(e.id)}
+                className={`grid min-h-16 w-full grid-cols-[1.75rem_2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 py-2.5 pl-2 pr-1 text-left hover:bg-surface-2 sm:gap-x-4 ${own ? "shadow-[inset_4px_0_0_var(--color-accent)]" : ""}`}>
+                <span className={`score text-2xl ${e.place <= 3 ? "" : "text-muted"}`}><span className="sr-only">Platz </span>{e.place}</span>
+                {top ? <PlayerImage player={top} size={44} /> : <TileBox size={44} />}
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <span className="font-bold leading-tight [overflow-wrap:anywhere]">{e.name}</span>
+                    {own && <span className="text-xs text-muted">du</span>}
+                    {isOpen ? <ChevronDown size={14} aria-hidden className="shrink-0 text-muted" /> : <ChevronRight size={14} aria-hidden className="shrink-0 text-muted" />}
+                  </span>
+                  <span aria-hidden className="yardlines mt-1.5 flex h-2.5 w-full gap-0.5 bg-paper-3 [--yard-line:var(--color-paper)]">
+                    {played.map((r) => <span key={r} className={ROUND_FILL[r]} style={{ width: `${(Math.max(0, e.perRound[r].total) / leader) * 100}%` }} />)}
+                  </span>
+                  {played.length > 0 && (
+                    <span className="mt-1.5 flex flex-wrap gap-x-4 text-xs text-muted">
+                      {played.map((r) => (
+                        <span key={r} className="flex items-center gap-1.5 whitespace-nowrap">
+                          <span aria-hidden className={`size-2 ${ROUND_FILL[r]}`} />
+                          <span className="md:hidden">{ROUND_SHORT[r]}</span><span className="hidden md:inline">{ROUND_LABELS[r]}</span>
+                          <span className="measured text-ink">{formatPts(e.perRound[r].total)}</span>
                         </span>
-                      </button>
-                    </td>
-                    {ROUNDS.map((r) => (
-                      <td key={r} className="measured hidden px-4 py-2.5 text-right text-text-secondary md:table-cell">{cell(e, r)}</td>
-                    ))}
-                    <td className="measured px-2 py-2.5 text-right font-medium text-ink sm:px-4">{formatPts(e.total)}</td>
-                  </tr>
-                  {isOpen && (
-                    <tr className="border-b border-border-light bg-paper-3">
-                      <td />
-                      <td colSpan={ROUNDS.length + 2} className="px-4 py-3">
-                        <div className="w-0 min-w-full">
-                        {Object.keys(e.perRound).length === 0 ? (
-                          <p className="text-sm text-text-muted">Noch keine Spieler sichtbar. Sie erscheinen, sobald ihr Spiel beginnt.</p>
-                        ) : (
-                          <div className="space-y-5">
-                            {ROUNDS.filter((r) => e.perRound[r]).map((r) => {
-                              const hidden = roundDone(r) ? 0 : SLOTS.length - e.perRound[r].slots.length;
-                              return (
-                                <div key={r}>
-                                  <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                                    <span className="font-medium text-ink">{ROUND_LABELS[r]}</span>
-                                    <span className="measured text-text-secondary">{points[r] ? formatPts(e.perRound[r].total) : "–"}</span>
-                                  </div>
-                                  {hidden > 0 && <p className="mb-1 text-xs text-text-muted">{hidden} Spieler noch verborgen oder offen</p>}
-                                  <ul className="divide-y divide-border-light">
-                                    {e.perRound[r].slots.map((s) => {
-                                      const p = byId.get(s.playerId);
-                                      return (
-                                        <li key={s.slot} className="flex min-h-12 items-center gap-3 py-1.5 pl-3 text-sm sm:pl-0">
-                                          <span className="w-8 shrink-0 text-xs text-text-muted sm:w-10 sm:text-sm">{SLOT_LABELS[s.slot]}</span>
-                                          {p ? <PlayerImage player={p} size={32} /> : <TileBox size={32} />}
-                                          <span className="flex min-w-0 flex-1 items-center gap-2">
-                                            <span className="min-w-0 truncate text-ink">{p?.name ?? s.playerId}</span>
-                                            {p && <span className="hidden shrink-0 sm:inline-flex"><TeamLogo team={p.team} /></span>}
-                                            <span className="hidden sm:inline-flex"><MultChip mult={s.mult} /></span>
-                                          </span>
-                                          <span className="measured shrink-0 text-right text-ink">{points[r] ? formatPts(s.total) : "–"}</span>
-                                        </li>
-                                      );
-                                    })}
-                                  </ul>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                        </div>
-                      </td>
-                    </tr>
+                      ))}
+                    </span>
                   )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-xs text-text-faint">Aufstellungen werden pro Spieler sichtbar, sobald sein Spiel begonnen hat.</p>
+                  {above && (
+                    <span className="mt-1 block text-xs text-muted">
+                      <span className="measured">{formatPts(above.total - e.total)}</span> hinter Platz <span className="measured">{above.place}</span>
+                    </span>
+                  )}
+                </span>
+                <span className="score text-right text-2xl sm:text-3xl">{formatPts(e.total)}<span className="sr-only"> Punkte</span></span>
+              </button>
+              {isOpen && (
+                <div className="bg-paper-2 px-3 py-4 sm:px-6">
+                  {Object.keys(e.perRound).length === 0 ? (
+                    <p className="text-sm text-muted">Noch keine Spieler sichtbar. Sie erscheinen, sobald ihr Spiel beginnt.</p>
+                  ) : (
+                    <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+                      {ROUNDS.filter((r) => e.perRound[r]).map((r) => {
+                        const hidden = roundDone(r) ? 0 : SLOTS.length - e.perRound[r].slots.length;
+                        return (
+                          <div key={r} className="min-w-0">
+                            <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-1">
+                              <h3 className="text-sm font-bold">{ROUND_LABELS[r]}</h3>
+                              <span className="score text-xl">{points[r] ? formatPts(e.perRound[r].total) : "–"}</span>
+                            </div>
+                            {hidden > 0 && <p className="mt-1 text-xs text-muted">{hidden} Spieler noch verborgen oder offen</p>}
+                            <ul>
+                              {e.perRound[r].slots.map((s) => {
+                                const p = byId.get(s.playerId);
+                                return (
+                                  <li key={s.slot} className="flex min-h-12 items-center gap-2 border-b border-rule py-1.5 text-sm">
+                                    <span className="w-10 shrink-0 text-muted">{SLOT_LABELS[s.slot]}</span>
+                                    {p ? <PlayerImage player={p} size={32} /> : <TileBox size={32} />}
+                                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                                      <span className="min-w-0">{p?.name ?? s.playerId}</span>
+                                      {p && <TeamLogo team={p.team} />}
+                                      <MultChip mult={s.mult} />
+                                    </span>
+                                    <span className="measured shrink-0 text-right font-bold">{points[r] ? formatPts(s.total) : "–"}</span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-sm text-muted">Aufstellungen werden pro Spieler sichtbar, sobald sein Spiel begonnen hat.</p>
     </div>
   );
 }

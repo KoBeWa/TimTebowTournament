@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import PageHeader from "@/components/ui/PageHeader";
 import { CURRENT_SEASON } from "@/lib/constants";
 import type { PcEntry, PcGame, PcLineupRow, PcPlayer, PcTeam, PointsMap } from "@/lib/playoffChallenge";
 import ChallengeApp from "./ChallengeApp";
 
+export const metadata: Metadata = { title: "Playoff-Challenge" };
 export const revalidate = 60;
 
 async function all<T>(table: string, columns: string, season: number, order: string): Promise<T[]> {
@@ -49,10 +51,18 @@ async function loadPoints(season: number, games: PcGame[], now: number) {
   return { points, failed };
 }
 
+/** The current season, or an older one that has games; anything else shows the current one */
+async function pickSeason(raw: string | undefined) {
+  if (!raw || !/^\d{4}$/.test(raw) || Number(raw) === CURRENT_SEASON) return CURRENT_SEASON;
+  const { count, error } = await supabase.from("pc_games").select("game_id", { count: "exact", head: true }).eq("season", Number(raw));
+  if (error) throw new Error(error.message);
+  return count ? Number(raw) : CURRENT_SEASON;
+}
+
 export default async function PlayoffChallengePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const raw = Array.isArray(sp.season) ? sp.season[0] : sp.season;
-  const season = raw && /^\d{4}$/.test(raw) ? Number(raw) : CURRENT_SEASON;
+  const season = await pickSeason(raw);
   const now = requestTime();
 
   const [games, teams, players, entries, pub] = await Promise.all([
@@ -69,7 +79,7 @@ export default async function PlayoffChallengePage({ searchParams }: { searchPar
   return (
     <div className="space-y-6">
       <PageHeader title="Playoff-Challenge"
-        description="Acht Spieler pro Runde, doppelte Punkte für jeden, den du behältst." />
+        description={season === CURRENT_SEASON ? "Acht Spieler pro Runde, live gewertet während der Spiele." : `Du siehst die Playoffs der Saison ${season}.`} />
       <ChallengeApp season={season} serverNow={now} games={games} teams={teams} players={players}
         entries={entries} publicRows={publicRows} points={points} pointsFailed={failed} />
     </div>

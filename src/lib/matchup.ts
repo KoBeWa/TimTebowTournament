@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { loadTitles } from "./gamecenter";
 
 export interface LineupPlayer {
   player_name: string;
@@ -10,6 +11,18 @@ export interface LineupPlayer {
   headshot?: string | null;
   stats?: Record<string, number>;
   shouldHaveStarted?: boolean;
+  /** Key of the player's page */
+  player_key: string;
+}
+
+/** A game of the same week, for moving between them */
+export interface WeekGame {
+  manager_a: string;
+  score_a: number;
+  manager_b: string;
+  score_b: number;
+  title: string | null;
+  stake: number;
 }
 
 export interface TeamWeekStats {
@@ -38,7 +51,23 @@ export interface MatchupData {
   statsA: TeamWeekStats;
   statsB: TeamWeekStats;
   h2h: H2HData;
+  regWeeks: number;
+  weekGames: WeekGame[];
 }
+
+// Defenses carry no player id; their team name tells them apart. The value is the logo's file name.
+const DST_TEAMS: Record<string, string> = {
+  "Arizona Cardinals": "ari", "Atlanta Falcons": "atl", "Baltimore Ravens": "bal", "Buffalo Bills": "buf", "Carolina Panthers": "car",
+  "Chicago Bears": "chi", "Cincinnati Bengals": "cin", "Cleveland Browns": "cle", "Dallas Cowboys": "dal", "Denver Broncos": "den",
+  "Detroit Lions": "det", "Green Bay Packers": "gb", "Houston Texans": "hou", "Indianapolis Colts": "ind", "Jacksonville Jaguars": "jax",
+  "Kansas City Chiefs": "kc", "Las Vegas Raiders": "lv", "Los Angeles Chargers": "lac", "Los Angeles Rams": "lar", "Miami Dolphins": "mia",
+  "Minnesota Vikings": "min", "New England Patriots": "ne", "New Orleans Saints": "no", "New York Giants": "nyg", "New York Jets": "nyj",
+  "Philadelphia Eagles": "phi", "Pittsburgh Steelers": "pit", "San Francisco 49ers": "sf", "Seattle Seahawks": "sea",
+  "Tampa Bay Buccaneers": "tb", "Tennessee Titans": "ten", "Washington Commanders": "was",
+};
+
+// The same key as public.player_name_key in the database
+const nameKey = (name: string) => `N:${name.replace(/\b(jr|sr|ii|iii|iv|v)\b/gi, "").replace(/[^A-Za-z]/g, "").toLowerCase()}`;
 
 // Eligible starter slots per position
 const ELIGIBLE_SLOTS: Record<string, string[]> = {
@@ -53,10 +82,23 @@ const ELIGIBLE_SLOTS: Record<string, string[]> = {
 // The stat columns the lineup tables print (the table has far more)
 const STAT_COLS = "player_id, position, completions, attempts, passing_yards, passing_tds, passing_interceptions, carries, rushing_yards, rushing_tds, receptions, receiving_yards, receiving_tds, targets, fg_made, fg_att, pat_made, pat_att";
 
-/** One matchup with lineups, week stats and the head-to-head history. Null when the matchup does not exist. Throws when a query fails. */
+/** One matchup with lineups, week stats and the head-to-head history, seen from `a`. Null when the matchup does not exist. Throws when a query fails. */
 export async function loadMatchup(season: number, week: number, a: string, b: string): Promise<MatchupData | null> {
+  const [weekRes, seasonRow] = await Promise.all([
+    supabase.from("weekly_matchups").select("manager_a, manager_b, score_a, score_b, is_playoff")
+      .eq("season_year", season).eq("week", week).order("id"),
+    supabase.from("seasons").select("reg_season_weeks").eq("year", season).maybeSingle(),
+  ]);
+  if (weekRes.error ?? seasonRow.error) throw new Error((weekRes.error ?? seasonRow.error)!.message);
+  const games = (weekRes.data ?? []).map((g) => ({ ...g, score_a: Number(g.score_a), score_b: Number(g.score_b) }));
+  // The pairing in either order; the page shows it the way the link asked for it
+  const found = games.find((g) => (g.manager_a === a && g.manager_b === b) || (g.manager_a === b && g.manager_b === a));
+  if (!found) return null;
+  const matchup = found.manager_a === a ? found
+    : { manager_a: a, manager_b: b, score_a: found.score_b, score_b: found.score_a, is_playoff: found.is_playoff };
+  const regWeeks = seasonRow.data?.reg_season_weeks ?? 14;
+
   const [
-    { data: matchupData, error: matchupErr },
     { data: lineups, error: lineupsErr },
     { data: weekScores, error: e3 },
     { data: seasonResults, error: e4 },
@@ -64,9 +106,8 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
     { data: luckData, error: e6 },
     { data: h2hHistory, error: e7 },
     { data: h2hRecord, error: e8 },
+    titleOf,
   ] = await Promise.all([
-    supabase.from("weekly_matchups").select("manager_a, manager_b, score_a, score_b, is_playoff")
-      .eq("season_year", season).eq("week", week).eq("manager_a", a).eq("manager_b", b).maybeSingle(),
     supabase.from("weekly_lineups").select("manager_id, slot, player_name, espn_id, points, is_starter")
       .eq("season_year", season).eq("week", week).in("manager_id", [a, b]),
     supabase.from("v_weekly_scores").select("manager_id, score, week_rank").eq("season_year", season).eq("week", week),
@@ -77,13 +118,11 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
       .or(`and(manager_a.eq.${a},manager_b.eq.${b}),and(manager_a.eq.${b},manager_b.eq.${a})`)
       .order("season_year", { ascending: false }).order("week", { ascending: false }),
     supabase.from("v_head_to_head").select("wins, losses, ties, avg_score_for, avg_score_against").eq("manager_id", a).eq("opponent_id", b),
+    loadTitles(season, week, regWeeks),
   ]);
 
-  const failed = matchupErr ?? lineupsErr ?? e3 ?? e4 ?? e5 ?? e6 ?? e7 ?? e8;
+  const failed = lineupsErr ?? e3 ?? e4 ?? e5 ?? e6 ?? e7 ?? e8;
   if (failed) throw new Error(failed.message);
-  if (!matchupData) return null;
-
-  const matchup = { ...matchupData, score_a: Number(matchupData.score_a), score_b: Number(matchupData.score_b) };
 
   // ── Week stats ──
   const allScores = (weekScores ?? []).map((r) => Number(r.score));
@@ -118,21 +157,24 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
   const scoreB = matchup.score_b;
 
   // ── H2H ──
-  const allGames = (h2hHistory ?? []).filter((g) => !(g.season_year === season && g.week === week));
+  // Only the meetings before this one count for the streak and the previous game
+  const allGames = (h2hHistory ?? []).filter((g) => g.season_year < season || (g.season_year === season && g.week < week));
+  const winnerOf = (g: { manager_a: string; score_a: unknown; manager_b: string; score_b: unknown }) =>
+    Number(g.score_a) === Number(g.score_b) ? null : Number(g.score_a) > Number(g.score_b) ? g.manager_a : g.manager_b;
 
-  // Win streak: find streak of current matchup winner
-  const currentWinner = scoreA > scoreB ? a : b;
+  // Win streak: how many meetings in a row, this one included, the winner of this game has won
+  const currentWinner = scoreA === scoreB ? "" : scoreA > scoreB ? a : b;
   let streak = 0;
-  for (const g of allGames) {
-    const gWinner = Number(g.score_a) > Number(g.score_b) ? g.manager_a : g.manager_b;
-    if (gWinner === currentWinner) streak++;
-    else break;
+  if (currentWinner) {
+    streak = 1;
+    for (const g of allGames) {
+      if (winnerOf(g) !== currentWinner) break;
+      streak++;
+    }
   }
-  // Add 1 for this game
-  streak += 1;
 
   const rec = h2hRecord?.[0];
-  const recordStr = rec ? `${rec.wins}-${rec.losses}${rec.ties > 0 ? `-${rec.ties}` : ""}` : "—";
+  const recordStr = rec ? `${rec.wins}-${rec.losses}${rec.ties > 0 ? `-${rec.ties}` : ""}` : "offen";
   const avgNetMargin = rec ? Number(rec.avg_score_for) - Number(rec.avg_score_against) : 0;
 
   // Previous matchup (most recent before this)
@@ -150,6 +192,7 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
   const espnIds = [...new Set((lineups ?? []).map((l) => l.espn_id).filter(Boolean))];
   const { data: players, error: playersErr } = espnIds.length
     ? await supabase.from("players").select("gsis_id, espn_id, position, headshot").in("espn_id", espnIds)
+        .order("last_season", { ascending: true, nullsFirst: true })
     : { data: [], error: null };
   if (playersErr) throw new Error(playersErr.message);
 
@@ -166,16 +209,23 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
   const statsByGsis = new Map(stats?.map((s) => [s.player_id, s]) ?? []);
 
   function enrich(managerLineup: NonNullable<typeof lineups>): LineupPlayer[] {
-    return managerLineup.map((l) => ({
-      player_name: l.player_name,
-      slot: l.slot,
-      points: Number(l.points),
-      espn_id: l.espn_id,
-      is_starter: l.is_starter,
-      position: espnToPos.get(l.espn_id) ?? (statsByGsis.get(espnToGsis.get(l.espn_id) ?? "")?.position),
-      headshot: espnToHeadshot.get(l.espn_id) ?? null,
-      stats: (statsByGsis.get(espnToGsis.get(l.espn_id) ?? "") as Record<string, number> | undefined) ?? undefined,
-    }));
+    return managerLineup.map((l) => {
+      const dst = l.slot === "DST" || (!l.espn_id && l.player_name in DST_TEAMS);
+      const gsis = dst ? undefined : espnToGsis.get(l.espn_id);
+      const s = gsis ? statsByGsis.get(gsis) : undefined;
+      return {
+        player_name: l.player_name,
+        slot: l.slot,
+        points: Number(l.points),
+        espn_id: l.espn_id,
+        is_starter: l.is_starter,
+        position: dst ? "DST" : espnToPos.get(l.espn_id) ?? s?.position,
+        headshot: dst ? (DST_TEAMS[l.player_name] ? `https://sleepercdn.com/images/team_logos/nfl/${DST_TEAMS[l.player_name]}.png` : null)
+          : espnToHeadshot.get(l.espn_id) ?? null,
+        stats: s as Record<string, number> | undefined,
+        player_key: dst ? `DST:${l.player_name}` : gsis ?? nameKey(l.player_name),
+      };
+    });
   }
 
   // ── Bench analysis ──
@@ -199,5 +249,7 @@ export async function loadMatchup(season: number, week: number, a: string, b: st
     statsA: buildTeamStats(a, scoreA),
     statsB: buildTeamStats(b, scoreB),
     h2h: { record: recordStr, winnerStreak: streak, winner: currentWinner, avgNetMarginForA: avgNetMargin, prevMatchup },
+    regWeeks,
+    weekGames: games.map((g) => ({ ...g, ...titleOf(g.manager_a, g.manager_b) })).sort((x, y) => x.stake - y.stake),
   };
 }

@@ -30,23 +30,23 @@ export default function TeamChart({ counts, selected, onSelect }: {
     <div className="cell p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
         <h3 className="text-sm font-medium text-ink">Spieler pro NFL-Team</h3>
-        <div className="text-xs text-text-muted">
-          {zero > 0 ? `${zero} Team${zero > 1 ? "s" : ""} ohne Spieler. ` : ""}Klick filtert die Liste
+        <div className="text-xs text-muted">
+          {zero > 0 ? `${zero} Team${zero > 1 ? "s" : ""} ohne Spieler. ` : ""}Ein Team wählen filtert die Liste
         </div>
       </div>
       {/* Detail line for the hovered or selected team */}
-      <div className="h-10 text-sm text-text-secondary overflow-hidden">
+      <div className="h-10 text-sm text-ink-2 overflow-hidden">
         {active ? (
           <>
             <b className="font-medium text-ink">{active.team}</b>, <span className="measured">{active.players.length}</span> Spieler
             {active.players.length > 0 && (
-              <span className="block truncate text-xs text-text-muted">
+              <span className="block truncate text-xs text-muted">
                 {active.players.slice(0, 8).join(", ")}{active.players.length > 8 ? ` +${active.players.length - 8}` : ""}
               </span>
             )}
           </>
         ) : (
-          <span className="text-text-muted text-xs">Über eine Säule fahren für Details</span>
+          <span className="text-muted text-xs">Säule wählen für Details</span>
         )}
       </div>
 
@@ -86,7 +86,7 @@ function BarRow({ row, max, selected, hover, setHover, onSelect }: {
               aria-pressed={selected === c.team}
               aria-label={`${c.team}: ${n} Spieler`}
               className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              <span className="mb-0.5 text-[11px] measured text-text-muted">{n}</span>
+              <span className="mb-0.5 text-[11px] measured text-muted">{n}</span>
               <span className="w-full max-w-[1.75rem] rounded-t-[4px] transition-opacity"
                 style={{
                   height: n ? `${Math.max(4, (n / max) * 100)}%` : "2px",
@@ -97,10 +97,10 @@ function BarRow({ row, max, selected, hover, setHover, onSelect }: {
           );
         })}
       </div>
-      <div className="flex gap-0.5 border-t border-border-light pt-1">
+      <div className="flex gap-0.5 border-t border-rule pt-1">
         {row.map((c) => (
           <span key={c.team}
-            className={`min-w-0 flex-1 text-center text-[11px] ${selected === c.team ? "font-medium text-ink" : "text-text-muted"}`}>
+            className={`min-w-0 flex-1 text-center text-[11px] max-sm:text-[10px] max-sm:[font-stretch:70%] ${selected === c.team ? "font-medium text-ink" : "text-muted"}`}>
             {c.team}
           </span>
         ))}

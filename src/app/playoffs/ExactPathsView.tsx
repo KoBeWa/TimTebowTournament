@@ -1,4 +1,3 @@
-import ManagerName from "@/components/ui/ManagerName";
 import { fmtNum, fmtSigned } from "@/lib/format";
 import { fmtPct, type ExactGame, type ExactPaths, type ExactRow } from "@/lib/playoffs";
 
@@ -41,13 +40,13 @@ function PointsLine({ me, e, row, live }: { me: string; e: ExactPaths; row: Exac
     <div className="space-y-1">
       <p>Drin, wenn {me} {when(e)} {text} holt.</p>
       {live && (
-        <ul className="space-y-0.5 text-xs text-text-muted">
+        <ul className="space-y-0.5 text-xs text-muted">
           {beat.map((b) => {
             const diff = (live[me] ?? 0) - (live[b.rival] ?? 0);
             const ok = diff > b.gap;
             return (
               <li key={b.rival}>
-                Gegen {b.rival} jetzt <span className={`measured ${ok ? "text-positive" : "text-negative"}`}>{fmtSigned(diff, 2)}</span>
+                Gegen {b.rival} jetzt <span className={`measured ${ok ? "text-ok" : "text-bad"}`}>{fmtSigned(diff, 2)}</span>
                 {" "}({ok ? "reicht gerade" : "reicht noch nicht"})
               </li>
             );
@@ -71,8 +70,8 @@ function Row({ me, e, row, live }: { me: string; e: ExactPaths; row: ExactRow; l
   const now = live != null && conds.every((c) => leads(c.g, c.w) === true);
 
   const status =
-    row.status === "in" ? <span className="text-positive">Drin</span>
-    : row.status === "out" ? <span className="text-negative">Raus</span>
+    row.status === "in" ? <span className="text-ok">Drin</span>
+    : row.status === "out" ? <span className="text-bad">Raus</span>
     : <span className="text-ink">Punkte entscheiden</span>;
 
   return (
@@ -83,24 +82,24 @@ function Row({ me, e, row, live }: { me: string; e: ExactPaths; row: ExactRow; l
           return (
             <div key={`${c.g.a}-${c.g.b}`} className="text-sm font-medium text-ink">
               {gameText(me, c.g, c.w)}
-              {l != null && <span className={`ml-2 text-xs font-normal ${l ? "text-positive" : "text-text-faint"}`}>{l ? "führt" : "liegt hinten"}</span>}
+              {l != null && <span className={`ml-2 text-xs font-normal ${l ? "text-ok" : "text-muted"}`}>{l ? "führt" : "liegt hinten"}</span>}
             </div>
           );
         }) : <div className="text-sm font-medium text-ink">Egal, wie die Spiele ausgehen</div>}
-        <div className="text-xs text-text-faint">
+        <div className="text-xs text-muted">
           passiert in <span className="measured">{fmtPct(row.share)}</span> der Simulationen
         </div>
       </div>
       <div className="text-sm font-medium">
         {status}
-        {now && <div className="mt-0.5 text-xs font-normal text-red">Stand jetzt</div>}
+        {now && <div className="mt-0.5 text-xs font-normal text-signal">Stand jetzt</div>}
       </div>
-      <div className="text-sm text-text-secondary">
+      <div className="text-sm text-ink-2">
         {row.status === "pts" ? (
           <>
             <PointsLine me={me} e={e} row={row} live={live} />
             {row.pct != null && (
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="mt-1 text-xs text-muted">
                 Klappt in <span className="measured">{fmtPct(row.pct)}</span> der Simulationen.
               </p>
             )}
@@ -116,11 +115,11 @@ export default function ExactPathsView({ me, exact, live: liveIn }: { me: string
   const live = exact.weeks === 1 ? liveIn : undefined;
   return (
     <div className="space-y-3">
-      <ul className="cell divide-y divide-border-light">
+      <ul className="cell divide-y divide-rule">
         {exact.rows.map((r, k) => <Row key={k} me={me} e={exact} row={r} live={live} />)}
       </ul>
-      <p className="text-xs text-text-faint">
-        Gerechnet wird mit Siegen zuerst, dann den Punkten der Saison. Nicht genannte Spiele ändern für <ManagerName id={me} plain /> nichts.
+      <p className="text-xs text-muted">
+        Gerechnet wird mit Siegen zuerst, dann den Punkten der Saison. Nicht genannte Spiele ändern für {me} nichts.
         Ein Rückstand von <span className="measured">{fmtNum(exact.reach, 0)}</span> Punkten oder mehr gilt als nicht aufholbar.
       </p>
     </div>

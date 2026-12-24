@@ -1,26 +1,20 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import { isBlunder, achievementLabel } from "@/lib/classifications";
-import { MANAGERS, MANAGER_COLORS } from "@/lib/constants";
-import PageHeader from "@/components/ui/PageHeader";
-import TrophyTabs, { type TrophyCard } from "./TrophyTabs";
+import { MANAGERS } from "@/lib/constants";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Helmet from "@/components/manager/Helmet";
+import { achievementIcon, achievementText, achievementValue } from "../achievements";
+import Shelf, { type TrophyCard, type Group } from "./Shelf";
 
-// ── Category config ──────────────────────────────────────────────────────────
 const CATEGORY_ORDER = ["champion", "season", "matchup", "draft", "roster"] as const;
 const CATEGORY_LABELS: Record<string, string> = {
-  champion: "Champion Badges",
-  season:   "Season Badges",
-  matchup:  "Matchup Badges",
-  draft:    "Draft Badges",
-  roster:   "Roster Badges",
-};
-
-// Medal keys shown separately at the top
-const MEDAL_KEYS: Record<string, { label: string; rank: number }> = {
-  champion:    { label: "Champion",   rank: 1 },
-  runner_up:   { label: "Runner Up",  rank: 2 },
-  third_place: { label: "3rd Place",  rank: 3 },
+  champion: "Champion",
+  season: "Season",
+  matchup: "Matchup",
+  draft: "Draft",
+  roster: "Roster",
 };
 
 interface Achievement {
@@ -28,7 +22,7 @@ interface Achievement {
   achievement_category: string;
   manager_id: string;
   season_year: number;
-  value: string | null;
+  value: string | number | null;
   description: string;
   weekly_matchups: { week: number } | null;
 }
@@ -37,103 +31,82 @@ export async function generateStaticParams() {
   return MANAGERS.map((m) => ({ manager: encodeURIComponent(m) }));
 }
 
-export default async function ManagerTrophyPage({
-  params,
-}: {
-  params: Promise<{ manager: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ manager: string }> }): Promise<Metadata> {
+  return { title: `Trophäen von ${decodeURIComponent((await params).manager)}` };
+}
+
+export default async function ManagerTrophyPage({ params }: { params: Promise<{ manager: string }> }) {
   const { manager } = await params;
   const name = decodeURIComponent(manager);
 
   if (!(MANAGERS as readonly string[]).includes(name)) notFound();
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("achievements")
     .select("*, weekly_matchups(week)")
     .eq("manager_id", name)
     .order("season_year", { ascending: true });
+  if (error) throw new Error(error.message);
 
   const achievements: Achievement[] = data ?? [];
-
   const positive = achievements.filter((a) => !isBlunder(a.achievement_key));
-  const blunders  = achievements.filter((a) => isBlunder(a.achievement_key));
+  const blunders = achievements.filter((a) => isBlunder(a.achievement_key));
+  const yearsOf = (key: string) => achievements.filter((a) => a.achievement_key === key).map((a) => a.season_year).sort();
 
-  // Medals — sorted by rank then year
-  const medals = achievements
-    .filter((a) => MEDAL_KEYS[a.achievement_key])
-    .sort((a, b) => {
-      const rd = (MEDAL_KEYS[a.achievement_key]?.rank ?? 9) - (MEDAL_KEYS[b.achievement_key]?.rank ?? 9);
-      return rd !== 0 ? rd : a.season_year - b.season_year;
-    });
-
-  // Group an array of achievements by key → Record<key, Achievement[]>
-  function groupByKey(items: Achievement[]) {
-    const map: Record<string, Achievement[]> = {};
-    for (const a of items) (map[a.achievement_key] ??= []).push(a);
-    return map;
-  }
-
-  // Positive achievements grouped by category then by key
-  const byCategory: Record<string, Record<string, Achievement[]>> = {};
-  for (const a of positive) {
-    const cat = a.achievement_category;
-    if (!byCategory[cat]) byCategory[cat] = {};
-    if (!byCategory[cat][a.achievement_key]) byCategory[cat][a.achievement_key] = [];
-    byCategory[cat][a.achievement_key].push(a);
-  }
-
-  const blundersByKey = groupByKey(blunders);
-
-  const categories = CATEGORY_ORDER
-    .map((cat) => ({
+  const groups: Group[] = [
+    ...CATEGORY_ORDER.map((cat) => ({
       key: cat as string,
       label: CATEGORY_LABELS[cat],
-      cards: Object.entries(byCategory[cat] ?? {})
-        .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-        .map(([key, items]) => toCard(key, items)),
-    }))
-    .filter((c) => c.cards.length > 0);
-
-  const blunderCards = Object.entries(blundersByKey)
-    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-    .map(([key, items]) => toCard(key, items));
+      cards: toCards(positive.filter((a) => a.achievement_category === cat), false),
+    })),
+    { key: "blunders", label: "Schrottregal", cards: toCards(blunders, true) },
+  ].filter((g) => g.cards.length > 0);
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title={<span className="inline-flex items-center gap-3">
-          <span aria-hidden className="inline-block h-8 w-1.5 rounded-sm sm:h-10" style={{ backgroundColor: MANAGER_COLORS[name] }} />
-          {name}
-        </span>}
-        description={`Trophy Room: ${positive.length} Achievements, ${blunders.length} Blunders, ${achievements.length} Badges gesamt`}
-        crumbs={[{ label: "Trophy Room", href: "/trophies" }]}
-      >
-        <Link href={`/manager/${name}`} className="btn">Profil</Link>
-      </PageHeader>
+    <div>
+      <nav aria-label="Pfad" className="-mt-2 mb-2 flex flex-wrap items-center justify-between gap-x-6">
+        <Link href="/trophies" className="more">Zurück zum Trophy Room</Link>
+        <Link href={`/manager/${name}`} className="more">Profil von {name}</Link>
+      </nav>
 
-      <TrophyTabs
-        medals={medals.map((m) => {
-          const medal = MEDAL_KEYS[m.achievement_key];
-          return { label: medal.label, rank: medal.rank, year: m.season_year };
-        })}
-        categories={categories}
-        blunders={blunderCards}
-      />
+      <Shelf key={name} name={name} groups={groups} total={achievements.length} positive={positive.length} blunders={blunders.length}
+        gold={yearsOf("champion")} silver={yearsOf("runner_up")} bronze={yearsOf("third_place")} />
+
+      <nav aria-label="Regale der anderen" className="mt-14">
+        <h2 className="section-title">In die anderen Regale schauen</h2>
+        <ul className="mt-4 grid grid-cols-4 gap-1 border-t-2 border-ink pt-2 sm:grid-cols-8">
+          {MANAGERS.map((m) => (
+            <li key={m}>
+              <Link href={`/trophies/${m}`} aria-current={m === name ? "page" : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-card text-sm font-semibold hover:bg-surface-2 ${m === name ? "bg-surface-3" : ""}`}>
+                <Helmet id={m} size={36} />{m}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
 
-function toCard(key: string, items: Achievement[]): TrophyCard {
-  const labels = items
-    .slice()
-    .sort((a, b) => a.season_year - b.season_year || (a.weekly_matchups?.week ?? 0) - (b.weekly_matchups?.week ?? 0))
-    .map((a) => a.weekly_matchups?.week ? `${a.season_year} W${a.weekly_matchups.week}` : `${a.season_year}`);
-  return {
-    key,
-    title: achievementLabel(key),
-    count: items.length,
-    labels,
-    description: items[0]?.description ?? null,
-    values: items.map((a) => a.value).filter((v): v is string => Boolean(v)),
-  };
+// One entry per kind, most often first; repeats are stacked with a count
+function toCards(items: Achievement[], blunder: boolean): TrophyCard[] {
+  const byKey: Record<string, Achievement[]> = {};
+  for (const a of items) (byKey[a.achievement_key] ??= []).push(a);
+  return Object.entries(byKey)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([key, list]) => ({
+      key,
+      title: achievementLabel(key),
+      icon: achievementIcon(key, blunder),
+      description: achievementText(key, list[0].description),
+      times: list
+        .slice()
+        .sort((a, b) => a.season_year - b.season_year || (a.weekly_matchups?.week ?? 0) - (b.weekly_matchups?.week ?? 0))
+        .map((a) => ({
+          year: a.season_year,
+          week: a.weekly_matchups?.week ?? null,
+          value: a.value == null || a.value === "" ? null : achievementValue(key, String(a.value)),
+        })),
+    }));
 }

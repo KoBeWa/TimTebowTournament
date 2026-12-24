@@ -1,18 +1,20 @@
-// Shown at once while a page loads, so a tap never looks ignored: a skeleton in the page's shape
+// Shown at once while a page loads, so a tap never looks ignored: a title, the field and a few rows, as most pages are built
 export default function Loading() {
   return (
-    <div role="status" aria-label="Lädt" className="animate-pulse space-y-8">
-      <div className="space-y-3">
-        <div className="h-9 w-56 rounded-[var(--radius-pill)] bg-surface-2" />
-        <div className="h-4 w-80 max-w-full rounded-[var(--radius-pill)] bg-surface-2" />
+    <div role="status" aria-label="Lädt" className="space-y-10 motion-safe:animate-pulse">
+      <div className="space-y-4">
+        <div className="h-10 w-64 max-w-full rounded-[var(--radius-pill)] bg-rule sm:h-12" />
+        <div className="h-4 w-96 max-w-full rounded-[var(--radius-pill)] bg-rule" />
       </div>
-      <div className="h-9 w-72 max-w-full rounded-[var(--radius-pill)] border border-border bg-paper-3" />
-      <div className="cell divide-y divide-border-light">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="flex items-center gap-4 px-4 py-3.5">
-            <div className="h-3 w-6 rounded-sm bg-surface-2" />
-            <div className="h-3 w-32 rounded-sm bg-surface-2" />
-            <div className="ml-auto h-3 w-16 rounded-sm bg-surface-2" />
+      <div className="relative h-48 overflow-hidden rounded-[var(--radius-card)] bg-rule sm:h-64">
+        <div className="yardlines absolute inset-0 [--yard-line:var(--color-paper)]" />
+      </div>
+      <div className="border-t-2 border-rule-2">
+        {["w-40", "w-28", "w-52", "w-32"].map((w) => (
+          <div key={w} className="flex min-h-14 items-center gap-4 border-b border-rule">
+            <div className="size-7 rounded-full bg-rule" />
+            <div className={`h-3.5 rounded-[var(--radius-pill)] bg-rule ${w}`} />
+            <div className="ml-auto h-3.5 w-12 rounded-[var(--radius-pill)] bg-rule" />
           </div>
         ))}
       </div>

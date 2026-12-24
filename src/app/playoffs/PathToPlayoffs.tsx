@@ -1,9 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
+import Helmet from "@/components/manager/Helmet";
 import ManagerName from "@/components/ui/ManagerName";
 import StatTile from "@/components/ui/StatTile";
 import { closestToHalf, fmtNum, fmtPct, type GameRow, type OddsRow } from "@/lib/playoffs";
+import ManagerPicker from "./ManagerPicker";
+import YardBar from "./YardBar";
 
 const wins = (n: number) => `${n} ${n === 1 ? "Sieg" : "Siege"}`;
 
@@ -21,7 +24,6 @@ function needSentence(name: string, games: number, odds: (number | null)[]) {
 }
 
 export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games: GameRow[] }) {
-  const selectId = useId();
   const sorted = [...odds].sort((a, b) => a.manager_id.localeCompare(b.manager_id, "de"));
   const [id, setId] = useState(() => closestToHalf(odds)?.manager_id ?? sorted[0].manager_id);
   const row = odds.find((o) => o.manager_id === id)!;
@@ -34,80 +36,70 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
   });
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={selectId} className="text-sm text-text-muted">Manager</label>
-        <select id={selectId} value={id} onChange={(e) => setId(e.target.value)} className="min-w-40">
-          {sorted.map((o) => <option key={o.manager_id} value={o.manager_id}>{o.manager_id}</option>)}
-        </select>
-        <span className="text-sm text-text-muted">Aktuell <span className="measured font-medium text-ink">{fmtPct(row.playoff_pct)}</span></span>
+    <div className="space-y-10">
+      <ManagerPicker ids={sorted.map((o) => o.manager_id)} value={id} onChange={setId} />
+
+      <div className="flex items-center gap-4">
+        <Helmet id={id} size={56} />
+        <p className="text-lg">{id} steht bei <span className="score text-3xl">{fmtPct(row.playoff_pct)}</span></p>
       </div>
 
       {M === 0 || row.odds_if_win == null || row.odds_if_loss == null ? (
-        <div className="cell p-5 text-sm text-text-secondary">
-          Für {id} stehen keine Hauptrunden-Spiele mehr an. Die Chance liegt bei {fmtPct(row.playoff_pct)}.
-        </div>
+        <p className="max-w-[62ch] border-t-2 border-ink pt-4 text-muted">
+          Für {id} stehen keine Spiele der Regular Season mehr an. Die Chance liegt bei {fmtPct(row.playoff_pct)}.
+        </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <StatTile label={`Bei Sieg in Woche ${next?.week ?? row.week + 1}`} value={fmtPct(row.odds_if_win)} tone="positive"
-              hint={next ? `Gegner ${next.opponent_id}, Siegchance ${fmtPct(next.win_prob)}` : undefined} />
-            <StatTile label="Bei Niederlage" value={fmtPct(row.odds_if_loss)} tone="negative"
-              hint={next ? `Niederlage gegen ${next.opponent_id}` : undefined} />
+          <div className="grid grid-cols-2 gap-4 sm:gap-10">
+            <StatTile label={`Sieg in Woche ${next?.week ?? row.week + 1}`} value={fmtPct(row.odds_if_win)} tone="positive"
+              hint={next ? `gegen ${next.opponent_id}, Siegchance ${fmtPct(next.win_prob)}` : undefined} />
+            <StatTile label="Niederlage" value={fmtPct(row.odds_if_loss)} tone="negative"
+              hint={next ? `gegen ${next.opponent_id}` : undefined} />
           </div>
 
-          <section className="cell p-4 sm:p-5">
-            <p className="text-sm text-ink">{needSentence(id, M, byWins.map((b) => b.odds))}</p>
-            <p className="mb-3 mt-4 text-xs text-text-muted">Playoff-Chance nach Zahl der Siege aus den letzten {M} Spielen</p>
-            <ul className="divide-y divide-border-light">
+          <section>
+            <p className="max-w-[62ch] text-base">{needSentence(id, M, byWins.map((b) => b.odds))}</p>
+            <h3 className="mb-1 mt-6 text-base font-bold">Chance nach Zahl der Siege aus den letzten {M} Spielen</h3>
+            <ul className="border-t-2 border-ink">
               {byWins.map((b) => (
-                <li key={b.k} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[10rem_1fr]">
+                <li key={b.k} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 border-b border-rule py-3 sm:grid-cols-[11rem_1fr]">
                   <div>
-                    <div className="text-sm text-text-secondary">{b.k} von {M} {M === 1 ? "Sieg" : "Siegen"}</div>
-                    <div className="text-xs text-text-faint">tritt zu <span className="measured">{b.prob != null ? fmtPct(b.prob) : "–"}</span> ein</div>
+                    <div className="text-sm font-bold">{b.k} von {M} {M === 1 ? "Sieg" : "Siegen"}</div>
+                    <div className="text-xs text-muted">tritt zu <span className="tabular-nums">{b.prob != null ? fmtPct(b.prob) : "–"}</span> ein</div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-surface-2" role="img"
-                      aria-label={`Mit ${wins(b.k)}: ${b.odds != null ? fmtPct(b.odds) : "unmöglich"}`}>
-                      {b.odds != null && <div className="h-full bg-text-secondary" style={{ width: `${Math.max(b.odds > 0 ? 1.5 : 0, b.odds * 100)}%` }} />}
-                    </div>
-                    <span className="measured w-16 shrink-0 text-right font-medium text-ink">{b.odds != null ? fmtPct(b.odds) : "–"}</span>
+                    <YardBar id={id} value={b.odds} className="flex-1" label={`Mit ${wins(b.k)}: ${b.odds != null ? fmtPct(b.odds) : "unmöglich"}`} />
+                    <span className="score w-20 shrink-0 text-right text-xl">{b.odds != null ? fmtPct(b.odds) : "–"}</span>
                   </div>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="cell overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs font-medium text-text-muted">
-                  <th className="px-4 py-2.5 text-right font-medium">Woche</th>
-                  <th className="px-4 py-2.5 font-medium">Gegner</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Proj. Punkte</th>
-                  <th className="px-4 py-2.5 font-medium">Siegchance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {mine.map((g) => (
-                  <tr key={g.week} className="border-t border-border-light">
-                    <td className="measured px-4 py-2.5 text-right text-text-secondary">{g.week}</td>
-                    <td className="px-4 py-1"><ManagerName id={g.opponent_id} className="min-h-11 font-medium text-ink" /></td>
-                    <td className="measured whitespace-nowrap px-4 py-2.5 text-right text-text-secondary">
-                      {fmtNum(g.proj_points)} : {fmtNum(g.opp_proj_points)}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-8 overflow-hidden rounded-[var(--radius-pill)] bg-surface-2 sm:w-20" aria-hidden>
-                          <div className="h-full bg-text-secondary" style={{ width: `${g.win_prob * 100}%` }} />
-                        </div>
-                        <span className="measured w-14 shrink-0 text-right text-ink">{fmtPct(g.win_prob)}</span>
-                      </div>
-                    </td>
+          <section>
+            <h3 className="mb-2 text-base font-bold">Die Gegner</h3>
+            <div className="cell overflow-x-auto">
+              <table className="w-full whitespace-nowrap text-sm">
+                <thead>
+                  <tr className="text-left text-xs">
+                    <th className="px-3 py-3">Woche</th>
+                    <th className="px-3 py-3">Gegner</th>
+                    <th className="px-3 py-3 text-right max-sm:hidden">Erwartete Punkte</th>
+                    <th className="px-3 py-3 text-right">Siegchance</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {mine.map((g) => (
+                    <tr key={g.week} className="border-t border-rule">
+                      <td className="px-3 py-2 tabular-nums">{g.week}</td>
+                      <td className="px-3 py-1"><ManagerName id={g.opponent_id} className="min-h-11 font-bold" /></td>
+                      <td className="px-3 py-2 text-right tabular-nums max-sm:hidden">{fmtNum(g.proj_points)} zu {fmtNum(g.opp_proj_points)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{fmtPct(g.win_prob)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </>
       )}

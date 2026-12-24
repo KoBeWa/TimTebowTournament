@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { loadTrophyData } from "@/lib/trophies";
 import TrophyRoom from "./TrophyRoom";
 
-// A failed query throws, so a stale copy of the page stays up instead of an empty table
+export const metadata: Metadata = { title: "Trophy Room" };
+
+// A failed query throws, so a stale copy of the page stays up instead of an empty cabinet
 export default async function TrophyRoomPage() {
-  return <TrophyRoom initial={await loadTrophyData()} />;
+  return <TrophyRoom {...await loadTrophyData()} />;
 }

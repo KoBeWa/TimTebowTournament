@@ -19,22 +19,17 @@ interface Point {
   plays: { player: string; pts: number }[];
 }
 
-const FALLBACK_A = "var(--color-red)";
-const FALLBACK_B = "var(--color-cool)";
-
-// Manager colours for the two lines; falls back to the fixed pair when they are hard to tell apart
-function lineColors(a: string, b: string) {
-  const ca = MANAGER_COLORS[a];
-  const cb = MANAGER_COLORS[b];
-  if (!ca || !cb) return { COLOR_A: FALLBACK_A, COLOR_B: FALLBACK_B };
+// Both lines wear the managers' own colours. When the two are hard to tell apart, the second line is dashed.
+function alike(a: string, b: string) {
   const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  const [ra, ga, ba] = rgb(ca);
-  const [rb, gb, bb] = rgb(cb);
-  const dist = Math.hypot(ra - rb, ga - gb, ba - bb);
-  return dist < 110 ? { COLOR_A: FALLBACK_A, COLOR_B: FALLBACK_B } : { COLOR_A: ca, COLOR_B: cb };
+  const [ra, ga, ba] = rgb(MANAGER_COLORS[a] ?? "#888888");
+  const [rb, gb, bb] = rgb(MANAGER_COLORS[b] ?? "#888888");
+  return Math.hypot(ra - rb, ga - gb, ba - bb) < 110;
 }
-const HEIGHT = 280;
-const PAD = { top: 16, right: 56, bottom: 34, left: 40 };
+const HEIGHT = 340;
+const PAD = { top: 16, right: 72, bottom: 52, left: 34 };
+const BAND = 12; // height of the strip that shows who led
+const LOG_START = 12;
 const WINDOW_GAP = 0.035; // share of the x axis between two game windows
 
 const dayTime = new Intl.DateTimeFormat("de-DE", {
@@ -100,21 +95,32 @@ export default function ScoreTimeline({
 }) {
   const [data, setData] = useState<TimelineFile | null>(null);
   const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [width, setWidth] = useState(800);
   const [hoverT, setHoverT] = useState<number | null>(null);
-  const { COLOR_A, COLOR_B } = lineColors(managerA, managerB);
+  const [all, setAll] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const COLOR_A = MANAGER_COLORS[managerA] ?? "var(--color-ink)";
+  const COLOR_B = MANAGER_COLORS[managerB] ?? "var(--color-muted)";
+  const dash = alike(managerA, managerB) ? "6 4" : undefined;
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
     fetch(`/score-timelines/${season}/${week}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d: TimelineFile) => !cancelled && setData(d))
+      // A missing file means there is no timeline for this week; anything else is an error worth a retry
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject()))
+      .then((d: TimelineFile | null) => {
+        if (cancelled) return;
+        if (d) setData(d);
+        else setMissing(true);
+        setFailed(false);
+      })
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, [season, week]);
+  }, [season, week, attempt]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -176,43 +182,53 @@ export default function ScoreTimeline({
     // Lead changes
     let leadChanges = 0;
     let leader = 0;
+    const leads: { from: number; leader: number }[] = [];
     const times = [...new Set([...seriesA, ...seriesB].map((p) => p.t))].sort((a, b) => a - b);
     for (const t of times) {
       const diff = scoreAt(seriesA, t).score - scoreAt(seriesB, t).score;
       const now = Math.abs(diff) < 0.005 ? 0 : Math.sign(diff);
       if (now !== 0 && leader !== 0 && now !== leader) leadChanges++;
       if (now !== 0) leader = now;
+      if (leads.at(-1)?.leader !== now) leads.push({ from: t, leader: now });
     }
 
-    return { seriesA, seriesB, x, y, fromX, ticks, path, endT, leadChanges, innerH };
+    return { seriesA, seriesB, x, y, fromX, ticks, path, endT, leadChanges, leads, times };
   }, [data, managerA, managerB, width]);
 
-  const empty = (text: string) => <div className="cell p-6 text-sm text-text-muted">{text}</div>;
-  if (failed) return empty("Für diese Woche gibt es keinen Spielverlauf.");
-  if (!data) return <div className="cell h-80 motion-safe:animate-pulse bg-surface-2" aria-busy="true" />;
-  if (!chart) return empty("Für diese Woche gibt es keinen Spielverlauf.");
+  const empty = (text: string) => <p className="text-muted">{text}</p>;
+  if (missing) return empty("Für dieses Spiel ist kein Spielverlauf gespeichert.");
+  if (failed) {
+    return (
+      <div className="cell flex flex-col items-start gap-3 p-5" role="alert">
+        <p>Der Spielverlauf konnte nicht geladen werden.</p>
+        <button type="button" className="btn" onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>Erneut versuchen</button>
+      </div>
+    );
+  }
+  if (!data) return <div className="cell h-80 bg-paper-3 motion-safe:animate-pulse" aria-busy="true" />;
+  if (!chart) return empty("Für dieses Spiel ist kein Spielverlauf gespeichert.");
 
-  const { seriesA, seriesB, x, y, fromX, ticks, path, endT, leadChanges } = chart;
+  const { seriesA, seriesB, x, y, fromX, ticks, path, endT, leadChanges, leads, times } = chart;
   const finalA = seriesA[seriesA.length - 1].score;
   const finalB = seriesB[seriesB.length - 1].score;
   const hover = hoverT !== null ? { a: scoreAt(seriesA, hoverT), b: scoreAt(seriesB, hoverT) } : null;
   const hoverX = hoverT !== null ? x(hoverT) : 0;
 
-  // Keep the end labels from overlapping
+  // Keep the end labels (name above points) from overlapping
   let labelA = y(finalA);
   let labelB = y(finalB);
-  if (Math.abs(labelA - labelB) < 16) {
-    const mid = (labelA + labelB) / 2;
+  if (Math.abs(labelA - labelB) < 34) {
+    const mid = Math.max(PAD.top + 17, (labelA + labelB) / 2);
     const upper = finalA >= finalB ? -1 : 1;
-    labelA = mid + upper * 8;
-    labelB = mid - upper * 8;
+    labelA = mid + upper * 17;
+    labelB = mid - upper * 17;
   }
 
   // Window start labels, skipping those that would collide with the previous one
   const labelled = new Set<number>();
   let lastLabelX = -Infinity;
   data.windows.forEach(([a], i) => {
-    if (x(a) - lastLabelX >= 64) {
+    if (x(a) - lastLabelX >= 64 && x(a) < width - 60) {
       labelled.add(i);
       lastLabelX = x(a);
     }
@@ -222,57 +238,49 @@ export default function ScoreTimeline({
     const rect = e.currentTarget.getBoundingClientRect();
     setHoverT(fromX(e.clientX - rect.left));
   };
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (e.key === "Escape") setHoverT(null);
+    if (!step) return;
+    e.preventDefault();
+    const at = hoverT === null ? (step > 0 ? -1 : times.length) : times.findLastIndex((t) => t <= hoverT);
+    setHoverT(times[Math.min(times.length - 1, Math.max(0, at + step))]);
+  };
+
+  const bandY = HEIGHT - PAD.bottom + 8;
+  const log = [...seriesA.slice(1).map((p) => ({ ...p, side: "a" as const })), ...seriesB.slice(1).map((p) => ({ ...p, side: "b" as const }))]
+    .sort((p, q) => p.t - q.t)
+    .flatMap((p) => p.plays.map((pl, i) => ({ ...pl, t: p.t, side: p.side, key: `${p.side}-${p.t}-${i}` })));
+  const owner = (side: "a" | "b") => (side === "a" ? managerA : managerB);
 
   return (
-    <div className="space-y-8">
-    <section className="cell p-4 sm:p-5">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="section-title text-ink">So lief der Spieltag</h2>
-          <p className="mt-1 text-xs text-text-muted">
-            Punkte aller Starter nach echter Spielzeit (deutsche Zeit), {leadChanges} Führungswechsel
-          </p>
-        </div>
-        <div className="flex items-center gap-4 text-sm">
-          {[
-            { name: managerA, color: COLOR_A },
-            { name: managerB, color: COLOR_B },
-          ].map((l) => (
-            <span key={l.name} className="flex items-center gap-2 text-text-secondary">
-              <span className="inline-block h-0.5 w-4 rounded" style={{ background: l.color }} />
-              {l.name}
-            </span>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-14 sm:space-y-20">
+    <section>
+      <h2 className="section-title">Wer wann führte</h2>
+      <p className="mt-2 max-w-[62ch] text-muted">
+        Punkte aller Starter nach echter Spielzeit (deutsche Zeit). Die Führung wechselte {leadChanges === 1 ? "einmal" : `${leadChanges} Mal`}.
+        Der Streifen unter der Kurve hat die Farbe dessen, der gerade vorne lag.
+      </p>
 
-      <div ref={wrapRef} className="relative">
+      <div ref={wrapRef} className="relative mt-5 min-w-0">
         <svg
           width={width}
           height={HEIGHT}
-          className="block touch-none select-none"
+          className="block touch-pan-y select-none"
           onPointerMove={onMove}
           onPointerDown={onMove}
-          onPointerLeave={() => setHoverT(null)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setHoverT(null)}
+          onKeyDown={onKey}
+          tabIndex={0}
           role="img"
-          aria-label={`Punkteverlauf ${managerA} ${fmtNum(finalA)} gegen ${managerB} ${fmtNum(finalB)}`}
+          aria-label={`Punkteverlauf ${managerA} ${fmtNum(finalA)} gegen ${managerB} ${fmtNum(finalB)}. Mit den Pfeiltasten durch die Aktionen.`}
         >
           {/* Game windows */}
           {data.windows.map(([a, b], i) => (
             <g key={i}>
-              <rect
-                x={x(a)}
-                y={PAD.top}
-                width={Math.max(1, x(b) - x(a))}
-                height={HEIGHT - PAD.top - PAD.bottom}
-                fill="var(--color-ink)"
-                opacity={0.025}
-                rx={4}
-              />
+              <rect x={x(a)} y={PAD.top} width={Math.max(1, x(b) - x(a))} height={HEIGHT - PAD.top - PAD.bottom} fill="var(--color-paper-2)" />
               {labelled.has(i) && (
-                <text x={x(a) + 4} y={HEIGHT - 12} fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
-                  {formatTime(data.start + a)}
-                </text>
+                <text x={x(a)} y={HEIGHT - 12} fontSize={12} fill="var(--color-muted)">{formatTime(data.start + a)}</text>
               )}
             </g>
           ))}
@@ -280,112 +288,103 @@ export default function ScoreTimeline({
           {/* Grid */}
           {ticks.map((v) => (
             <g key={v}>
-              <line
-                x1={PAD.left}
-                x2={width - PAD.right}
-                y1={y(v)}
-                y2={y(v)}
-                stroke="var(--color-border-light)"
-                strokeDasharray={v === 0 ? undefined : "2 4"}
-              />
-              <text x={PAD.left - 8} y={y(v) + 4} fontSize={11} textAnchor="end" fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
-                {v}
-              </text>
+              <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} stroke="var(--color-rule)" />
+              <text x={PAD.left - 8} y={y(v) + 4} fontSize={12} textAnchor="end" fill="var(--color-muted)">{v}</text>
             </g>
           ))}
 
+          {/* Who led */}
+          <rect x={PAD.left} y={bandY} width={x(endT) - PAD.left} height={BAND} fill="var(--color-paper-3)" />
+          {leads.map((l, i) => l.leader !== 0 && (
+            <rect key={l.from} x={x(l.from)} y={bandY} height={BAND} fill={l.leader > 0 ? COLOR_A : COLOR_B}
+              width={Math.max(0, x(leads[i + 1]?.from ?? endT) - x(l.from))} />
+          ))}
+
           {/* Lines */}
-          <path d={path(seriesB)} fill="none" stroke={COLOR_B} strokeWidth={2} strokeLinejoin="round" />
-          <path d={path(seriesA)} fill="none" stroke={COLOR_A} strokeWidth={2} strokeLinejoin="round" />
+          <path d={path(seriesB)} fill="none" stroke={COLOR_B} strokeWidth={3} strokeLinejoin="round" strokeDasharray={dash} />
+          <path d={path(seriesA)} fill="none" stroke={COLOR_A} strokeWidth={3} strokeLinejoin="round" />
 
           {/* End labels */}
-          <circle cx={x(endT)} cy={y(finalB)} r={4} fill={COLOR_B} stroke="var(--color-paper-2)" strokeWidth={2} />
-          <circle cx={x(endT)} cy={y(finalA)} r={4} fill={COLOR_A} stroke="var(--color-paper-2)" strokeWidth={2} />
-          <text x={x(endT) + 8} y={labelA + 4} fontSize={12} fontWeight={500} fill="var(--color-ink)" style={{ fontFamily: "var(--font-outlier)" }}>
-            {fmtNum(finalA)}
-          </text>
-          <text x={x(endT) + 8} y={labelB + 4} fontSize={12} fontWeight={500} fill="var(--color-ink)" style={{ fontFamily: "var(--font-outlier)" }}>
-            {fmtNum(finalB)}
-          </text>
+          {[
+            { name: managerA, color: COLOR_A, value: finalA, at: labelA },
+            { name: managerB, color: COLOR_B, value: finalB, at: labelB },
+          ].map((l) => (
+            <g key={l.name}>
+              <circle cx={x(endT)} cy={y(l.value)} r={5} fill={l.color} />
+              <rect x={x(endT) + 9} y={l.at - 14} width={4} height={29} fill={l.color} />
+              <text x={x(endT) + 18} y={l.at - 2} fontSize={13} fontWeight={700} fill="var(--color-ink)">{l.name}</text>
+              <text x={x(endT) + 18} y={l.at + 13} fontSize={13} fill="var(--color-ink)" style={{ fontVariantNumeric: "tabular-nums" }}>{fmtNum(l.value)}</text>
+            </g>
+          ))}
 
           {/* Crosshair */}
           {hover && (
             <g pointerEvents="none">
-              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="var(--color-text-faint)" />
-              <circle cx={hoverX} cy={y(hover.b.score)} r={4} fill={COLOR_B} stroke="var(--color-paper-2)" strokeWidth={2} />
-              <circle cx={hoverX} cy={y(hover.a.score)} r={4} fill={COLOR_A} stroke="var(--color-paper-2)" strokeWidth={2} />
+              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={bandY + BAND} stroke="var(--color-ink)" />
+              <circle cx={hoverX} cy={y(hover.b.score)} r={5} fill={COLOR_B} />
+              <circle cx={hoverX} cy={y(hover.a.score)} r={5} fill={COLOR_A} />
             </g>
           )}
         </svg>
 
         {hover && hoverT !== null && (
-          <div
-            className="pointer-events-none absolute top-2 z-10 w-56 rounded-lg border border-border bg-solid p-3 text-xs"
-            style={{ left: tooltipLeft(hoverX, width) }}
-          >
-            <div className="mb-2 text-text-muted">{formatTime(data.start + hoverT)}, Stand und letzte Aktion</div>
+          <div className="cell pointer-events-none absolute top-2 z-10 w-56 p-3 text-sm" style={{ left: tooltipLeft(hoverX, width) }}>
+            <div className="mb-2 text-muted">{formatTime(data.start + hoverT)}</div>
             {[
               { name: managerA, color: COLOR_A, p: hover.a },
               { name: managerB, color: COLOR_B, p: hover.b },
             ].map(({ name, color, p }) => (
               <div key={name} className="mb-1.5 last:mb-0">
                 <div className="flex items-center gap-2">
-                  <span className="inline-block h-0.5 w-3 rounded" style={{ background: color }} />
-                  <span className="measured font-medium text-ink">{fmtNum(p.score)}</span>
-                  <span className="text-text-secondary">{name}</span>
+                  <span className="h-4 w-1" style={{ background: color }} />
+                  <span className="font-bold">{name}</span>
+                  <span className="measured ml-auto font-bold">{fmtNum(p.score)}</span>
                 </div>
                 {p.plays.length > 0 && (
-                  <div className="ml-5 mt-0.5 text-text-faint">
-                    {p.plays
-                      .map((pl) => `${pl.player} ${fmtSigned(pl.pts)}`)
-                      .join(", ")}
-                  </div>
+                  <div className="ml-3 text-xs text-muted">Zuletzt {p.plays.map((pl) => `${pl.player} ${fmtSigned(pl.pts)}`).join(", ")}</div>
                 )}
               </div>
             ))}
           </div>
         )}
       </div>
-
     </section>
 
     <section>
-      <h2 className="section-title mb-4 text-ink">Alle Punkte-Aktionen</h2>
-      <div className="cell max-h-[28rem] overflow-auto">
+      <h2 className="section-title">Alle Aktionen mit Punkten</h2>
+      <div className="cell mt-5 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-solid">
-            <tr className="text-left text-xs font-medium text-text-muted">
-              <th className="py-2.5 pl-4 pr-2 font-medium sm:pl-5">Zeit</th>
-              <th className="px-2 py-2.5 font-medium">Spieler</th>
-              <th className="px-2 py-2.5 text-right font-medium">Punkte</th>
-              <th className="hidden px-2 py-2.5 text-right font-medium md:table-cell">{managerA}</th>
-              <th className="hidden py-2.5 pl-2 pr-4 text-right font-medium sm:pr-5 md:table-cell">{managerB}</th>
+          <thead>
+            <tr className="text-left text-xs">
+              <th className="py-2.5 pl-3 pr-2 sm:pl-5">Zeit</th>
+              <th className="px-2 py-2.5">Spieler</th>
+              <th className="px-2 py-2.5 text-right">Punkte</th>
+              <th className="py-2.5 pl-2 pr-3 text-right sm:pr-5">Stand</th>
             </tr>
           </thead>
           <tbody>
-            {[...seriesA.slice(1).map((p) => ({ ...p, side: "a" as const })), ...seriesB.slice(1).map((p) => ({ ...p, side: "b" as const }))]
-              .sort((p, q) => p.t - q.t)
-              .flatMap((p) => p.plays.map((pl, i) => ({ ...pl, t: p.t, side: p.side, key: `${p.side}-${p.t}-${i}` })))
-              .map((row) => (
-                <tr key={row.key} className="border-t border-border-light">
-                  <td className="measured whitespace-nowrap py-2.5 pl-4 pr-2 text-text-faint sm:pl-5">{formatTime(data.start + row.t)}</td>
-                  <td className="px-2 py-2.5 text-text-secondary">
-                    <span
-                      className="mr-2 inline-block h-0.5 w-3 rounded align-middle"
-                      style={{ background: row.side === "a" ? COLOR_A : COLOR_B }}
-                    />
-                    {row.player}
-                  </td>
-                  <td className={`measured px-2 py-2.5 text-right ${row.pts < 0 ? "text-negative" : "text-ink"}`}>
-                    {fmtSigned(row.pts, 2)}
-                  </td>
-                  <td className="measured hidden px-2 py-2.5 text-right text-text-muted md:table-cell">{fmtNum(scoreAt(seriesA, row.t).score)}</td>
-                  <td className="measured hidden py-2.5 pl-2 pr-4 text-right text-text-muted sm:pr-5 md:table-cell">{fmtNum(scoreAt(seriesB, row.t).score)}</td>
-                </tr>
-              ))}
+            {(all ? log : log.slice(0, LOG_START)).map((row) => (
+              <tr key={row.key} className="border-t border-rule">
+                <td className="measured whitespace-nowrap py-2.5 pl-3 pr-2 text-muted sm:pl-5">{formatTime(data.start + row.t)}</td>
+                <td className="px-2 py-2.5">
+                  <span className="mr-2 inline-block h-4 w-1 align-middle" style={{ background: row.side === "a" ? COLOR_A : COLOR_B }} />
+                  <span className="sr-only">{owner(row.side)}: </span>
+                  {row.player}
+                </td>
+                <td className={`measured px-2 py-2.5 text-right font-semibold ${row.pts < 0 ? "text-bad" : ""}`}>{fmtSigned(row.pts, 2)}</td>
+                <td className="measured whitespace-nowrap py-2.5 pl-2 pr-3 text-right text-muted sm:pr-5">
+                  {fmtNum(scoreAt(seriesA, row.t).score)} zu {fmtNum(scoreAt(seriesB, row.t).score)}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
+      {log.length > LOG_START && (
+        <button type="button" className="btn mt-4" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? "Weniger zeigen" : `Alle ${log.length} Aktionen zeigen`}
+        </button>
+      )}
     </section>
     </div>
   );

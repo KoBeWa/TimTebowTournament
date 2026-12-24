@@ -1,222 +1,111 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { SEASONS, CURRENT_SEASON } from "@/lib/constants";
-import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
+import { useEffect, useState } from "react";
+import { SEASONS } from "@/lib/constants";
 import Tabs from "@/components/ui/Tabs";
-import ManagerName from "@/components/ui/ManagerName";
-import { loadSeasonWeeks, loadWeek, type MatchupWithStats, type SeasonWeeks } from "@/lib/gamecenter";
-import { fmtNum, fmtPctPoints, fmtSigned, fmtSignedPctPoints } from "@/lib/format";
+import { loadSeasonWeeks, loadWeekView, weekName, type WeekView } from "@/lib/gamecenter";
+import { fmtNum } from "@/lib/format";
+import WeekStrip from "./WeekStrip";
+import { GameCard, PreviewCard } from "./GameCard";
 
-function sign(n: number) { return fmtSigned(n); }
-function signPct(n: number) { return fmtSignedPctPoints(n); }
-const pts = (n: number) => fmtNum(n);
-const tone = (n: number | null) => (n === null || n === 0 ? "text-text-secondary" : n > 0 ? "text-positive" : "text-negative");
+const YEARS = [...SEASONS].reverse().map((s) => ({ key: s, label: s }));
 
-function StatRow({ label, a, b, toneA, toneB }: { label: string; a: string; b: string; toneA?: string; toneB?: string }) {
-  return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-1 text-sm">
-      <span className={`measured ${toneA ?? "text-text-secondary"}`}>{a}</span>
-      <span className="text-xs text-text-muted">{label}</span>
-      <span className={`measured text-right ${toneB ?? "text-text-secondary"}`}>{b}</span>
-    </div>
-  );
+/** One line that says what happened this week */
+function headline({ weeks, week, matchups, preview }: WeekView) {
+  if (week === weeks.upcoming) return preview.length > 0 ? "Noch nicht gespielt. So stehen die Chancen." : "";
+  if (matchups.length === 0) return "";
+  const best = matchups
+    .flatMap((m) => [{ id: m.manager_a, s: m.score_a }, { id: m.manager_b, s: m.score_b }])
+    .sort((x, y) => y.s - x.s)[0];
+  const close = [...matchups].sort((x, y) => Math.abs(x.score_a - x.score_b) - Math.abs(y.score_a - y.score_b))[0];
+  return `${best.id} holte mit ${fmtNum(best.s)} die meisten Punkte. Am engsten war ${close.manager_a} gegen ${close.manager_b}.`;
 }
 
-function Side({ id, score, won, align }: { id: string; score: number; won: boolean; align: "left" | "right" }) {
-  const right = align === "right";
-  return (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 sm:gap-3 ${right ? "flex-row-reverse text-right" : ""}`}>
-      <ManagerName id={id} plain className={`${right ? "flex-row-reverse" : ""} text-base ${won ? "font-medium text-ink" : "text-text-muted"}`} />
-      <span className={`measured text-xl sm:text-2xl ${right ? "mr-auto" : "ml-auto"} ${won ? "font-medium text-ink" : "text-text-muted"}`}>{pts(score)}</span>
-    </div>
-  );
-}
-
-function MatchupCard({ m, season, week }: { m: MatchupWithStats; season: number; week: number }) {
-  const [open, setOpen] = useState(false);
-  const aWon = m.score_a > m.score_b;
-  const bWon = m.score_b > m.score_a;
-  const { statsA: a, statsB: b } = m;
-  return (
-    <div className="cell overflow-hidden">
-      <Link
-        href={`/gamecenter/${season}/${week}?a=${m.manager_a}&b=${m.manager_b}`}
-        className="flex items-center gap-2.5 p-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] sm:gap-4 sm:p-5"
-      >
-        <Side id={m.manager_a} score={m.score_a} won={aWon} align="left" />
-        <span className="text-xs text-text-faint">vs</span>
-        <Side id={m.manager_b} score={m.score_b} won={bWon} align="right" />
-      </Link>
-
-      <div className="border-t border-border px-4 py-2 sm:px-5">
-        <StatRow
-          label="Coach-Score"
-          a={a.coach_score !== null ? fmtNum(a.coach_score) : "–"}
-          b={b.coach_score !== null ? fmtNum(b.coach_score) : "–"}
-        />
-        <StatRow
-          label="Luck"
-          a={a.luck !== null ? sign(a.luck) : "–"}
-          b={b.luck !== null ? sign(b.luck) : "–"}
-          toneA={tone(a.luck)}
-          toneB={tone(b.luck)}
-        />
-        {open && (
-          <>
-            <StatRow label="Coach-Rang" a={a.coach_rank !== null ? `#${a.coach_rank}` : "–"} b={b.coach_rank !== null ? `#${b.coach_rank}` : "–"} />
-            <StatRow label="vs Team Ø" a={signPct(a.pts_vs_team_avg_pct)} b={signPct(b.pts_vs_team_avg_pct)} toneA={tone(a.pts_vs_team_avg_pct)} toneB={tone(b.pts_vs_team_avg_pct)} />
-            <StatRow label="vs Liga Ø" a={signPct(a.pts_vs_league_avg_pct)} b={signPct(b.pts_vs_league_avg_pct)} toneA={tone(a.pts_vs_league_avg_pct)} toneB={tone(b.pts_vs_league_avg_pct)} />
-            <StatRow label="Punkteanteil" a={fmtPctPoints(a.pts_share_pct)} b={fmtPctPoints(b.pts_share_pct)} />
-            <StatRow label="Wochenrang" a={`#${a.pts_rank}`} b={`#${b.pts_rank}`} />
-          </>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-center gap-1 border-t border-border px-3 text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"
-      >
-        {open ? "Weniger" : "Details"}
-        <ChevronDown size={14} aria-hidden className={open ? "rotate-180" : ""} />
-      </button>
-    </div>
-  );
-}
-
-export interface InitialWeek {
-  season: number;
-  week: number;
-  weeks: SeasonWeeks;
-  matchups: MatchupWithStats[];
-}
-
-export default function GamecenterBrowser({ initial }: { initial: InitialWeek }) {
-  const [season, setSeason] = useState(initial.season);
-  const [week, setWeek] = useState<number | null>(initial.week);
-  const [maxWeek, setMaxWeek] = useState(initial.weeks.latest);
-  const [playoffWeeks, setPlayoffWeeks] = useState<number[]>(initial.weeks.playoffWeeks);
-  const [matchups, setMatchups] = useState<MatchupWithStats[]>(initial.matchups);
-  const [loadedKey, setLoadedKey] = useState<string | null>(`${initial.season}-${initial.week}`);
+export default function GamecenterBrowser({ initial }: { initial: WeekView }) {
+  const [view, setView] = useState(initial);
+  // What the reader asked for; null week means the latest one of that season
+  const [want, setWant] = useState<{ season: number; week: number | null; attempt: number }>(
+    { season: initial.weeks.season, week: initial.week, attempt: 0 });
   const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
 
-  // The server sent the latest week of the current season; the browser loads anything else
-  const skipFirstFetch = useRef(true);
-
-  // Detect the latest week whenever the season changes. A retry only repeats the
-  // detection if it never succeeded for this season, so it reloads the week the
-  // user picked instead of jumping to the latest one.
-  const detectedSeason = useRef<number | null>(initial.season);
+  // The address names the week (/gamecenter/2019?w=7, or ?s=2019 in older links), also after going back
   useEffect(() => {
-    if (detectedSeason.current === season) return;
-    let cancelled = false;
-    loadSeasonWeeks(season)
-      .then((w) => {
-        if (cancelled) return;
-        setMaxWeek(w.latest);
-        setPlayoffWeeks(w.playoffWeeks);
-        detectedSeason.current = season;
-        setWeek(w.latest);
-      })
-      .catch(() => { if (!cancelled) setError(true); });
-    return () => { cancelled = true; };
-  }, [season, attempt]);
+    const q = new URLSearchParams(window.location.search);
+    const s = Number(window.location.pathname.split("/")[2] ?? q.get("s")), w = Number(q.get("w"));
+    if (!s && !w) return;
+    queueMicrotask(() => setWant((o) => {
+      const season = SEASONS.includes(s) ? s : o.season;
+      return { season, week: w || (season === o.season ? o.week : null), attempt: 0 };
+    }));
+  }, []);
 
-  // Fetch data when week is known
+  const loading = want.season !== view.weeks.season || (want.week !== null && want.week !== view.week);
+
   useEffect(() => {
-    if (week === null) return;
-    if (skipFirstFetch.current) {
-      skipFirstFetch.current = false;
-      return;
-    }
+    if (!loading) return;
     let cancelled = false;
-    loadWeek(season, week)
-      .then((m) => {
-        if (cancelled) return;
-        setMatchups(m);
-        setError(false);
-        setLoadedKey(`${season}-${week}`);
-      })
-      .catch(() => { if (!cancelled) setError(true); });
+    (async () => {
+      const weeks = want.season === view.weeks.season ? view.weeks : await loadSeasonWeeks(want.season);
+      const next = await loadWeekView(weeks, want.week);
+      if (cancelled) return;
+      setView(next);
+      setWant((o) => ({ ...o, week: next.week }));
+      setError(false);
+    })().catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [season, week, attempt]);
+  }, [want, view, loading]);
 
-  const retry = () => {
+  const choose = (season: number, week: number | null) => {
     setError(false);
-    setAttempt((n) => n + 1);
+    setWant((o) => ({ season, week, attempt: o.attempt }));
+    window.history.replaceState(null, "", `/gamecenter/${season}${week === null ? "" : `?w=${week}`}`);
   };
 
-  const loading = week === null || loadedKey !== `${season}-${week}`;
-
-  const weekTabs = Array.from({ length: maxWeek }, (_, i) => {
-    const w = i + 1;
-    const po = playoffWeeks.indexOf(w);
-    return { key: w, label: po >= 0 ? `PO ${po + 1}` : String(w) };
-  });
+  const { weeks, week, matchups, preview } = view;
+  const coming = week === weeks.upcoming;
+  const count = coming ? preview.length : matchups.length;
 
   return (
-    <div>
-      <PageHeader title="Gamecenter" description="Jedes Matchup, jeder Punkt, jede Woche" />
-
-      <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <label className="flex items-center gap-2 text-sm text-text-muted">
-          Saison
-          <select
-            value={season}
-            onChange={(e) => setSeason(Number(e.target.value))}
-            className="measured rounded-[var(--radius-pill)] border border-border bg-paper-3 px-3 py-1.5 text-sm text-ink"
-          >
-            {[...SEASONS].reverse().map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <div className="flex min-w-0 max-w-full items-center gap-2 text-sm text-text-muted">
-          <span className="shrink-0">Woche</span>
-          {week !== null && <Tabs tabs={weekTabs} value={week} onChange={setWeek} size="sm" label="Woche" />}
+    <div className="space-y-10 sm:space-y-12">
+      <section className="turf -mx-4 -mt-7 px-4 pb-5 pt-6 sm:mx-0 sm:mt-0 sm:px-8 sm:pt-8">
+        <h1 className="display-title text-4xl sm:text-5xl" aria-live="polite">{weekName(week, weeks.regWeeks)}{week > weeks.regWeeks ? "" : ","} {weeks.season}</h1>
+        <p className="mt-3 min-h-12 max-w-[62ch] text-base text-muted sm:min-h-6">{headline(view)}</p>
+        <div className="mt-5">
+          <Tabs tabs={YEARS} value={want.season} onChange={(s) => choose(s, null)} label="Saison" />
         </div>
-      </div>
+        <div className="mt-3">
+          {(weeks.upcoming ?? weeks.latest) > 0 && <WeekStrip weeks={weeks} week={week} onChange={(w) => choose(weeks.season, w)} />}
+        </div>
+      </section>
 
-      {/* Keep the previous cards visible (dimmed) while the next week loads */}
       {error ? (
-        <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Die Matchups konnten nicht geladen werden.</p>
-          <button type="button" onClick={retry} className="btn">Erneut versuchen</button>
-        </div>
-      ) : matchups.length === 0 && loading ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-busy="true">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="cell motion-safe:animate-pulse space-y-3 p-4 sm:p-5">
-              <div className="h-8 rounded-lg bg-surface-3" />
-              <div className="h-4 rounded-lg bg-surface-3" />
-              <div className="h-4 rounded-lg bg-surface-3" />
-              <div className="h-8 rounded-lg bg-surface-2" />
-            </div>
-          ))}
-        </div>
-      ) : !loading && matchups.length === 0 ? (
-        <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Für diese Woche gibt es keine Matchups.</p>
-          {season !== CURRENT_SEASON && (
-            <button type="button" onClick={() => setSeason(CURRENT_SEASON)} className="btn">Zur aktuellen Saison</button>
-          )}
+        <div className="cell flex flex-col items-start gap-3 p-5" role="alert">
+          <p>Die Spiele konnten nicht geladen werden.</p>
+          <button type="button" className="btn" onClick={() => { setError(false); setWant((o) => ({ ...o, attempt: o.attempt + 1 })); }}>
+            Erneut versuchen
+          </button>
         </div>
       ) : (
-        <div className={`grid grid-cols-1 items-start gap-3 md:grid-cols-2 ${loading ? "opacity-50" : ""}`}>
-          {matchups.map((m) => (
-            <MatchupCard
-              key={`${m.manager_a}-${m.manager_b}`}
-              m={m}
-              season={m.season_year}
-              week={m.week}
-            />
-          ))}
-        </div>
+        <section aria-busy={loading} className={loading ? "opacity-50" : ""}>
+          {count === 0 ? (
+            <p className="max-w-[62ch] text-muted">
+              Für diese Saison gibt es noch keine Spiele. Sie erscheinen hier nach dem ersten Spieltag.
+            </p>
+          ) : (
+            <>
+              <p className="mb-6 max-w-[68ch] text-sm text-muted">
+                {coming
+                  ? "Der Ball zeigt die Siegchance: 100 Yards sind 100 %. Je näher er an der Endzone des Gegners liegt, desto besser."
+                  : "Auf dem Feld ist ein Punkt ein Yard: Der Ball startet an der Mittellinie und rückt um den Vorsprung Richtung Endzone des Verlierers."}
+              </p>
+              <div className="grid grid-cols-1 items-start gap-x-12 gap-y-10 md:grid-cols-2">
+                {coming
+                  ? preview.map((p) => <PreviewCard key={p.manager_a} p={p} />)
+                  : matchups.map((m) => <GameCard key={`${m.season_year}-${m.week}-${m.manager_a}`} m={m} />)}
+              </div>
+            </>
+          )}
+        </section>
       )}
     </div>
   );

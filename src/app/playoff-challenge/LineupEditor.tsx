@@ -9,9 +9,10 @@ import {
   scoreEntry, slotPosition, streakAt, type PcPlayer, type RoundLineups, type Slot,
 } from "@/lib/playoffChallenge";
 import type { ChallengeData } from "./ChallengeApp";
-import PlayerImage, { TeamLogo, TileBox } from "./PlayerImage";
+import Formation, { useMedia } from "./Formation";
+import PlayerImage, { Cutout, TeamLogo, TileBox } from "./PlayerImage";
 import PlayerPicker, { type PickerCandidate } from "./PlayerPicker";
-import { MultChip, SLOT_LABELS, countdown, friendlyError, nextKickoff, roundsWithGames, Kickoff } from "./shared";
+import { MultChip, SLOT_LABELS, countdown, friendlyError, lastName, nextKickoff, roundsWithGames, Kickoff } from "./shared";
 
 type Entry = { id: string; name: string };
 type Draft = Record<Slot, string>;
@@ -19,22 +20,12 @@ const emptyDraft = (): Draft => Object.fromEntries(SLOTS.map((s) => [s, ""])) as
 
 export function LineupSkeleton() {
   return (
-    <div role="status" aria-label="Lädt" className="space-y-4 motion-safe:animate-pulse motion-reduce:animate-none">
-      <div className="h-11 w-72 max-w-full rounded-[var(--radius-pill)] border border-border bg-paper-3" />
-      <div className="h-4 w-80 max-w-full rounded-sm bg-surface-2" />
-      <ul className="cell divide-y divide-border-light">
-        {Array.from({ length: 8 }, (_, i) => (
-          <li key={i} className="flex min-h-16 items-center gap-3 px-4 py-2 md:gap-4">
-            <div className="h-3 w-10 rounded-sm bg-surface-2" />
-            <div className="size-12 rounded-[6px] bg-surface-2 md:size-14" />
-            <div className="space-y-2">
-              <div className="h-3 w-36 rounded-sm bg-surface-2" />
-              <div className="h-3 w-24 rounded-sm bg-surface-3/40" />
-            </div>
-            <div className="ml-auto h-3 w-12 rounded-sm bg-surface-2" />
-          </li>
-        ))}
-      </ul>
+    <div role="status" aria-label="Lädt" className="space-y-4 motion-safe:animate-pulse">
+      <div className="h-11 w-72 max-w-full border-b border-rule-2" />
+      <div className="h-4 w-80 max-w-full rounded-[var(--radius-pill)] bg-rule" />
+      <div className="relative h-96 overflow-hidden rounded-[var(--radius-card)] bg-rule">
+        <div className="absolute inset-x-3 top-1/4 h-1 bg-paper" />
+      </div>
     </div>
   );
 }
@@ -64,6 +55,7 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [keyOpen, setKeyOpen] = useState(false);
+  const field = useMedia("(min-width: 768px)");
   const slotRefs = useRef<Partial<Record<Slot, HTMLButtonElement | null>>>({});
 
   const roundGames = games.filter((g) => g.round === round);
@@ -173,10 +165,10 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
     : next !== null ? `Nächster Anpfiff in ${countdown(next - now)}` : "Alle Spiele dieser Runde laufen oder sind vorbei";
 
   const nameLine = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
       <span className="font-medium text-ink">{entry.name}</span>
       {!renaming && (
-        <button type="button" onClick={() => setRenaming(true)} className="-my-2 min-h-11 text-text-muted underline underline-offset-2 hover:text-ink md:min-h-8">
+        <button type="button" onClick={() => setRenaming(true)} className="-my-2 min-h-11 text-muted underline underline-offset-2 hover:text-ink md:min-h-8">
           Teamname ändern
         </button>
       )}
@@ -185,27 +177,37 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
 
   if (rounds.length === 0) {
     return (
-      <div className="space-y-4">
-        <div className="cell-accent p-5 text-sm text-text-secondary">
-          <p className="font-medium text-ink">Die Playoffs haben noch nicht begonnen.</p>
-          <p className="mt-1">Die Spielpaarungen stehen nach Woche 18 fest, dann öffnet sich die Aufstellung. Dein Team ist schon angemeldet.</p>
-        </div>
+      <div className="space-y-6">
+        <section className="turf overflow-hidden rounded-[var(--radius-card)]">
+          <div className="px-4 py-6 sm:px-8">
+            <h2 className="display-title text-2xl sm:text-4xl">Die Playoffs haben noch nicht begonnen</h2>
+            <p className="mt-3 max-w-[56ch] text-muted">Die Spielpaarungen stehen nach Woche 18 fest, dann öffnet sich die Aufstellung. Dein Team ist schon angemeldet.</p>
+          </div>
+          <Formation label="Deine acht Plätze">
+            {(slot) => (
+              <div className="flex flex-col items-center gap-1">
+                <span aria-hidden className="size-9 rounded-full border-2 border-dashed border-chalk sm:size-12" />
+                <span className="text-xs font-bold sm:text-sm">{SLOT_LABELS[slot]}</span>
+              </div>
+            )}
+          </Formation>
+        </section>
         {nameLine}
         {renaming && <RenameForm entry={entry} onRename={onRename} onDone={() => setRenaming(false)} />}
-        <div className="grid max-w-md grid-cols-2 gap-3"><StatTile label="Team" value={entry.name} /><StatTile label="Teilnehmer" value={entries.length} /></div>
+        <div className="grid max-w-md grid-cols-2 gap-6"><StatTile label="Team" value={entry.name} /><StatTile label="Teilnehmer" value={entries.length} /></div>
       </div>
     );
   }
 
   const activeCandidates = active ? candidatesFor(active) : [];
   const saveBar = roundEditable && (
-    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t border-border bg-paper-3 px-4 py-2
+    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t border-rule-2 bg-paper-2 px-4 py-2
       lg:static lg:inset-auto lg:z-auto lg:justify-start lg:border-0 lg:bg-transparent lg:p-0">
       <div aria-live="polite" className="sr-only">{msg?.ok ? "Gespeichert" : ""}</div>
-      <div className="min-w-0 text-sm">
-        {msg ? <span role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-text-secondary" : "text-negative"}>{msg.text}</span>
+      <div className={`min-w-0 text-sm ${!msg && !dirty ? "lg:hidden" : ""}`}>
+        {msg ? <span role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-ink-2" : "text-bad"}>{msg.text}</span>
           : dirty ? <span className="whitespace-nowrap text-ink">Nicht gespeichert</span>
-          : <span className="text-text-muted lg:hidden">Alles gespeichert</span>}
+          : <span className="text-muted lg:hidden">Alles gespeichert</span>}
       </div>
       <button type="button" className="btn-primary order-first shrink-0 lg:order-none" disabled={saving || !dirty} onClick={save}>
         {saving ? "Speichert" : "Aufstellung speichern"}
@@ -213,64 +215,87 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
     </div>
   );
 
+  const slotProps = (s: Slot) => ({
+    ...slotState(s),
+    activeNow: active === s,
+    buttonRef: (el: HTMLButtonElement | null) => { slotRefs.current[s] = el; },
+    onOpen: (e: React.MouseEvent) => { setMsg(null); setKeyOpen(e.detail === 0); setActive(s); },
+  });
+  function slotState(slot: Slot): SlotState {
+    const p = draft[slot] ? byId.get(draft[slot]) : undefined;
+    const g = p ? gameFor(games, round, p.team) : undefined;
+    const bye = !!p && isBye(p.team, round);
+    const started = !!g && Date.parse(g.kickoff) <= now;
+    const showPts = !!p && (started || (bye && roundStarted));
+    return {
+      slot, p, g, bye, started, showPts,
+      out: !!p && !g && !bye,
+      base: p && showPts ? basePoints(points, round, p.player_id) : null,
+      mult: draft[slot] ? multiplierFor(streakAt(saved, round, draft[slot])) : 1,
+      locked: lockedSlot(slot) || !roundEditable,
+    };
+  }
+
+  const head = (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h2 className="display-title text-2xl">{ROUND_LABELS[round]}</h2>
+        <p className="mt-1 text-sm text-muted">{countdownText}</p>
+      </div>
+      {roundStarted && roundTotal !== undefined && (
+        <p className="text-right"><span className="score block text-4xl">{formatPts(roundTotal)}</span><span className="text-sm text-muted">Punkte in dieser Runde</span></p>
+      )}
+    </div>
+  );
+
   return (
     <div className="space-y-4 pb-24 lg:pb-0">
-      <div className="mx-auto grid max-w-[48rem] lg:mx-0 lg:max-w-none lg:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="max-sm:[&_[role=tab]]:px-2 max-sm:[&_[role=tab]]:text-sm">
+        <Tabs tabs={ROUNDS.map((r) => ({ key: r, label: ROUND_LABELS[r] }))} value={round}
+          onChange={(r) => { setRound(r); setMsg(null); setActive(null); }} label="Runde" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className={`min-w-0 space-y-4 transition-opacity ${busy || saving ? "opacity-60" : ""}`} aria-busy={busy || saving}>
-          <div className="max-sm:[&_[role=tab]]:px-2">
-            <Tabs tabs={ROUNDS.map((r) => ({ key: r, label: ROUND_LABELS[r] }))} value={round}
-              onChange={(r) => { setRound(r); setMsg(null); setActive(null); }} label="Runde" />
-          </div>
-
-          <div className="space-y-1 text-sm text-text-muted">
+          <div className="space-y-1 text-sm text-muted">
             {nameLine}
             {renaming && <RenameForm entry={entry} onRename={onRename} onDone={() => setRenaming(false)} />}
             <p>
-              <span className="measured text-ink">{filled}</span> von 8 gesetzt
-              {roundStarted && roundTotal !== undefined && <> · Runde <span className="measured text-ink">{formatPts(roundTotal)}</span> Punkte</>}
-              <span className="lg:hidden"> · {countdownText}</span>
+              <span className="measured font-bold text-ink">{filled}</span> von 8 gesetzt
+              <span className="md:hidden">
+                {roundStarted && roundTotal !== undefined && <>, Runde <span className="measured font-bold text-ink">{formatPts(roundTotal)}</span> Punkte</>}
+              </span>
             </p>
+            <p className="md:hidden">{countdownText}</p>
           </div>
 
           {!hasGames ? (
-            <div className="cell p-5 text-sm text-text-secondary">Für diese Runde sind noch keine Spiele angesetzt.</div>
+            <p className="border-t-2 border-ink py-4">Für diese Runde sind noch keine Spiele angesetzt.</p>
           ) : (
             <>
               {prefilled && roundEditable && !edited && !msg && (
-                <p role="status" className="text-sm text-text-secondary">Team aus der Vorrunde übernommen. Speichern nicht vergessen.</p>
+                <p role="status" className="text-sm font-semibold">Team aus der Vorrunde übernommen. Speichern nicht vergessen.</p>
               )}
-              {!roundEditable && <p className="text-sm text-text-muted">Diese Runde ist gestartet. Alle Spieler sind gesperrt.</p>}
-              <ul className="cell divide-y divide-border-light">
-                {SLOTS.map((s) => (
-                  <SlotRow key={s} slot={s} pid={draft[s]} byId={byId} games={games} round={round} now={now} points={points}
-                    mult={draft[s] ? multiplierFor(streakAt(saved, round, draft[s])) : 1}
-                    locked={lockedSlot(s) || !roundEditable} bye={(p) => isBye(p.team, round)} roundStarted={roundStarted}
-                    activeNow={active === s}
-                    buttonRef={(el) => { slotRefs.current[s] = el; }}
-                    onOpen={(e) => { setMsg(null); setKeyOpen(e.detail === 0); setActive(s); }} />
-                ))}
-              </ul>
-              <p className="text-sm text-text-muted">Spieler, die du behältst, zählen in der nächsten Runde doppelt.</p>
+              {!roundEditable && <p className="text-sm text-muted">Diese Runde ist gestartet. Alle Spieler sind gesperrt.</p>}
+              {field ? (
+                <Formation head={head} label="Deine Aufstellung">{(s) => <Spot {...slotProps(s)} />}</Formation>
+              ) : (
+                <ul className="border-t-2 border-ink">{SLOTS.map((s) => <SlotRow key={s} {...slotProps(s)} />)}</ul>
+              )}
+              <p className="text-sm text-muted">Spieler, die du behältst, zählen in der nächsten Runde doppelt.</p>
               {saveBar}
             </>
           )}
         </div>
 
-        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           {active ? (
             <PlayerPicker key={`${round}:${active}`} title={`${SLOT_LABELS[active]} wählen`} candidates={activeCandidates} teams={pickerTeams}
               selectedId={draft[active]} focusSearch={keyOpen} onPick={(id) => setSlot(active, id)} onClear={() => setSlot(active, "")} onClose={closePicker} />
           ) : (
-            <div className="hidden space-y-3 lg:block">
-              <div className="grid grid-cols-2 gap-3">
-                <StatTile label="Diese Runde" value={roundStarted && roundTotal !== undefined ? formatPts(roundTotal) : "–"} hint={`Gesamt ${formatPts(own.total)}`} />
-                <StatTile label="Platz" value={place} hint={`von ${entries.length}`} />
-              </div>
-              <div className="cell space-y-1 p-4 text-sm text-text-muted">
-                <p><span className="measured text-ink">{filled}</span> von 8 gesetzt</p>
-                <p>{countdownText}</p>
-                {roundEditable && <p>Wähle links einen Slot, um einen Spieler zu setzen.</p>}
-              </div>
+            <div className="hidden space-y-6 lg:block">
+              <StatTile label="Diese Runde" value={roundStarted && roundTotal !== undefined ? formatPts(roundTotal) : "–"} hint={`Gesamt ${formatPts(own.total)}`} />
+              <StatTile label="Platz" value={place} hint={`von ${entries.length}`} />
+              {roundEditable && <p className="text-sm text-muted">Wähle einen Platz auf dem Feld, um einen Spieler zu setzen.</p>}
             </div>
           )}
         </aside>
@@ -279,66 +304,101 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
   );
 }
 
-function SlotRow({ slot, pid, byId, games, round, now, points, mult, locked, bye, roundStarted, activeNow, buttonRef, onOpen }: {
-  slot: Slot; pid: string; byId: Map<string, PcPlayer>; games: ChallengeData["games"]; round: number; now: number;
-  points: ChallengeData["points"]; mult: number; locked: boolean; bye: (p: PcPlayer) => boolean; roundStarted: boolean;
+type SlotState = {
+  slot: Slot; p: PcPlayer | undefined; g: ReturnType<typeof gameFor>; bye: boolean; started: boolean; showPts: boolean;
+  out: boolean; base: number | null; mult: number; locked: boolean;
+};
+type SlotProps = SlotState & {
   activeNow: boolean; buttonRef: (el: HTMLButtonElement | null) => void; onOpen: (e: React.MouseEvent) => void;
-}) {
-  const p = pid ? byId.get(pid) : undefined;
-  const g = p ? gameFor(games, round, p.team) : undefined;
-  const isBye = !!p && bye(p);
-  const started = !!g && Date.parse(g.kickoff) <= now;
-  const out = !!p && !g && !isBye;
-  const showPts = !!p && (started || (isBye && roundStarted));
-  const base = p && showPts ? basePoints(points, round, p.player_id) : null;
-  const gridCls = "grid w-full grid-cols-[2.75rem_3rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 text-left md:grid-cols-[3.25rem_3.5rem_minmax(0,1fr)_auto] md:gap-x-4";
-  const label = <span className="text-sm text-text-muted">{SLOT_LABELS[slot]}</span>;
+};
+
+const buttonProps = ({ slot, p, activeNow, buttonRef, onOpen }: SlotProps) => ({
+  type: "button" as const, ref: buttonRef, onClick: onOpen, "aria-haspopup": "dialog" as const,
+  "aria-controls": "pc-picker", "aria-expanded": activeNow, "aria-label": `${SLOT_LABELS[slot]}: ${p ? p.name : "leer"}, ändern`,
+});
+
+/** One place in the formation */
+function Spot(props: SlotProps) {
+  const { slot, p, g, bye, started, showPts, out, base, mult, locked, activeNow } = props;
+  const body = (
+    <>
+      <span className="flex h-16 items-end justify-center lg:h-20">
+        {p ? <Cutout player={p} className="h-16 lg:h-20" /> : (
+          <span aria-hidden className="flex size-14 items-center justify-center self-center rounded-full border-2 border-dashed border-chalk">
+            {locked ? null : <Plus size={22} />}
+          </span>
+        )}
+      </span>
+      <span className="block w-full border-t-2 border-chalk bg-turf-deep px-1 py-1.5 text-center leading-tight">
+        <span className="block text-sm font-bold [overflow-wrap:anywhere]">{p ? lastName(p.name) : locked ? "Kein Spieler" : "Wählen"}</span>
+        <span className="mt-0.5 block text-xs text-muted">
+          {SLOT_LABELS[slot]}
+          {p && (out ? <span className="block text-bad">Ausgeschieden, bitte ersetzen</span>
+            : bye ? <span className="block">Bye, zählt in Runde 2 doppelt</span>
+            : g ? <span className="block">gegen {opponentOf(g, p.team)}{!started && <><br /><Kickoff iso={g.kickoff} /></>}</span>
+            : <span className="block">{p.team}, kein Spiel</span>)}
+        </span>
+        {(mult > 1 || showPts || (started && !bye)) && (
+          <span className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
+            {showPts && <span className="score text-xl">{base === null ? "–" : formatPts(base * mult)}</span>}
+            <MultChip mult={mult} />
+            {started && !bye && <><Lock size={12} aria-hidden /><span className="sr-only">Gesperrt</span></>}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  const cls = "mx-auto flex w-full max-w-[9.5rem] flex-col items-center px-0.5";
+  if (locked) return <div className={cls}>{body}</div>;
+  return (
+    <button {...buttonProps(props)} className={`${cls} rounded-[var(--radius-card)] py-1 hover:bg-turf-deep ${activeNow ? "bg-turf-deep outline outline-2 outline-accent" : ""}`}>
+      {body}
+    </button>
+  );
+}
+
+/** The same place as a line of a list, for phones */
+function SlotRow(props: SlotProps) {
+  const { slot, p, g, bye, started, showPts, out, base, mult, locked, activeNow } = props;
+  const gridCls = "grid w-full grid-cols-[2.75rem_3rem_minmax(0,1fr)_auto] items-center gap-x-3 px-1 py-2 text-left";
+  const label = <span className="text-sm font-bold text-muted">{SLOT_LABELS[slot]}</span>;
 
   const body = !p ? (
     <>
       {label}
       <TileBox size={48}>{locked ? null : <Plus size={18} />}</TileBox>
-      <span className="text-sm text-text-secondary">{locked ? "Kein Spieler" : "Spieler wählen"}</span>
-      {locked ? <span /> : <ChevronRight size={16} aria-hidden className="text-text-faint" />}
+      <span className="text-sm text-ink-2">{locked ? "Kein Spieler" : "Spieler wählen"}</span>
+      {locked ? <span /> : <ChevronRight size={16} aria-hidden className="text-muted" />}
     </>
   ) : (
     <>
       {label}
       <PlayerImage player={p} size={48} dim={locked} />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium text-ink md:text-base">{p.name}</span>
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-x-2">
+          <span className="font-bold leading-tight">{p.name}</span>
           <MultChip mult={mult} />
         </span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-text-muted">
-          <span className="hidden sm:inline-flex"><TeamLogo team={p.team} /></span>
-          {out ? <span className="truncate text-negative">Ausgeschieden, bitte ersetzen</span>
-            : isBye ? <span className="truncate">Bye, zählt in Runde 2 doppelt</span>
-            : g ? <span className="truncate">{`gegen ${opponentOf(g, p.team)} · `}<Kickoff iso={g.kickoff} /></span>
-            : <span className="truncate">{p.team}, kein Spiel</span>}
-          {started && !isBye && <span className="flex shrink-0 items-center gap-1"><Lock size={12} aria-hidden /><span className="sr-only sm:not-sr-only">Gesperrt</span></span>}
+        <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-muted">
+          <TeamLogo team={p.team} />
+          {out ? <span className="text-bad">Ausgeschieden, bitte ersetzen</span>
+            : bye ? <span>Bye, zählt in Runde 2 doppelt</span>
+            : g ? <span>gegen {opponentOf(g, p.team)}, <Kickoff iso={g.kickoff} /></span>
+            : <span>{p.team}, kein Spiel</span>}
+          {started && !bye && <span className="flex shrink-0 items-center gap-1"><Lock size={12} aria-hidden /><span className="sr-only">Gesperrt</span></span>}
         </span>
       </span>
-      <span className="flex items-center justify-end gap-2 text-right">
-        {showPts && (
-          <span className="measured text-sm text-ink">
-            {base === null ? "–" : <>
-              {mult > 1 && <span className="hidden text-text-muted md:inline">{formatPts(base)} × {mult} = </span>}
-              {formatPts(base * mult)}
-            </>}
-          </span>
-        )}
-        {!locked && <ChevronRight size={16} aria-hidden className="shrink-0 text-text-faint" />}
+      <span className="flex items-center justify-end gap-1 text-right">
+        {showPts && <span className="score text-xl">{base === null ? "–" : formatPts(base * mult)}</span>}
+        {!locked && <ChevronRight size={16} aria-hidden className="shrink-0 text-muted" />}
       </span>
     </>
   );
 
-  if (locked) return <li className={`min-h-16 ${gridCls}`}>{body}</li>;
+  if (locked) return <li className={`min-h-16 border-b border-rule ${gridCls}`}>{body}</li>;
   return (
-    <li>
-      <button type="button" ref={buttonRef} onClick={onOpen} aria-haspopup="dialog" aria-controls="pc-picker" aria-expanded={activeNow}
-        aria-label={`${SLOT_LABELS[slot]}: ${p ? p.name : "leer"}, ändern`}
-        className={`min-h-16 hover:bg-surface-2 ${gridCls} ${activeNow ? "bg-surface-2" : ""}`}>
+    <li className="border-b border-rule">
+      <button {...buttonProps(props)} className={`min-h-16 hover:bg-surface-2 ${gridCls} ${activeNow ? "bg-surface-2" : ""}`}>
         {body}
       </button>
     </li>
@@ -359,13 +419,13 @@ function RenameForm({ entry, onRename, onDone }: { entry: Entry; onRename: (n: s
   return (
     <form onSubmit={submit} className="flex max-w-md flex-wrap items-end gap-2 py-1">
       <div className="min-w-0 flex-1 space-y-1">
-        <label htmlFor="pc-rename" className="text-sm text-text-muted">Teamname (2 bis 30 Zeichen)</label>
+        <label htmlFor="pc-rename" className="text-sm text-muted">Teamname (2 bis 30 Zeichen)</label>
         <input id="pc-rename" type="text" minLength={2} maxLength={30} required autoComplete="off" value={name} autoFocus
-          onChange={(e) => setName(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+          onChange={(e) => setName(e.target.value)} className="w-full" />
       </div>
       <button type="submit" className="btn" disabled={busy || name.trim() === entry.name}>{busy ? "Speichert" : "Umbenennen"}</button>
       <button type="button" className="btn" onClick={onDone}>Abbrechen</button>
-      {error && <p role="alert" className="basis-full text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="basis-full text-sm text-bad">{error}</p>}
     </form>
   );
 }
