@@ -92,9 +92,9 @@ export async function loadTitles(season: number, week: number, regWeeks: number)
   const failed = table.error ?? seasonRow.error ?? previous.error;
   if (failed) throw new Error(failed.message);
   const spots = seasonRow.data?.playoff_teams ?? 4;
-  const top = new Set((table.data ?? []).filter((r) => r.reg_rank <= spots).map((r) => r.manager_id as string));
+  const seeds = new Map((table.data ?? []).map((r) => [r.manager_id as string, r.reg_rank as number]));
   const prev = (previous.data ?? []).map((g) => ({ ...g, score_a: Number(g.score_a), score_b: Number(g.score_b) })) as Game[];
-  return (a: string, b: string): { title: string | null; stake: number } => playoffTitle(a, b, week, regWeeks + 1, top, prev);
+  return (a: string, b: string): { title: string | null; stake: number } => playoffTitle(a, b, week, regWeeks + 1, seeds, spots, prev);
 }
 
 /** Every matchup of one week with the stats of both managers. Throws when a query fails. */

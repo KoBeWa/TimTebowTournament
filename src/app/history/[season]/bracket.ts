@@ -1,4 +1,4 @@
-import { playoffTitle, type Game, type SeasonState } from "@/lib/season";
+import { advances, playoffTitle, type Game, type SeasonState } from "@/lib/season";
 
 // The two playoff brackets of a season, built from the games played and what is scheduled next
 
@@ -20,7 +20,6 @@ export function brackets(state: SeasonState): { title: Bracket; consolation: Bra
   const { games, next, standings, regWeeks, playoffTeams } = state;
   if (standings.length < 8) return null;
   const seed = new Map(standings.map((s) => [s.manager_id, s.reg_rank]));
-  const top = new Set(standings.filter((s) => s.reg_rank <= playoffTeams).map((s) => s.manager_id));
   const semiWeek = regWeeks + 1, lastWeek = regWeeks + 2;
 
   const side = (id: string | null, score: number | null, label = ""): Side =>
@@ -29,14 +28,15 @@ export function brackets(state: SeasonState): { title: Bracket; consolation: Bra
     const a = side(g.manager_a, g.score_a), b = side(g.manager_b, g.score_b);
     // the better seed on top
     const sides: [Side, Side] = (a.seed ?? 9) <= (b.seed ?? 9) ? [a, b] : [b, a];
-    const winner = g.score_a === g.score_b ? null : g.score_a > g.score_b ? g.manager_a : g.manager_b;
+    // someone always moves on from a semi-final; a drawn last game stays a draw
+    const winner = g.score_a === g.score_b && g.week > semiWeek ? null : advances(g, seed);
     return { title, sides, week: g.week, winner, loser: winner ? (winner === g.manager_a ? g.manager_b : g.manager_a) : null, played: true, probA: null };
   };
   const open = (title: string, week: number, a: Side, b: Side, probA: number | null = null): Match =>
     ({ title, sides: [a, b], week, winner: null, loser: null, played: false, probA });
 
   const all = games.filter((g) => g.week >= semiWeek).map((g) => ({
-    g, ...playoffTitle(g.manager_a, g.manager_b, g.week, semiWeek, top, games.filter((o) => o.week === g.week - 1)),
+    g, ...playoffTitle(g.manager_a, g.manager_b, g.week, semiWeek, seed, playoffTeams, games.filter((o) => o.week === g.week - 1)),
   }));
   const scheduled = (title: string) => next.find((f) => f.title === title);
   const fromFixture = (title: string): Match | null => {

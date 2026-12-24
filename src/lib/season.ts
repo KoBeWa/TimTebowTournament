@@ -8,16 +8,22 @@ export type Game = { week: number; manager_a: string; score_a: number; manager_b
 /** `title` names a playoff game ("Finale", "Spiel um Platz 3"); null in the regular season */
 export type Fixture = { week: number; a: string; b: string; projA: number; projB: number; probA: number; is_playoff: boolean; title: string | null; stake: number };
 
-const winner = (g: Game) => (g.score_a >= g.score_b ? g.manager_a : g.manager_b);
+/** Place after the regular season by manager */
+export type Seeds = Map<string, number>;
+
+/** Who moves on: more points, and at equal points the better place in the table (the league's rule) */
+export const advances = (g: Pick<Game, "manager_a" | "score_a" | "manager_b" | "score_b">, seeds: Seeds) =>
+  g.score_a !== g.score_b ? (g.score_a > g.score_b ? g.manager_a : g.manager_b)
+    : (seeds.get(g.manager_a) ?? 99) <= (seeds.get(g.manager_b) ?? 99) ? g.manager_a : g.manager_b;
 
 /**
  * What a playoff pairing is about. Semi-finals: the top `playoffTeams` of the table; the week after, winners meet
  * winners and losers meet losers, in the title bracket and in the bracket for places 5 to 8.
  */
-export function playoffTitle(a: string, b: string, week: number, firstPlayoffWeek: number, top: Set<string>, previous: Game[]): { title: string; stake: number } {
-  const titleBracket = top.has(a) && top.has(b);
+export function playoffTitle(a: string, b: string, week: number, firstPlayoffWeek: number, seeds: Seeds, playoffTeams: number, previous: Game[]): { title: string; stake: number } {
+  const titleBracket = [a, b].every((id) => (seeds.get(id) ?? 99) <= playoffTeams);
   if (week <= firstPlayoffWeek) return titleBracket ? { title: "Halbfinale", stake: 1 } : { title: "Trostrunde", stake: 3 };
-  const winners = new Set(previous.map(winner));
+  const winners = new Set(previous.map((g) => advances(g, seeds)));
   const won = winners.has(a) && winners.has(b);
   if (titleBracket) return won ? { title: "Finale", stake: 1 } : { title: "Spiel um Platz 3", stake: 2 };
   return won ? { title: "Spiel um Platz 5", stake: 3 } : { title: "Spiel um Platz 7", stake: 4 };
@@ -31,7 +37,7 @@ export async function getSeasonState(year: number = CURRENT_SEASON) {
     supabase.from("seasons").select("reg_season_weeks, playoff_teams").eq("year", year).maybeSingle(),
     supabase.from("playoff_results").select("manager_id, final_rank").eq("season_year", year).order("final_rank"),
   ]);
-  const failed = standingsRes.error ?? gamesRes.error ?? seasonRes.error;
+  const failed = standingsRes.error ?? gamesRes.error ?? projRes.error ?? seasonRes.error ?? finalRes.error;
   if (failed) throw new Error(failed.message);
 
   const standings = (standingsRes.data ?? []).map((s) => ({ ...s, points_for: Number(s.points_for) })) as Standing[];
@@ -39,19 +45,19 @@ export async function getSeasonState(year: number = CURRENT_SEASON) {
   const regWeeks = seasonRes.data?.reg_season_weeks ?? 14;
   const playoffTeams = seasonRes.data?.playoff_teams ?? 4;
   const week = games.at(-1)?.week ?? 0;
-  const top = new Set(standings.filter((s) => s.reg_rank <= playoffTeams).map((s) => s.manager_id));
+  const seeds: Seeds = new Map(standings.map((s) => [s.manager_id, s.reg_rank]));
 
   const next: Fixture[] = (projRes.data ?? []).filter((p) => p.week === week + 1).map((p) => ({
     week: p.week, a: p.manager_a, b: p.manager_b, projA: Number(p.proj_a), projB: Number(p.proj_b), probA: Number(p.win_prob_a), is_playoff: p.is_playoff,
     ...(p.is_playoff
-      ? playoffTitle(p.manager_a, p.manager_b, p.week, regWeeks + 1, top, games.filter((g) => g.week === p.week - 1))
+      ? playoffTitle(p.manager_a, p.manager_b, p.week, regWeeks + 1, seeds, playoffTeams, games.filter((g) => g.week === p.week - 1))
       : { title: null, stake: 1 }),
   })).sort((x, y) => x.stake - y.stake);
 
   const lastGames = games.filter((g) => g.week === week).map((g) => ({
     ...g,
     ...(g.is_playoff
-      ? playoffTitle(g.manager_a, g.manager_b, g.week, regWeeks + 1, top, games.filter((o) => o.week === g.week - 1))
+      ? playoffTitle(g.manager_a, g.manager_b, g.week, regWeeks + 1, seeds, playoffTeams, games.filter((o) => o.week === g.week - 1))
       : { title: null, stake: 1 }),
   })).sort((x, y) => x.stake - y.stake);
 

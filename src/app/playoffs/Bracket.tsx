@@ -2,12 +2,12 @@ import Link from "next/link";
 import ManagerName from "@/components/ui/ManagerName";
 import { FieldStrip } from "@/components/field/Field";
 import { fmtNum } from "@/lib/format";
-import { playoffTitle, type SeasonState } from "@/lib/season";
+import { advances, playoffTitle, type SeasonState } from "@/lib/season";
 
 type Match = {
   title: string; a: string | null; b: string | null;
   /** played: final score. upcoming: win chance of a */
-  scoreA?: number; scoreB?: number; probA?: number; week: number;
+  scoreA?: number; scoreB?: number; winner?: string; probA?: number; week: number;
   /** stands in for a team that is not known yet */
   placeholder?: [string, string];
 };
@@ -15,12 +15,12 @@ type Match = {
 /** Semi-finals, final and place games of a season whose regular season is over, from what is played and what is projected */
 function bracket(s: SeasonState) {
   const semiWeek = s.regWeeks + 1, finalWeek = s.regWeeks + 2;
-  const top = new Set(s.standings.filter((t) => t.reg_rank <= s.playoffTeams).map((t) => t.manager_id));
+  const seeds = new Map(s.standings.map((t) => [t.manager_id, t.reg_rank]));
   const at = (week: number): Match[] => {
     const previous = s.games.filter((g) => g.week === week - 1);
     const played = s.games.filter((g) => g.week === week).map((g) => ({
-      title: playoffTitle(g.manager_a, g.manager_b, week, semiWeek, top, previous).title,
-      a: g.manager_a, b: g.manager_b, scoreA: g.score_a, scoreB: g.score_b, week,
+      title: playoffTitle(g.manager_a, g.manager_b, week, semiWeek, seeds, s.playoffTeams, previous).title,
+      a: g.manager_a, b: g.manager_b, scoreA: g.score_a, scoreB: g.score_b, winner: advances(g, seeds), week,
     }));
     if (played.length) return played;
     return s.next.filter((f) => f.week === week).map((f) => ({ title: f.title ?? "", a: f.a, b: f.b, probA: f.probA, week }));
@@ -45,8 +45,8 @@ function Card({ m, season, seeds, lead, label }: {
   const known = m.a && m.b;
   const pos = m.probA == null ? null : Math.round(m.probA * 100);
   const sides = [
-    { id: m.a, score: m.scoreA, chance: pos, won: played && m.scoreA! >= m.scoreB!, hold: m.placeholder?.[0] },
-    { id: m.b, score: m.scoreB, chance: pos == null ? null : 100 - pos, won: played && m.scoreB! > m.scoreA!, hold: m.placeholder?.[1] },
+    { id: m.a, score: m.scoreA, chance: pos, won: played && m.winner === m.a, hold: m.placeholder?.[0] },
+    { id: m.b, score: m.scoreB, chance: pos == null ? null : 100 - pos, won: played && m.winner === m.b, hold: m.placeholder?.[1] },
   ];
   const href = !known ? null : played ? `/gamecenter/${season}/${m.week}?a=${m.a}&b=${m.b}` : `/h2h?a=${m.a}&b=${m.b}`;
   return (
