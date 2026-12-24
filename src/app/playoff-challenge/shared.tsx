@@ -7,7 +7,7 @@ export const ROUND_SHORT: Record<number, string> = { 1: "WC", 2: "DIV", 3: "CONF
 export function MultChip({ mult }: { mult: number }) {
   if (mult <= 1) return null;
   return (
-    <span className={`measured shrink-0 rounded-[4px] border border-border-strong px-1.5 text-xs leading-5 ${mult >= 4 ? "text-ink" : "text-text-muted"}`}>
+    <span className={`measured shrink-0 rounded-[4px] border border-rule-2 px-1.5 text-xs leading-5 ${mult >= 4 ? "text-ink" : "text-muted"}`}>
       <span className="sr-only">Multiplikator </span>×{mult}
     </span>
   );

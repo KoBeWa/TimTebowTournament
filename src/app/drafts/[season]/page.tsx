@@ -36,7 +36,7 @@ export default async function DraftDetailPage({ params }: { params: Promise<{ se
               <div className="cell overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs font-medium text-text-muted">
+                    <tr className="text-left text-xs font-medium text-muted">
                       <th className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">Pick</th>
                       <th className="py-2.5 pr-3 font-medium">Spieler</th>
                       <th className="py-2.5 pr-3 font-medium">Pos</th>
@@ -47,19 +47,19 @@ export default async function DraftDetailPage({ params }: { params: Promise<{ se
                   </thead>
                   <tbody>
                     {roundPicks.map((p) => (
-                      <tr key={p.overall_pick} className="border-t border-border-light">
+                      <tr key={p.overall_pick} className="border-t border-rule">
                         <td className="py-2.5 pl-4 pr-3 measured text-ink sm:pl-5">{round}.{String(p.overall_pick - (round - 1) * 8).padStart(2, "0")}</td>
                         <td className="py-2.5 pr-3 font-medium text-ink">{p.player_name}</td>
-                        <td className="py-2.5 pr-3 text-text-secondary">{p.position}</td>
+                        <td className="py-2.5 pr-3 text-ink-2">{p.position}</td>
                         <td className="py-2.5 pr-3 text-ink"><ManagerName id={p.manager_id} /></td>
                         <td className="hidden py-2.5 pr-3 text-right measured md:table-cell">
                           {p.vorp != null ? (
-                            <span className={Number(p.vorp) > 0 ? "text-positive" : Number(p.vorp) < 0 ? "text-negative" : "text-text-muted"}>
+                            <span className={Number(p.vorp) > 0 ? "text-ok" : Number(p.vorp) < 0 ? "text-bad" : "text-muted"}>
                               {fmtSigned(Number(p.vorp))}
                             </span>
                           ) : "–"}
                         </td>
-                        <td className="py-2.5 pl-3 pr-4 text-right measured text-text-secondary sm:pr-5">
+                        <td className="py-2.5 pl-3 pr-4 text-right measured text-ink-2 sm:pr-5">
                           {p.grade4 != null ? fmtNum(Number(p.grade4)) : "–"}
                         </td>
                       </tr>

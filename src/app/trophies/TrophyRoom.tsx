@@ -137,7 +137,7 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
     new Map(records.map((r) => [r.record_key, r])).values()
   ).sort((a, b) => a.record_label.localeCompare(b.record_label));
 
-  const th = "px-3 py-2.5 text-right text-xs font-medium text-text-muted";
+  const th = "px-3 py-2.5 text-right text-xs font-medium text-muted";
 
   return (
     <div className="space-y-8">
@@ -151,7 +151,7 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
           <table className="w-full text-sm">
             <thead>
               <tr>
-                <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-text-muted sm:pl-5">Manager</th>
+                <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-muted sm:pl-5">Manager</th>
                 <th className={th}>Achievement-Arten</th>
                 <th className={`${th} hidden sm:table-cell`}>Achievements</th>
                 <th className={th}>Blunder-Arten</th>
@@ -162,7 +162,7 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
             </thead>
             <tbody>
               {achSummary.map((row) => (
-                <tr key={row.manager} className="border-t border-border-light ">
+                <tr key={row.manager} className="border-t border-rule ">
                   <td className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">
                     <ManagerName id={row.manager} />
                   </td>
@@ -173,7 +173,7 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
                   <td className="measured px-3 py-2.5 text-right text-ink">{row.total}</td>
                   <td className="py-0 pr-2 text-right sm:pr-3">
                     <Link href={`/trophies/${encodeURIComponent(row.manager)}`} aria-label={`Trophäen von ${row.manager}`}
-                      className="inline-flex h-11 w-11 items-center justify-center text-text-muted hover:text-red focus-visible:text-red focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"><ChevronRight size={16} /></Link>
+                      className="inline-flex h-11 w-11 items-center justify-center text-muted hover:text-signal focus-visible:text-signal focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"><ChevronRight size={16} /></Link>
                   </td>
                 </tr>
               ))}
@@ -188,7 +188,7 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
             <table className="w-full text-sm">
               <thead>
                 <tr>
-                  <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-text-muted sm:pl-5">Manager</th>
+                  <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-muted sm:pl-5">Manager</th>
                   <th className={th}>Positive Records</th>
                   <th className={th}>Negative Records</th>
                   <th className={`${th} pr-4 sm:pr-5`}>Records gesamt</th>
@@ -196,10 +196,10 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
               </thead>
               <tbody>
                 {recSummary.map((row) => (
-                  <tr key={row.manager} className="border-t border-border-light">
+                  <tr key={row.manager} className="border-t border-rule">
                     <td className="py-2.5 pl-4 pr-3 font-medium sm:pl-5"><ManagerName id={row.manager} /></td>
                     <td className="measured px-3 py-2.5 text-right text-ink">{row.positive}</td>
-                    <td className="measured px-3 py-2.5 text-right text-negative">{row.negative}</td>
+                    <td className="measured px-3 py-2.5 text-right text-bad">{row.negative}</td>
                     <td className="measured py-2.5 pl-3 pr-4 text-right text-ink sm:pr-5">{row.total}</td>
                   </tr>
                 ))}
@@ -209,10 +209,10 @@ export default function TrophyRoom({ initial }: { initial: { achievements: Achie
 
           <Link href="/trophies/records" className="cell-hover group flex items-center justify-between p-5">
             <div>
-              <div className="font-medium text-ink transition-colors group-hover:text-red">Alle Records durchsuchen</div>
-              <div className="mt-0.5 text-sm text-text-muted"><span className="measured">{uniqueRecords.length}</span> Records in 8 Kategorien</div>
+              <div className="font-medium text-ink transition-colors group-hover:text-signal">Alle Records durchsuchen</div>
+              <div className="mt-0.5 text-sm text-muted"><span className="measured">{uniqueRecords.length}</span> Records in 8 Kategorien</div>
             </div>
-            <ChevronRight size={18} className="text-text-muted transition-colors group-hover:text-red" />
+            <ChevronRight size={18} className="text-muted transition-colors group-hover:text-signal" />
           </Link>
         </div>
       )}

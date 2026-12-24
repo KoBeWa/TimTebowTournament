@@ -13,7 +13,7 @@ export default function MockDraft() {
       <PageHeader title="Mock Draft" description="Das Tippspiel zum NFL Draft." />
       <div className="cell max-w-xl p-6">
         <h2 className="text-lg font-medium text-ink">Der Mock Draft ruht bis zum nächsten NFL Draft</h2>
-        <p className="mt-2 text-base text-text-muted">
+        <p className="mt-2 text-base text-muted">
           Vor dem Draft im April geht es mit den neuen Prospects wieder los. Bis dahin gibt es hier nichts zu tippen.
         </p>
       </div>

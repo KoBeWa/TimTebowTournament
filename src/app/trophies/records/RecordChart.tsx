@@ -7,7 +7,7 @@ import { fmtPeriod, fmtVal, RUNNING_RECORDS, type TimelineEntry } from "./record
 const PAD = { l: 44, r: 14, t: 14, b: 26 };
 const RIBBON_H = 44;
 const GAP = 10;
-const NEUTRAL = "var(--color-border-strong)";
+const NEUTRAL = "var(--color-rule-2)";
 
 // 18 weeks per season: one continuous time index
 const idx = (year: number, week: number) => (year - 2015) * 18 + week;
@@ -107,10 +107,10 @@ export default function RecordChart({ periods, label }: { periods: TimelineEntry
     <div className="cell p-4 sm:p-5">
       <div className="mb-1 flex flex-wrap gap-x-4 gap-y-0 px-1">
         {legend.map(([id, weeks]) => (
-          <span key={id} className="flex min-h-8 items-center gap-1.5 text-xs text-text-secondary">
+          <span key={id} className="flex min-h-8 items-center gap-1.5 text-xs text-ink-2">
             <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: colorOf(id) }} />
             {id}
-            <span className="measured text-text-faint">{weeks} Wo.</span>
+            <span className="measured text-faint">{weeks} Wo.</span>
           </span>
         ))}
       </div>
@@ -120,15 +120,15 @@ export default function RecordChart({ periods, label }: { periods: TimelineEntry
           aria-label={`Verlauf von ${label}: ${segs.length} ${segs.length === 1 ? "Halter-Phase" : "Halter-Phasen"}`}>
           {sc.ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-border-light)" strokeWidth={1} />
-              <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>{fmtVal(t)}</text>
+              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
+              <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-faint)" style={{ fontFamily: "var(--font-outlier)" }}>{fmtVal(t)}</text>
             </g>
           ))}
           {years.map((yr, k) => (
             <g key={yr}>
-              <line x1={x(idx(yr, 1))} x2={x(idx(yr, 1))} y1={PAD.t} y2={plotBottom} stroke="var(--color-border-light)" strokeDasharray="2 4" />
+              <line x1={x(idx(yr, 1))} x2={x(idx(yr, 1))} y1={PAD.t} y2={plotBottom} stroke="var(--color-rule)" strokeDasharray="2 4" />
               {k % labelEvery === 0 && (
-                <text x={x(idx(yr, 1))} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor="middle" style={{ fontFamily: "var(--font-outlier)" }}>
+                <text x={x(idx(yr, 1))} y={H - 8} fontSize={11} fill="var(--color-faint)" textAnchor="middle" style={{ fontFamily: "var(--font-outlier)" }}>
                   {W < 500 ? `'${String(yr).slice(2)}` : yr}
                 </text>
               )}
@@ -147,7 +147,7 @@ export default function RecordChart({ periods, label }: { periods: TimelineEntry
               className="transition-opacity duration-150 motion-reduce:transition-none" opacity={dim(i)} />
           ))}
           <circle cx={x(lastSeg.b)} cy={y(lastSeg.v)} r={4.5} fill={colorOf(lastSeg.r.manager_id)}
-            stroke="var(--color-solid)" strokeWidth={2} opacity={dim(segs.length - 1)} />
+            stroke="var(--color-paper-2)" strokeWidth={2} opacity={dim(segs.length - 1)} />
 
           {/* hover columns over the plot */}
           {segs.map((s, i) => (
@@ -165,17 +165,17 @@ export default function RecordChart({ periods, label }: { periods: TimelineEntry
                 className="transition-opacity duration-150 motion-reduce:transition-none" />
               {ribbon[i].w > 44 && (
                 <text x={ribbon[i].x + ribbon[i].w / 2} y={ribbonTop + RIBBON_H / 2} textAnchor="middle" dominantBaseline="middle"
-                  fontSize={11} fontWeight={600} fill="var(--color-on-accent)" opacity={dim(i)} pointerEvents="none">
+                  fontSize={11} fontWeight={600} fill="var(--color-accent-ink)" opacity={dim(i)} pointerEvents="none">
                   {ribbon[i].w > 90 ? r.manager_id : r.manager_id.slice(0, 3)}
                 </text>
               )}
             </g>
           ))}
-          <text x={PAD.l - 8} y={ribbonTop + RIBBON_H / 2} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-text-faint)">Halter</text>
+          <text x={PAD.l - 8} y={ribbonTop + RIBBON_H / 2} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-faint)">Halter</text>
         </svg>
 
         {a && (
-          <div className={`pointer-events-none rounded-lg border border-border bg-solid px-3 py-2 text-xs ${
+          <div className={`pointer-events-none rounded-lg border border-rule bg-paper-2 px-3 py-2 text-xs ${
             W < 500 ? "mt-2" : "absolute top-2 z-10 min-w-[11rem]"}`}
             style={W < 500 ? undefined : aCenter > 55 ? { right: `${100 - aCenter + 2}%` } : { left: `${aCenter + 2}%` }}>
             <div className="flex items-center gap-1.5 font-medium text-ink">
@@ -183,16 +183,16 @@ export default function RecordChart({ periods, label }: { periods: TimelineEntry
               {a.r.manager_id}
               <span className="measured ml-auto pl-4">{fmtVal(a.v)}</span>
             </div>
-            {running && <div className="text-text-faint">Stand am Ende der Phase</div>}
-            <div className="mt-1 text-text-muted">{fmtPeriod(a.r)}</div>
-            <div className="text-text-faint">{a.r.weeks_held} {a.r.weeks_held === 1 ? "Woche" : "Wochen"} gehalten</div>
+            {running && <div className="text-faint">Stand am Ende der Phase</div>}
+            <div className="mt-1 text-muted">{fmtPeriod(a.r)}</div>
+            <div className="text-faint">{a.r.weeks_held} {a.r.weeks_held === 1 ? "Woche" : "Wochen"} gehalten</div>
           </div>
         )}
       </div>
       {running && segs.length > 1 && (
-        <p className="mt-1 px-1 text-xs text-text-faint">Laufender Wert: die Linie verbindet den Stand am Ende jeder Halter-Phase.</p>
+        <p className="mt-1 px-1 text-xs text-faint">Laufender Wert: die Linie verbindet den Stand am Ende jeder Halter-Phase.</p>
       )}
-      {segs.length === 1 && <p className="mt-1 px-1 text-xs text-text-faint">Der Rekord hat bisher nicht den Besitzer gewechselt.</p>}
+      {segs.length === 1 && <p className="mt-1 px-1 text-xs text-faint">Der Rekord hat bisher nicht den Besitzer gewechselt.</p>}
     </div>
   );
 }

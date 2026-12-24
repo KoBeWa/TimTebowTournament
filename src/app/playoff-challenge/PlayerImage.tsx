@@ -26,7 +26,7 @@ export default function PlayerImage({ player, size = 40, dim = false }: { player
     );
   }
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-border bg-paper-3 text-xs font-medium text-text-muted"
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-rule bg-paper-3 text-xs font-medium text-muted"
       style={box}>
       {initialsOf(player)}
     </span>
@@ -36,7 +36,7 @@ export default function PlayerImage({ player, size = 40, dim = false }: { player
 // An empty tile with an icon or a short text (empty slot, hidden player)
 export function TileBox({ size = 40, children }: { size?: number; children?: React.ReactNode }) {
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-dashed border-border-strong bg-paper-3 text-text-muted"
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-dashed border-rule-2 bg-paper-3 text-muted"
       style={{ width: size, height: size }}>
       {children}
     </span>

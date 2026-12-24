@@ -88,8 +88,8 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
                 onMouseEnter={() => setFocus(m)} onMouseLeave={() => setFocus(null)}
                 onFocus={() => setFocus(m)} onBlur={() => setFocus(null)}
                 aria-pressed={!off}
-                className={`flex min-h-11 items-center gap-1.5 px-2 text-xs ${off ? "text-text-faint line-through" : "text-text-secondary hover:text-ink"}`}>
-                <span className="inline-block h-0.5 w-4" style={{ backgroundColor: off ? "var(--color-border-strong)" : MANAGER_COLORS[m] }} />
+                className={`flex min-h-11 items-center gap-1.5 px-2 text-xs ${off ? "text-faint line-through" : "text-ink-2 hover:text-ink"}`}>
+                <span className="inline-block h-0.5 w-4" style={{ backgroundColor: off ? "var(--color-rule-2)" : MANAGER_COLORS[m] }} />
                 {m}
               </button>
             );
@@ -101,12 +101,12 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
             aria-label={`Playoff-Chancen aller Manager nach Woche, Saison ${season}`}>
             {TICKS.map((t) => (
               <g key={t}>
-                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-border-light)" strokeWidth={1} />
-                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>{t * 100} %</text>
+                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
+                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-faint)" style={{ fontFamily: "var(--font-outlier)" }}>{t * 100} %</text>
               </g>
             ))}
             {weeks.map((w, i) => (
-              <text key={w} x={x(i)} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>
+              <text key={w} x={x(i)} y={H - 8} fontSize={11} fill="var(--color-faint)" textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>
                 {(n - 1 - i) % everyLabel === 0 ? (w === 0 ? "Start" : W < 500 ? w : `Woche ${w}`) : ""}
               </text>
             ))}
@@ -119,7 +119,7 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
             ))}
             {hover != null && (
               <g>
-                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-text-faint)" strokeWidth={1} />
+                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-faint)" strokeWidth={1} />
                 {rows.map((r) => (
                   <circle key={r.mgr} cx={x(hover)} cy={y(r.v)} r={4} fill={MANAGER_COLORS[r.mgr]}
                     stroke="var(--color-paper-2)" strokeWidth={2} opacity={focus && focus !== r.mgr ? 0.25 : 1} />
@@ -131,13 +131,13 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
           </svg>
 
           {hover != null && rows.length > 0 && (
-            <div className={`pointer-events-none rounded-lg border border-border bg-solid px-3 py-2 text-xs ${
+            <div className={`pointer-events-none rounded-lg border border-rule bg-paper-2 px-3 py-2 text-xs ${
               W < 500 ? "mt-2 grid grid-cols-2 gap-x-4" : "absolute top-2 z-10 min-w-[10rem]"}`}
               style={W < 500 ? undefined : tipLeft > 55 ? { right: `${100 - tipLeft + 2}%` } : { left: `${tipLeft + 2}%` }}>
-              <div className="col-span-2 mb-1 text-text-muted">{weeks[hover] === 0 ? "Vor der Saison" : `Nach Woche ${weeks[hover]}`}</div>
+              <div className="col-span-2 mb-1 text-muted">{weeks[hover] === 0 ? "Vor der Saison" : `Nach Woche ${weeks[hover]}`}</div>
               {rows.map((r) => (
                 <div key={r.mgr} className={`flex items-center justify-between gap-4 py-0.5 ${focus && focus !== r.mgr ? "opacity-40" : ""}`}>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
+                  <span className="flex items-center gap-1.5 text-ink-2">
                     <span className="inline-block h-2 w-[3px]" style={{ backgroundColor: MANAGER_COLORS[r.mgr] }} />
                     {r.mgr}
                   </span>
@@ -147,7 +147,7 @@ export default function OddsTrend({ trend, season, note = "Die Wochen vor der ak
             </div>
           )}
         </div>
-        <p className="mt-2 px-1 text-xs text-text-faint">{note}</p>
+        <p className="mt-2 px-1 text-xs text-faint">{note}</p>
       </div>
     </div>
   );

@@ -106,20 +106,20 @@ export default async function RecordDetailPage({
       {currentHolder && (
         <div className="cell-accent grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:items-end sm:p-5">
           <div className="min-w-0">
-            <div className="text-sm text-text-muted">Aktueller Rekordhalter</div>
+            <div className="text-sm text-muted">Aktueller Rekordhalter</div>
             <div className="display-title text-3xl text-ink sm:text-4xl"><ManagerName id={currentHolder.manager_id} /></div>
           </div>
           <div className="grid grid-cols-3 gap-x-6 sm:text-right">
             <div>
-              <div className="text-xs text-text-muted">Wert</div>
+              <div className="text-xs text-muted">Wert</div>
               <div className="measured text-xl text-ink">{fmtVal(Number(currentHolder.record_value))}</div>
             </div>
             <div>
-              <div className="text-xs text-text-muted">Seit</div>
+              <div className="text-xs text-muted">Seit</div>
               <div className="measured text-xl text-ink">{fmtPeriod(currentHolder).replace("seit ", "")}</div>
             </div>
             <div>
-              <div className="text-xs text-text-muted">Wochen</div>
+              <div className="text-xs text-muted">Wochen</div>
               <div className="measured text-xl text-ink">{currentHolder.weeks_held}</div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default async function RecordDetailPage({
           <div className="cell overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs font-medium text-text-muted">
+                <tr className="text-xs font-medium text-muted">
                   <th className="w-12 py-2.5 pl-4 text-left font-medium sm:pl-5">#</th>
                   <th className="px-3 py-2.5 text-left font-medium">Manager</th>
                   <th className="py-2.5 pl-3 pr-4 text-right font-medium sm:pr-5">Wert</th>
@@ -144,13 +144,13 @@ export default async function RecordDetailPage({
               <tbody>
                 {ranking.map((row, i) => {
                   const isCurrent = currentHolder?.manager_id === row.manager;
-                  const medalClass = i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-text-muted";
+                  const medalClass = i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-muted";
                   return (
-                    <tr key={row.manager} className="border-t border-border-light">
+                    <tr key={row.manager} className="border-t border-rule">
                       <td className={`measured py-2.5 pl-4 sm:pl-5 ${medalClass}`}>{i + 1}</td>
                       <td className="px-3 py-2.5 font-medium">
                         <ManagerName id={row.manager} />
-                        {isCurrent && <span className="ml-2 text-xs text-red">Rekord</span>}
+                        {isCurrent && <span className="ml-2 text-xs text-signal">Rekord</span>}
                       </td>
                       <td className="measured py-2.5 pl-3 pr-4 text-right text-ink sm:pr-5">
                         {fmtVal(row.value)}
@@ -162,12 +162,12 @@ export default async function RecordDetailPage({
             </table>
           </div>
         ) : (
-          <div className="cell p-6 text-center text-text-muted">
+          <div className="cell p-6 text-center text-muted">
             Für diesen Record gibt es noch keine Rangliste.
           </div>
         )}
         history={
-          <div className="cell divide-y divide-border-light">
+          <div className="cell divide-y divide-rule">
             {[...timeline].reverse().map((entry) => {
               const link = matchupLinks[entry.id];
               const period = fmtPeriod(entry);
@@ -176,10 +176,10 @@ export default async function RecordDetailPage({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-base font-medium">
                       <ManagerName id={entry.manager_id} />
-                      {entry.is_current && <span className="text-xs text-red">Aktuell</span>}
+                      {entry.is_current && <span className="text-xs text-signal">Aktuell</span>}
                     </div>
-                    <div className="mt-0.5 text-sm text-text-muted">{period}</div>
-                    <div className="text-xs text-text-muted"><span className="measured">{entry.weeks_held}</span> Wochen gehalten</div>
+                    <div className="mt-0.5 text-sm text-muted">{period}</div>
+                    <div className="text-xs text-muted"><span className="measured">{entry.weeks_held}</span> Wochen gehalten</div>
                   </div>
                   <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
                     <div className="measured text-lg text-ink">{fmtVal(Number(entry.record_value))}</div>

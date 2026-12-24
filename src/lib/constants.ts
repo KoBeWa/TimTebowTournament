@@ -1,4 +1,4 @@
-export const LEAGUE_NAME = "League Legacy";
+export const LEAGUE_NAME = "Tim Tebow Tournament";
 export const LEAGUE_FOUNDED = 2015;
 export const CURRENT_SEASON = 2026;
  
@@ -25,15 +25,18 @@ export const SEASONS = Array.from(
   (_, i) => LEAGUE_FOUNDED + i
 );
  
-// One fixed colour per manager, used wherever a manager is drawn or named.
-// Validated as a set against the card surface (#111a2c).
+// One fixed colour per manager: helmet, end zone and chart series. `ink` is the text colour on top of it.
 export const MANAGER_COLORS: Record<string, string> = {
-  Benni: "#3987e5", Erik: "#d95926", Juschka: "#199e70", Kessi: "#c98500",
-  Marv: "#d55181", Ritz: "#008300", Simi: "#9085e9", Tommy: "#e66767",
+  Benni: "#2f86ff", Erik: "#f07a13", Juschka: "#0fa9a4", Kessi: "#e6b000",
+  Marv: "#e0479e", Ritz: "#3f9a24", Simi: "#8a63f0", Tommy: "#d8353b",
+};
+export const MANAGER_INK: Record<string, string> = {
+  Benni: "#0a1238", Erik: "#0a1238", Juschka: "#0a1238", Kessi: "#0a1238",
+  Marv: "#0a1238", Ritz: "#0a1238", Simi: "#ffffff", Tommy: "#ffffff",
 };
 
 export type NavIconName =
-  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live" | "projection" | "challenge";
+  | "home" | "tv" | "table" | "history" | "ranking" | "award" | "target" | "swords" | "players" | "draft" | "moves" | "odds" | "live" | "projection" | "challenge" | "review";
 export type NavLink = { label: string; href: string; desc?: string; icon?: NavIconName };
 export type NavGroup = { label: string; icon: "calendar" | "trophy" | "users" | "shirt"; links: NavLink[] };
 
@@ -47,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Playoff-Chancen", href: "/playoffs", icon: "odds", desc: "Chancen und Path to Playoffs" },
       { label: "Live-Prognose", href: "/playoffs/live", icon: "live", desc: "Playoff-Chancen während des Spieltags" },
       { label: `Tabelle ${CURRENT_SEASON}`, href: `/history/${CURRENT_SEASON}`, icon: "table", desc: "Standings und Playoffs" },
+      { label: "Rückblick", href: "/rueckblick", icon: "review", desc: "Deine Saison in acht Karten" },
       { label: "Playoff-Challenge", href: "/playoff-challenge", icon: "challenge", desc: "NFL-Playoffs mit eigenem Team" },
     ],
   },

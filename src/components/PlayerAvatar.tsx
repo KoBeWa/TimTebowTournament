@@ -14,7 +14,7 @@ export default function PlayerAvatar({ p, size = 36 }: { p: Pick<PlayerSummary, 
     );
   }
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-full border border-border bg-paper-3 text-xs font-medium text-text-muted"
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-full border border-rule bg-paper-3 text-xs font-medium text-muted"
       style={{ width: size, height: size }}>
       {p.position === "DST" ? "DST" : p.player_name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
     </span>

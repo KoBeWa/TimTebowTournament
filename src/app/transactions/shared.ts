@@ -34,7 +34,7 @@ export function fmt(v: number, digits = 1) {
   return fmtSigned(v, digits);
 }
 export function valTone(v: number) {
-  return v >= 0 ? "text-positive" : "text-negative";
+  return v >= 0 ? "text-ok" : "text-bad";
 }
 export function pct(n: number, d: number) {
   return d === 0 ? "—" : fmtPct(n / d, 0);
@@ -47,4 +47,4 @@ export const POS_LABEL: Record<string, string> = {
 };
 
 // Table header cell base classes
-export const TH = "py-2.5 text-xs font-medium text-text-muted";
+export const TH = "py-2.5 text-xs font-medium text-muted";

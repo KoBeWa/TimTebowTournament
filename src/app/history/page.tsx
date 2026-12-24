@@ -75,7 +75,7 @@ export default async function HistoryPage() {
   );
 
   const seasonList = (
-    <div className="cell divide-y divide-border-light">
+    <div className="cell divide-y divide-rule">
       {seasons.map((s) => {
         const topThree = (resultsBySeason[s.year] ?? []).slice(0, 3);
 
@@ -86,13 +86,13 @@ export default async function HistoryPage() {
             className="group flex min-h-11 items-center justify-between gap-4 px-4 py-3 hover:bg-surface-2 sm:px-5"
           >
             <div className="flex items-center gap-4 sm:gap-6">
-              <div className="measured text-2xl text-text-muted group-hover:text-ink">
+              <div className="measured text-2xl text-muted group-hover:text-ink">
                 {s.year}
               </div>
               <div>
                 <div className="flex items-center gap-2 text-base font-medium text-ink">
                   {s.champion === "—" ? (
-                    <span className="text-text-muted">Saison läuft</span>
+                    <span className="text-muted">Saison läuft</span>
                   ) : (
                     <>
                       <Crown size={16} aria-hidden className="text-gold" />
@@ -100,21 +100,21 @@ export default async function HistoryPage() {
                     </>
                   )}
                 </div>
-                <div className="mt-0.5 text-xs text-text-muted">
+                <div className="mt-0.5 text-xs text-muted">
                   {s.total_managers} Teams, {s.reg_season_weeks} Wochen
                 </div>
               </div>
             </div>
-            <div className="ml-auto hidden gap-6 text-sm text-text-secondary sm:flex">
+            <div className="ml-auto hidden gap-6 text-sm text-ink-2 sm:flex">
               {topThree.map((r: (typeof results)[number], i: number) => (
                 <div key={r.manager_id} className="text-center" title="Platzierung Regular Season">
-                  <div className="measured mb-0.5 text-xs text-text-faint">{i + 1}.</div>
+                  <div className="measured mb-0.5 text-xs text-faint">{i + 1}.</div>
                   <ManagerName id={r.manager_id} plain className="text-sm text-ink" />
-                  <div className="measured text-xs text-text-muted">{r.wins}-{r.losses}</div>
+                  <div className="measured text-xs text-muted">{r.wins}-{r.losses}</div>
                 </div>
               ))}
             </div>
-            <ChevronRight size={20} aria-hidden className="shrink-0 text-text-faint group-hover:text-ink" />
+            <ChevronRight size={20} aria-hidden className="shrink-0 text-faint group-hover:text-ink" />
           </Link>
         );
       })}

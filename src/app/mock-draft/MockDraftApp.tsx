@@ -10,9 +10,9 @@ const POS_COLORS: Record<string, string> = {
   QB: "#f87171", RB: "var(--color-cool)", WR: "var(--color-ok)", TE: "var(--color-muted)",
   OT: "var(--color-accent)", IOL: "var(--color-accent)", OL: "var(--color-accent)", T: "var(--color-accent)", EDGE: "#22d3ee",
   DL: "#94a3b8", DT: "#94a3b8", LB: "#f472b6", CB: "#fb923c", S: "#818cf8", SAF: "#818cf8", DB: "#818cf8",
-  C: "var(--color-accent)", G: "var(--color-accent)", K: "var(--color-text-muted)", P: "var(--color-text-muted)", LS: "var(--color-text-muted)", FB: "var(--color-text-muted)", SPEC: "var(--color-text-muted)",
+  C: "var(--color-accent)", G: "var(--color-accent)", K: "var(--color-muted)", P: "var(--color-muted)", LS: "var(--color-muted)", FB: "var(--color-muted)", SPEC: "var(--color-muted)",
 };
-function posColor(pos: string) { return POS_COLORS[pos] ?? "var(--color-text-muted)"; }
+function posColor(pos: string) { return POS_COLORS[pos] ?? "var(--color-muted)"; }
 
 function parseNum(val: string | null | undefined): number | null {
   if (!val) return null;
@@ -92,9 +92,9 @@ function ProspectDetailModal({
     if (!text) return null;
     const lines = text.split("\n").map(l => l.replace(/^[\s•*-]+/, "").trim()).filter(Boolean);
     return lines.map((line, i) => (
-      <div key={i} className="flex gap-2 py-1.5" style={{ borderBottom: "1px solid var(--color-border-light)" }}>
-        <span className="text-text-faint flex-shrink-0 mt-0.5">•</span>
-        <span className="text-sm text-text-secondary">{line}</span>
+      <div key={i} className="flex gap-2 py-1.5" style={{ borderBottom: "1px solid var(--color-rule)" }}>
+        <span className="text-faint flex-shrink-0 mt-0.5">•</span>
+        <span className="text-sm text-ink-2">{line}</span>
       </div>
     ));
   };
@@ -103,20 +103,20 @@ function ProspectDetailModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-8 sm:pt-16 px-4"
       onClick={onClose}>
       <div className="absolute inset-0 bg-black/40" />
-      <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-cream border border-border shadow-xl"
+      <div className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-paper border border-rule shadow-xl"
         onClick={(e) => e.stopPropagation()}>
         
         {/* Header */}
-        <div className="sticky top-0 z-10 border-b border-border" style={{ background: "var(--color-cream)" }}>
+        <div className="sticky top-0 z-10 border-b border-rule" style={{ background: "var(--color-paper)" }}>
           <div className="flex items-start gap-4 p-4 sm:p-5">
             {/* Headshot */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-surface-2 border border-border overflow-hidden"
+            <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-surface-2 border border-rule overflow-hidden"
               style={{ borderRadius: "4px" }}>
               {headshotSrc(prospect.headshot_url) ? (
                 <img loading="lazy" decoding="async" width={96} height={96} src={headshotSrc(prospect.headshot_url)!} alt={prospect.player_name}
                   className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-text-faint text-2xl font-bold">
+                <div className="w-full h-full flex items-center justify-center text-faint text-2xl font-bold">
                   {prospect.first_name?.[0]}{prospect.last_name?.[0]}
                 </div>
               )}
@@ -129,7 +129,7 @@ function ProspectDetailModal({
                   {prospect.player_name}
                 </span>
                 <button onClick={onClose}
-                  className="ml-auto label-nav text-xs text-text-muted hover:text-ink flex-shrink-0 px-2 py-1 border border-border">
+                  className="ml-auto label-nav text-xs text-muted hover:text-ink flex-shrink-0 px-2 py-1 border border-rule">
                   ✕
                 </button>
               </div>
@@ -141,9 +141,9 @@ function ProspectDetailModal({
                 {prospect.college_logo_url && (
                   <img loading="lazy" decoding="async" width={16} height={16} src={prospect.college_logo_url} alt="" className="w-4 h-4 object-contain" />
                 )}
-                <span className="text-sm text-text-muted">{prospect.college}</span>
+                <span className="text-sm text-muted">{prospect.college}</span>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-xs text-text-muted">
+              <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-xs text-muted">
                 {prospect.height && <span>{fmtHeight(prospect.height)}</span>}
                 {prospect.weight && <span>{parseNum(prospect.weight)} lbs</span>}
                 {prospect.hometown && <span>{prospect.hometown}</span>}
@@ -152,16 +152,16 @@ function ProspectDetailModal({
               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
                 {grade && (
                   <span className="label-nav text-xs">
-                    <span className="text-text-faint">Grade </span>
+                    <span className="text-faint">Grade </span>
                     <span className="font-bold text-ink">{grade.toFixed(1)}</span>
                   </span>
                 )}
                 {prospect.draft_projection && (
-                  <span className="label-nav text-xs text-text-muted">{prospect.draft_projection}</span>
+                  <span className="label-nav text-xs text-muted">{prospect.draft_projection}</span>
                 )}
                 {prospect.nfl_comparison && (
                   <span className="label-nav text-xs">
-                    <span className="text-text-faint">Comp </span>
+                    <span className="text-faint">Comp </span>
                     <span className="text-ink">{prospect.nfl_comparison}</span>
                   </span>
                 )}
@@ -170,13 +170,13 @@ function ProspectDetailModal({
           </div>
 
           {/* Tabs */}
-          <div className="flex border-t border-border">
+          <div className="flex border-t border-rule">
             {(["overview", "combine", "grades"] as DetailTab[]).map((t) => (
               <button key={t} onClick={() => setTab(t)}
                 className="flex-1 label-nav text-xs py-2.5 text-center transition-colors"
                 style={{
-                  borderBottom: tab === t ? "2px solid var(--color-border-strong)" : "2px solid transparent",
-                  color: tab === t ? "var(--color-ink)" : "var(--color-text-muted)",
+                  borderBottom: tab === t ? "2px solid var(--color-rule-2)" : "2px solid transparent",
+                  color: tab === t ? "var(--color-ink)" : "var(--color-muted)",
                   fontWeight: tab === t ? 700 : 400,
                 }}>
                 {t === "overview" ? "Überblick" : t === "combine" ? "Combine" : "Grades"}
@@ -194,13 +194,13 @@ function ProspectDetailModal({
               {prospect.overview && (
                 <div>
                   <div className="kicker text-xs mb-2">Scouting Report</div>
-                  <p className="text-sm text-text-secondary leading-relaxed">{prospect.overview}</p>
+                  <p className="text-sm text-ink-2 leading-relaxed">{prospect.overview}</p>
                 </div>
               )}
               {prospect.sources_tell_us && (
-                <div className="p-3 border border-border" style={{ background: "rgba(255,255,255,0.03)" }}>
-                  <div className="label-nav text-text-faint mb-1" style={{ fontSize: "9px" }}>SOURCES TELL US</div>
-                  <p className="text-sm text-text-secondary italic">{prospect.sources_tell_us}</p>
+                <div className="p-3 border border-rule" style={{ background: "rgba(255,255,255,0.03)" }}>
+                  <div className="label-nav text-faint mb-1" style={{ fontSize: "9px" }}>SOURCES TELL US</div>
+                  <p className="text-sm text-ink-2 italic">{prospect.sources_tell_us}</p>
                 </div>
               )}
               {prospect.strengths && (
@@ -211,14 +211,14 @@ function ProspectDetailModal({
               )}
               {prospect.weaknesses && (
                 <div>
-                  <div className="kicker text-xs mb-1" style={{ color: "var(--color-red)" }}>Schwächen</div>
+                  <div className="kicker text-xs mb-1" style={{ color: "var(--color-accent)" }}>Schwächen</div>
                   {bulletList(prospect.weaknesses)}
                 </div>
               )}
               {prospect.bio && (
                 <div>
                   <div className="kicker text-xs mb-2">Karriere</div>
-                  <p className="text-sm text-text-muted leading-relaxed whitespace-pre-line">{prospect.bio}</p>
+                  <p className="text-sm text-muted leading-relaxed whitespace-pre-line">{prospect.bio}</p>
                 </div>
               )}
             </div>
@@ -231,8 +231,8 @@ function ProspectDetailModal({
                 {combineFields.map(({ label, value, unit }) => {
                   const num = parseNum(value);
                   return (
-                    <div key={label} className="p-3 border border-border">
-                      <div className="label-nav text-text-faint mb-1" style={{ fontSize: "9px" }}>{label.toUpperCase()}</div>
+                    <div key={label} className="p-3 border border-rule">
+                      <div className="label-nav text-faint mb-1" style={{ fontSize: "9px" }}>{label.toUpperCase()}</div>
                       <div className="text-lg font-bold text-ink">
                         {num ? `${num}${unit}` : "—"}
                       </div>
@@ -240,9 +240,9 @@ function ProspectDetailModal({
                   );
                 })}
               </div>
-              <div className="mt-4 p-3 border border-border">
-                <div className="label-nav text-text-faint mb-1" style={{ fontSize: "9px" }}>MEASURABLES</div>
-                <div className="flex gap-6 text-sm text-text-secondary">
+              <div className="mt-4 p-3 border border-rule">
+                <div className="label-nav text-faint mb-1" style={{ fontSize: "9px" }}>MEASURABLES</div>
+                <div className="flex gap-6 text-sm text-ink-2">
                   <span>{fmtHeight(prospect.height)}</span>
                   <span>{parseNum(prospect.weight) ?? "—"} lbs</span>
                 </div>
@@ -260,14 +260,14 @@ function ProspectDetailModal({
               ].map(({ label, value, max }) => (
                 <div key={label}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="label-nav text-xs text-text-muted">{label}</span>
+                    <span className="label-nav text-xs text-muted">{label}</span>
                     <span className="font-bold text-ink text-sm">{value?.toFixed(1) ?? "—"}</span>
                   </div>
                   <div className="h-2 bg-surface-3 w-full" style={{ borderRadius: "2px" }}>
                     {value && (
                       <div className="h-full transition-colors" style={{
                         width: `${Math.min((value / max) * 100, 100)}%`,
-                        background: value >= 80 ? "var(--color-ok)" : value >= 60 ? "var(--color-accent)" : "var(--color-red)",
+                        background: value >= 80 ? "var(--color-ok)" : value >= 60 ? "var(--color-accent)" : "var(--color-accent)",
                         borderRadius: "2px",
                       }} />
                     )}
@@ -276,14 +276,14 @@ function ProspectDetailModal({
               ))}
 
               {prospect.draft_projection && (
-                <div className="mt-4 p-3 border border-border" style={{ background: "rgba(255,255,255,0.03)" }}>
-                  <div className="label-nav text-text-faint mb-1" style={{ fontSize: "9px" }}>DRAFT PROJECTION</div>
+                <div className="mt-4 p-3 border border-rule" style={{ background: "rgba(255,255,255,0.03)" }}>
+                  <div className="label-nav text-faint mb-1" style={{ fontSize: "9px" }}>DRAFT PROJECTION</div>
                   <div className="text-sm font-semibold text-ink">{prospect.draft_projection}</div>
                 </div>
               )}
               {prospect.nfl_comparison && (
-                <div className="p-3 border border-border" style={{ background: "rgba(255,255,255,0.03)" }}>
-                  <div className="label-nav text-text-faint mb-1" style={{ fontSize: "9px" }}>NFL COMPARISON</div>
+                <div className="p-3 border border-rule" style={{ background: "rgba(255,255,255,0.03)" }}>
+                  <div className="label-nav text-faint mb-1" style={{ fontSize: "9px" }}>NFL COMPARISON</div>
                   <div className="text-sm font-semibold text-ink">{prospect.nfl_comparison}</div>
                 </div>
               )}
@@ -548,7 +548,7 @@ export default function MockDraftApp({
       )}
 
       {/* ── Countdown ── */}
-      <div className="flex items-center justify-between mb-4 sm:mb-6 py-2.5 sm:py-3 px-3 sm:px-4" style={{ background: "var(--color-red)" }}>
+      <div className="flex items-center justify-between mb-4 sm:mb-6 py-2.5 sm:py-3 px-3 sm:px-4" style={{ background: "var(--color-accent)" }}>
         <div className="label-nav text-white" style={{ fontSize: "10px" }}>
           {countdown.expired ? "DER DRAFT HAT BEGONNEN!" : (
             <><span className="hidden sm:inline">DRAFT IN </span>{countdown.days}T {countdown.hours}H {countdown.minutes}M {countdown.seconds}S</>
@@ -563,9 +563,9 @@ export default function MockDraftApp({
           <button key={v} onClick={() => setView(v)}
             className="label-nav text-xs px-4 sm:px-5 py-2 sm:py-2.5 transition-colors"
             style={{
-              background: view === v ? (v === "scoring" ? "var(--color-red)" : "var(--color-ink)") : "transparent",
-              color: view === v ? "var(--color-cream)" : (v === "scoring" ? "var(--color-red)" : "var(--color-text-muted)"),
-              border: v === "scoring" ? "1px solid var(--color-red)" : "1px solid var(--color-border)",
+              background: view === v ? (v === "scoring" ? "var(--color-accent)" : "var(--color-ink)") : "transparent",
+              color: view === v ? "var(--color-paper)" : (v === "scoring" ? "var(--color-accent)" : "var(--color-muted)"),
+              border: v === "scoring" ? "1px solid var(--color-accent)" : "1px solid var(--color-rule)",
             }}>
             {v === "edit" ? "Mein Mock" : v === "overview" ? `Alle Mocks (${mocks.length})` : "Scoring"}
           </button>
@@ -576,19 +576,19 @@ export default function MockDraftApp({
       {view === "edit" && !entered && (
         <div className="cell p-6 sm:p-8 max-w-md mx-auto text-center">
           <div className="kicker mb-3">Mock Draft erstellen</div>
-          <p className="text-text-muted text-sm mb-6">
+          <p className="text-muted text-sm mb-6">
             Gib deinen Namen ein um einen neuen Mock Draft zu starten oder deinen bestehenden zu bearbeiten.
           </p>
           <input type="text" value={userName}
             onChange={(e) => setUserName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && enterMock()}
             placeholder="Dein Name..."
-            className="w-full px-4 py-3 border border-border bg-cream text-ink text-center text-lg focus:outline-none focus:border-ink" />
+            className="w-full px-4 py-3 border border-rule bg-paper text-ink text-center text-lg focus:outline-none focus:border-ink" />
           <button onClick={enterMock} disabled={!userName.trim()}
             className="mt-4 w-full label-nav text-xs px-6 py-3 transition-colors"
             style={{
-              background: userName.trim() ? "var(--color-ink)" : "var(--color-border)",
-              color: userName.trim() ? "var(--color-cream)" : "var(--color-text-muted)",
+              background: userName.trim() ? "var(--color-ink)" : "var(--color-rule)",
+              color: userName.trim() ? "var(--color-paper)" : "var(--color-muted)",
             }}>
             Mock Draft starten
           </button>
@@ -602,14 +602,14 @@ export default function MockDraftApp({
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 min-w-0">
               <span className="display-title text-lg sm:text-xl text-ink truncate">{userName}</span>
-              <span className="label-nav text-text-muted flex-shrink-0" style={{ fontSize: "10px" }}>{filledCount}/32</span>
+              <span className="label-nav text-muted flex-shrink-0" style={{ fontSize: "10px" }}>{filledCount}/32</span>
               {effectiveLocked && (
                 <span className="label-nav text-xs px-2 py-0.5 flex-shrink-0"
-                  style={{ background: "rgba(192,57,43,0.1)", color: "var(--color-red)" }}>LOCKED</span>
+                  style={{ background: "rgba(192,57,43,0.1)", color: "var(--color-accent)" }}>LOCKED</span>
               )}
             </div>
             <button onClick={() => { setEntered(false); setMockId(null); setPicks({}); setUserName(""); }}
-              className="label-nav text-xs text-text-muted hover:text-ink transition-colors flex-shrink-0">← Zurück</button>
+              className="label-nav text-xs text-muted hover:text-ink transition-colors flex-shrink-0">← Zurück</button>
           </div>
 
           {/* Mobile panel toggle */}
@@ -619,8 +619,8 @@ export default function MockDraftApp({
                 className="label-nav text-xs flex-1 py-2 transition-colors text-center"
                 style={{
                   background: mobilePanel === p ? "var(--color-ink)" : "transparent",
-                  color: mobilePanel === p ? "var(--color-cream)" : "var(--color-text-muted)",
-                  border: "1px solid var(--color-border)",
+                  color: mobilePanel === p ? "var(--color-paper)" : "var(--color-muted)",
+                  border: "1px solid var(--color-rule)",
                 }}>
                 {p === "board" ? "Pick auswählen" : `Picks (${filledCount}/32)`}
               </button>
@@ -631,7 +631,7 @@ export default function MockDraftApp({
           <div className="flex gap-0" style={{ minHeight: "70vh" }}>
 
             {/* LEFT: Pick List with team logos */}
-            <div className={`w-full lg:w-72 lg:flex-shrink-0 border border-border overflow-y-auto ${mobilePanel === "picks" ? "block" : "hidden lg:block"}`}
+            <div className={`w-full lg:w-72 lg:flex-shrink-0 border border-rule overflow-y-auto ${mobilePanel === "picks" ? "block" : "hidden lg:block"}`}
               style={{ maxHeight: "75vh" }}>
               {slots.map((slot) => {
                 const prospect = picks[slot.pick_number] ? prospectMap.get(picks[slot.pick_number]) : null;
@@ -639,11 +639,11 @@ export default function MockDraftApp({
                 return (
                   <button key={slot.pick_number}
                     onClick={() => { setActivePick(slot.pick_number); setMobilePanel("board"); }}
-                    className="w-full text-left px-2.5 py-2 border-b border-border-light transition-colors"
+                    className="w-full text-left px-2.5 py-2 border-b border-rule transition-colors"
                     style={{ background: isActive ? "var(--color-ink)" : prospect ? "rgba(255,255,255,0.03)" : "transparent" }}>
                     <div className="flex items-center gap-2">
                       <span className="label-nav w-5 text-right flex-shrink-0"
-                        style={{ fontSize: "10px", color: isActive ? "var(--color-cream)" : "var(--color-text-faint)" }}>
+                        style={{ fontSize: "10px", color: isActive ? "var(--color-paper)" : "var(--color-faint)" }}>
                         {slot.pick_number}
                       </span>
                       {/* Team logo */}
@@ -652,7 +652,7 @@ export default function MockDraftApp({
                           className="w-5 h-5 object-contain flex-shrink-0" />
                       ) : (
                         <span className="label-nav text-xs w-5 flex-shrink-0 text-center"
-                          style={{ color: isActive ? "var(--color-red)" : "var(--color-text-secondary)", fontWeight: 700 }}>
+                          style={{ color: isActive ? "var(--color-accent)" : "var(--color-ink-2)", fontWeight: 700 }}>
                           {slot.team_abbr.slice(0, 2)}
                         </span>
                       )}
@@ -661,11 +661,11 @@ export default function MockDraftApp({
                           {/* Prospect headshot mini */}
                           {headshotSrc(prospect.headshot_url) && (
                             <img loading="lazy" decoding="async" width={24} height={24} src={headshotSrc(prospect.headshot_url)!} alt=""
-                              className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-border" />
+                              className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-rule" />
                           )}
                           <div className="min-w-0">
                             <span className="text-xs font-medium truncate block"
-                              style={{ color: isActive ? "var(--color-cream)" : "var(--color-ink)" }}>{prospect.player_name}</span>
+                              style={{ color: isActive ? "var(--color-paper)" : "var(--color-ink)" }}>{prospect.player_name}</span>
                             <span className="text-xs block truncate"
                               style={{ color: isActive ? "rgba(255,255,255,0.5)" : posColor(prospect.position), fontSize: "10px" }}>
                               {prospect.position} · {prospect.college}
@@ -675,11 +675,11 @@ export default function MockDraftApp({
                       ) : (
                         <div className="flex-1 flex items-center gap-1">
                           <span className="label-nav text-xs font-bold"
-                            style={{ color: isActive ? "rgba(255,255,255,0.7)" : "var(--color-text-secondary)" }}>
+                            style={{ color: isActive ? "rgba(255,255,255,0.7)" : "var(--color-ink-2)" }}>
                             {slot.team_abbr}
                           </span>
                           <span className="text-xs truncate hidden sm:inline"
-                            style={{ color: isActive ? "rgba(255,255,255,0.3)" : "var(--color-text-faint)" }}>
+                            style={{ color: isActive ? "rgba(255,255,255,0.3)" : "var(--color-faint)" }}>
                             {slot.note || ""}
                           </span>
                         </div>
@@ -691,12 +691,12 @@ export default function MockDraftApp({
             </div>
 
             {/* RIGHT: On the Clock + Prospects */}
-            <div className={`flex-1 border border-border lg:border-l-0 overflow-y-auto ${mobilePanel === "board" ? "block" : "hidden lg:block"}`}
+            <div className={`flex-1 border border-rule lg:border-l-0 overflow-y-auto ${mobilePanel === "board" ? "block" : "hidden lg:block"}`}
               style={{ maxHeight: "75vh" }} ref={scrollRef}>
               {activeSlot && (<>
 
                 {/* On the Clock */}
-                <div className="px-3 sm:px-5 py-3 sm:py-4 border-b border-border" style={{ background: "rgba(255,255,255,0.04)" }}>
+                <div className="px-3 sm:px-5 py-3 sm:py-4 border-b border-rule" style={{ background: "rgba(255,255,255,0.04)" }}>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
                       {activeSlot.team_logo && (
@@ -709,20 +709,20 @@ export default function MockDraftApp({
                     </div>
                     <div className="flex gap-1 lg:hidden flex-shrink-0">
                       <button onClick={() => setActivePick(Math.max(1, activePick - 1))}
-                        className="w-8 h-8 flex items-center justify-center border border-border text-text-muted hover:text-ink text-sm">←</button>
+                        className="w-8 h-8 flex items-center justify-center border border-rule text-muted hover:text-ink text-sm">←</button>
                       <button onClick={() => setActivePick(Math.min(32, activePick + 1))}
-                        className="w-8 h-8 flex items-center justify-center border border-border text-text-muted hover:text-ink text-sm" aria-label="Nächster Pick"><ChevronRight size={16} aria-hidden /></button>
+                        className="w-8 h-8 flex items-center justify-center border border-rule text-muted hover:text-ink text-sm" aria-label="Nächster Pick"><ChevronRight size={16} aria-hidden /></button>
                     </div>
                   </div>
 
-                  <div className="label-nav text-xs text-text-muted mt-0.5">
+                  <div className="label-nav text-xs text-muted mt-0.5">
                     {activeSlot.conference}
-                    {activeSlot.note && <span className="text-text-faint"> · {activeSlot.note}</span>}
+                    {activeSlot.note && <span className="text-faint"> · {activeSlot.note}</span>}
                   </div>
 
                   {/* Needs */}
                   <div className="flex gap-1 sm:gap-1.5 mt-2 flex-wrap">
-                    <span className="label-nav text-text-faint mr-0.5 self-center" style={{ fontSize: "9px" }}>NEEDS</span>
+                    <span className="label-nav text-faint mr-0.5 self-center" style={{ fontSize: "9px" }}>NEEDS</span>
                     {activeSlot.needs.map((n) => (
                       <span key={n.position} className="label-nav text-xs px-1.5 py-0.5"
                         style={{
@@ -738,22 +738,22 @@ export default function MockDraftApp({
                     const p = prospectMap.get(picks[activeSlot.pick_number]);
                     return p ? (
                       <div className="mt-2.5 flex items-center gap-3 p-2.5"
-                        style={{ border: "1px solid var(--color-border-strong)", background: "rgba(255,255,255,0.06)" }}>
+                        style={{ border: "1px solid var(--color-rule-2)", background: "rgba(255,255,255,0.06)" }}>
                         {headshotSrc(p.headshot_url) && (
                           <img loading="lazy" decoding="async" width={40} height={40} src={headshotSrc(p.headshot_url)!} alt=""
-                            className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-border" />
+                            className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-rule" />
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold text-ink text-sm truncate">{p.player_name}</div>
                           <div className="flex items-center gap-1">
                             <span className="label-nav text-xs" style={{ color: posColor(p.position) }}>{p.position}</span>
                             {p.college_logo_url && <img loading="lazy" decoding="async" width={14} height={14} src={p.college_logo_url} alt="" className="w-3.5 h-3.5 object-contain" />}
-                            <span className="text-xs text-text-muted">{p.college}</span>
+                            <span className="text-xs text-muted">{p.college}</span>
                           </div>
                         </div>
                         {!effectiveLocked && (
                           <button onClick={() => removePick(activeSlot.pick_number)}
-                            className="label-nav text-xs text-red hover:underline flex-shrink-0">×</button>
+                            className="label-nav text-xs text-signal hover:underline flex-shrink-0">×</button>
                         )}
                       </div>
                     ) : null;
@@ -762,16 +762,16 @@ export default function MockDraftApp({
 
                 {/* Search + Filter */}
                 {!effectiveLocked && (
-                  <div className="px-3 sm:px-5 py-2 border-b border-border-light flex flex-col sm:flex-row gap-2"
-                    style={{ position: "sticky", top: 0, background: "var(--color-cream)", zIndex: 10 }}>
+                  <div className="px-3 sm:px-5 py-2 border-b border-rule flex flex-col sm:flex-row gap-2"
+                    style={{ position: "sticky", top: 0, background: "var(--color-paper)", zIndex: 10 }}>
                     <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Spieler suchen..."
-                      className="px-3 py-1.5 border border-border bg-cream text-ink text-sm w-full sm:flex-1 focus:outline-none focus:border-ink" />
+                      className="px-3 py-1.5 border border-rule bg-paper text-ink text-sm w-full sm:flex-1 focus:outline-none focus:border-ink" />
                     <div className="flex gap-1 flex-wrap overflow-x-auto">
                       <button onClick={() => setPosFilter(null)}
                         className="label-nav px-2 py-1 transition-colors flex-shrink-0"
                         style={{ fontSize: "10px", background: !posFilter ? "var(--color-ink)" : "transparent",
-                          color: !posFilter ? "var(--color-cream)" : "var(--color-text-muted)", border: "1px solid var(--color-border)" }}>ALLE</button>
+                          color: !posFilter ? "var(--color-paper)" : "var(--color-muted)", border: "1px solid var(--color-rule)" }}>ALLE</button>
                       {positions.map((pos) => (
                         <button key={pos} onClick={() => setPosFilter(posFilter === pos ? null : pos)}
                           className="label-nav px-1.5 py-1 transition-colors flex-shrink-0"
@@ -789,19 +789,19 @@ export default function MockDraftApp({
                     const isNeed = activeSlot?.needs.some((n) => n.position === p.position_group);
                     return (
                       <div key={p.id}
-                        className="flex items-center gap-2.5 px-3 sm:px-4 py-2 border-b border-border-light transition-colors hover:bg-surface-2"
+                        className="flex items-center gap-2.5 px-3 sm:px-4 py-2 border-b border-rule transition-colors hover:bg-surface-2"
                         style={{ opacity: isPicked ? 0.3 : 1, background: isNeed && !isPicked ? `${posColor(p.position)}06` : undefined }}>
                         {/* Rank */}
-                        <span className="font-mono text-xs text-text-faint w-6 text-right flex-shrink-0">{p.consensus_rank}</span>
+                        <span className="font-mono text-xs text-faint w-6 text-right flex-shrink-0">{p.consensus_rank}</span>
                         
                         {/* Headshot - clickable */}
                         <button onClick={() => !isPicked && setDetailProspect(p)}
-                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden flex-shrink-0 border border-border bg-surface-2 hover:border-ink transition-colors"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden flex-shrink-0 border border-rule bg-surface-2 hover:border-ink transition-colors"
                           disabled={isPicked}>
                           {headshotSrc(p.headshot_url) ? (
                             <img loading="lazy" decoding="async" width={36} height={36} src={headshotSrc(p.headshot_url)!} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-text-faint" style={{ fontSize: "10px" }}>
+                            <div className="w-full h-full flex items-center justify-center text-faint" style={{ fontSize: "10px" }}>
                               {p.first_name?.[0]}{p.last_name?.[0]}
                             </div>
                           )}
@@ -820,9 +820,9 @@ export default function MockDraftApp({
                           <div className="flex items-center gap-1.5">
                             <span className="label-nav font-semibold" style={{ fontSize: "10px", color: posColor(p.position) }}>{p.position}</span>
                             {p.college_logo_url && <img loading="lazy" decoding="async" width={14} height={14} src={p.college_logo_url} alt="" className="w-3.5 h-3.5 object-contain" />}
-                            <span className="text-text-muted truncate" style={{ fontSize: "10px" }}>{p.college}</span>
+                            <span className="text-muted truncate" style={{ fontSize: "10px" }}>{p.college}</span>
                             {p.draft_grade && (
-                              <span className="text-text-faint ml-auto hidden sm:inline" style={{ fontSize: "10px" }}>
+                              <span className="text-faint ml-auto hidden sm:inline" style={{ fontSize: "10px" }}>
                                 {parseNum(p.draft_grade)?.toFixed(1)}
                               </span>
                             )}
@@ -832,10 +832,10 @@ export default function MockDraftApp({
                         {/* Action */}
                         {!effectiveLocked && !isPicked && (
                           <button onClick={(e) => { e.stopPropagation(); savePick(activePick, p.id); }} disabled={saving}
-                            className="label-nav text-xs px-3 py-1.5 flex-shrink-0 transition-colors hover:bg-ink hover:text-cream active:bg-ink active:text-cream"
-                            style={{ border: "1px solid var(--color-border-strong)", color: "var(--color-ink)" }}>PICK</button>
+                            className="label-nav text-xs px-3 py-1.5 flex-shrink-0 transition-colors hover:bg-ink hover:text-paper active:bg-ink active:text-paper"
+                            style={{ border: "1px solid var(--color-rule-2)", color: "var(--color-ink)" }}>PICK</button>
                         )}
-                        {isPicked && <span className="label-nav text-xs text-text-faint flex-shrink-0">✓</span>}
+                        {isPicked && <span className="label-nav text-xs text-faint flex-shrink-0">✓</span>}
                       </div>
                     );
                   })}
@@ -851,9 +851,9 @@ export default function MockDraftApp({
         <div>
           {mocks.length === 0 ? (
             <div className="cell p-8 sm:p-12 text-center">
-              <div className="text-text-muted text-sm">Noch keine Mock Drafts erstellt.</div>
+              <div className="text-muted text-sm">Noch keine Mock Drafts erstellt.</div>
               <button onClick={() => setView("edit")}
-                className="mt-4 label-nav text-xs px-5 py-2.5" style={{ background: "var(--color-ink)", color: "var(--color-cream)" }}>
+                className="mt-4 label-nav text-xs px-5 py-2.5" style={{ background: "var(--color-ink)", color: "var(--color-paper)" }}>
                 Ersten Mock Draft erstellen</button>
             </div>
           ) : (
@@ -879,8 +879,8 @@ export default function MockDraftApp({
         <div>
           {/* Leaderboard */}
           <div className="cell mb-6">
-            <div className="px-4 sm:px-5 py-3 border-b border-border" style={{ background: "rgba(192,57,43,0.05)" }}>
-              <div className="kicker text-xs" style={{ color: "var(--color-red)" }}>Leaderboard</div>
+            <div className="px-4 sm:px-5 py-3 border-b border-rule" style={{ background: "rgba(192,57,43,0.05)" }}>
+              <div className="kicker text-xs" style={{ color: "var(--color-accent)" }}>Leaderboard</div>
             </div>
             {(() => {
               const scored = mocks
@@ -897,7 +897,7 @@ export default function MockDraftApp({
                 .sort((a, b) => b.total - a.total);
 
               return scored.length === 0 ? (
-                <div className="p-6 text-center text-sm text-text-muted">Keine Mocks zum Bewerten.</div>
+                <div className="p-6 text-center text-sm text-muted">Keine Mocks zum Bewerten.</div>
               ) : (
                 <div>
                   {scored.map((entry, rank) => (
@@ -921,9 +921,9 @@ export default function MockDraftApp({
                 { pts: 20, label: "2–5 daneben", color: "#fcd34d" },
                 { pts: 10, label: "Position richtig", color: "var(--color-muted)" },
               ].map(({ pts, label, color }) => (
-                <div key={pts} className="flex items-center gap-2 p-2 border border-border">
+                <div key={pts} className="flex items-center gap-2 p-2 border border-rule">
                   <span className="label-nav text-sm font-bold" style={{ color }}>{pts}</span>
-                  <span className="text-xs text-text-muted">{label}</span>
+                  <span className="text-xs text-muted">{label}</span>
                 </div>
               ))}
             </div>
@@ -949,22 +949,22 @@ function ScoringCard({ entry, rank, slots, prospectMap, onProspectClick }: {
   const [expanded, setExpanded] = useState(false);
 
   const pointsColor = (pts: number) =>
-    pts === 100 ? "var(--color-ok)" : pts === 50 ? "var(--color-cool)" : pts === 20 ? "var(--color-accent)" : pts === 10 ? "var(--color-muted)" : "var(--color-text-faint)";
+    pts === 100 ? "var(--color-ok)" : pts === 50 ? "var(--color-cool)" : pts === 20 ? "var(--color-accent)" : pts === 10 ? "var(--color-muted)" : "var(--color-faint)";
 
   return (
-    <div className="border-b border-border-light">
+    <div className="border-b border-rule">
       <button onClick={() => setExpanded(!expanded)}
         className="w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-surface-2 transition-colors">
         {/* Rank */}
         <span className="display-title text-2xl w-8 text-right flex-shrink-0"
-          style={{ color: rank <= 3 ? "var(--color-red)" : "var(--color-text-faint)" }}>
+          style={{ color: rank <= 3 ? "var(--color-accent)" : "var(--color-faint)" }}>
           {rank}
         </span>
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-ink text-sm sm:text-base truncate">{entry.mock.manager_id}</span>
-            <span className="label-nav text-text-muted flex-shrink-0" style={{ fontSize: "10px" }}>
+            <span className="label-nav text-muted flex-shrink-0" style={{ fontSize: "10px" }}>
               {entry.mock.picks.length}/32 Picks
             </span>
           </div>
@@ -977,27 +977,27 @@ function ScoringCard({ entry, rank, slots, prospectMap, onProspectClick }: {
         </div>
         {/* Score */}
         <div className="text-right flex-shrink-0">
-          <div className="display-title text-2xl sm:text-3xl" style={{ color: "var(--color-red)" }}>{entry.total}</div>
-          <div className="label-nav text-text-faint" style={{ fontSize: "9px" }}>PUNKTE</div>
+          <div className="display-title text-2xl sm:text-3xl" style={{ color: "var(--color-accent)" }}>{entry.total}</div>
+          <div className="label-nav text-faint" style={{ fontSize: "9px" }}>PUNKTE</div>
         </div>
-        <span className="text-text-muted text-sm flex-shrink-0">{expanded ? "▲" : "▼"}</span>
+        <span className="text-muted text-sm flex-shrink-0">{expanded ? "▲" : "▼"}</span>
       </button>
 
       {expanded && (
-        <div className="border-t border-border-light">
+        <div className="border-t border-rule">
           {entry.scores.map((s) => {
             const slot = slots.find(sl => sl.pick_number === s.pick_number);
             return (
               <div key={s.pick_number}
-                className="flex items-center gap-2 px-4 sm:px-5 py-2 border-b border-border-light"
+                className="flex items-center gap-2 px-4 sm:px-5 py-2 border-b border-rule"
                 style={{ background: s.points > 0 ? `${pointsColor(s.points)}08` : undefined }}>
                 {/* Pick # */}
-                <span className="font-mono text-xs text-text-faint w-5 text-right flex-shrink-0">{s.pick_number}</span>
+                <span className="font-mono text-xs text-faint w-5 text-right flex-shrink-0">{s.pick_number}</span>
                 {/* Team logo */}
                 {slot?.team_logo ? (
                   <img loading="lazy" decoding="async" width={20} height={20} src={slot.team_logo} alt="" className="w-5 h-5 object-contain flex-shrink-0" />
                 ) : (
-                  <span className="label-nav text-xs text-text-secondary font-semibold w-5 flex-shrink-0">
+                  <span className="label-nav text-xs text-ink-2 font-semibold w-5 flex-shrink-0">
                     {slot?.team_abbr?.slice(0, 2)}
                   </span>
                 )}
@@ -1007,18 +1007,18 @@ function ScoringCard({ entry, rank, slots, prospectMap, onProspectClick }: {
                     className="flex items-center gap-1.5 flex-1 min-w-0 text-left hover:underline">
                     {headshotSrc(s.prospect.headshot_url) && (
                       <img loading="lazy" decoding="async" width={24} height={24} src={headshotSrc(s.prospect.headshot_url)!} alt=""
-                        className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-border" />
+                        className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-rule" />
                     )}
                     <span className="text-sm font-medium text-ink truncate">{s.prospect.player_name}</span>
                     <span className="label-nav text-xs font-semibold flex-shrink-0"
                       style={{ color: posColor(s.prospect.position) }}>{s.prospect.position}</span>
                   </button>
                 ) : (
-                  <span className="flex-1 text-xs text-text-faint" aria-label="keine Angabe" />
+                  <span className="flex-1 text-xs text-faint" aria-label="keine Angabe" />
                 )}
                 {/* Points + reason */}
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-xs text-text-muted hidden sm:inline">{s.reason}</span>
+                  <span className="text-xs text-muted hidden sm:inline">{s.reason}</span>
                   <span className="label-nav text-xs font-bold w-8 text-right"
                     style={{ color: pointsColor(s.points) }}>
                     {s.points > 0 ? `+${s.points}` : "0"}
@@ -1065,22 +1065,22 @@ function MockCard({
         className="w-full text-left px-3 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <span className="display-title text-lg sm:text-xl text-ink truncate block">{mock.manager_id}</span>
-          <span className="label-nav text-text-muted" style={{ fontSize: "10px" }}>
+          <span className="label-nav text-muted" style={{ fontSize: "10px" }}>
             {filled}/32 Picks · {lastUpdate}</span>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {mock.is_locked && (
             <span className="label-nav text-xs px-2 py-0.5"
-              style={{ background: "rgba(192,57,43,0.1)", color: "var(--color-red)" }}>LOCKED</span>
+              style={{ background: "rgba(192,57,43,0.1)", color: "var(--color-accent)" }}>LOCKED</span>
           )}
-          <span className="text-text-muted text-sm">{expanded ? "▲" : "▼"}</span>
+          <span className="text-muted text-sm">{expanded ? "▲" : "▼"}</span>
         </div>
       </button>
 
       {expanded && (
-        <div className="border-t border-border">
+        <div className="border-t border-rule">
           {!draftLocked && (
-            <div className="px-3 sm:px-4 py-2 border-b border-border text-xs text-text-muted"
+            <div className="px-3 sm:px-4 py-2 border-b border-rule text-xs text-muted"
               style={{ background: "rgba(255,255,255,0.03)" }}>
               Picks werden erst nach Draft-Start vollständig sichtbar. Vorschau: jeder 5. Pick.
             </div>
@@ -1106,9 +1106,9 @@ function MockCard({
             return (
               <div
                 key={slot.pick_number}
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 border-b border-border-light"
+                className="flex items-center gap-2 px-3 sm:px-4 py-2 border-b border-rule"
               >
-                <span className="font-mono text-xs text-text-faint w-5 text-right flex-shrink-0">
+                <span className="font-mono text-xs text-faint w-5 text-right flex-shrink-0">
                   {slot.pick_number}
                 </span>
           
@@ -1121,7 +1121,7 @@ function MockCard({
                 )}
           
                 {!prospect ? (
-                  <span className="text-xs text-text-faint" aria-label="keine Angabe" />
+                  <span className="text-xs text-faint" aria-label="keine Angabe" />
                 ) : (
                   <div
                     className="flex flex-col flex-1 min-w-0 px-1 py-1 rounded"
@@ -1140,7 +1140,7 @@ function MockCard({
                       {headshotSrc(prospect.headshot_url) && (
                         <img loading="lazy" decoding="async" width={24} height={24}
                           src={headshotSrc(prospect.headshot_url)!}
-                          className="w-6 h-6 rounded-full object-cover border border-border"
+                          className="w-6 h-6 rounded-full object-cover border border-rule"
                         />
                       )}
           
@@ -1158,8 +1158,8 @@ function MockCard({
           
                     {actualProspect && (
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[9px] text-text-faint">→</span>
-                        <span className="text-xs text-text-muted truncate">
+                        <span className="text-[9px] text-faint">→</span>
+                        <span className="text-xs text-muted truncate">
                           {actualProspect.player_name}
                         </span>
                         <span

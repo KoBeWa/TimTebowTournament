@@ -89,8 +89,8 @@ export default function RecordsBrowser({ ownerValues, timeline }: Props) {
       {/* Below md the panes stack and the record list becomes a select; no fixed heights there */}
       <div className="cell overflow-hidden md:flex md:min-h-[32rem]">
 
-        <div className="border-b border-border p-4 md:hidden">
-          <label className="flex flex-col gap-1 text-xs text-text-muted">
+        <div className="border-b border-rule p-4 md:hidden">
+          <label className="flex flex-col gap-1 text-xs text-muted">
             Record
             <select value={selectedKey ?? ""} onChange={(e) => setSelectedKey(e.target.value)}
               className="w-full">
@@ -99,7 +99,7 @@ export default function RecordsBrowser({ ownerValues, timeline }: Props) {
           </label>
         </div>
         {/* The list fills the panel's height and scrolls on its own, whatever the detail beside it needs */}
-        <div className="relative hidden w-60 shrink-0 border-r border-border md:block">
+        <div className="relative hidden w-60 shrink-0 border-r border-rule md:block">
           <div className="absolute inset-0 overflow-y-auto">
           {recordsInCat.map(({ key, label }) => {
             const isSelected = key === selectedKey;
@@ -109,13 +109,13 @@ export default function RecordsBrowser({ ownerValues, timeline }: Props) {
                 key={key}
                 onClick={() => setSelectedKey(key)}
                 aria-pressed={isSelected}
-                className={`min-h-11 w-full border-b border-border-light px-4 py-2.5 text-left transition-colors ${
+                className={`min-h-11 w-full border-b border-rule px-4 py-2.5 text-left transition-colors ${
                   isSelected ? "bg-surface-3" : "hover:bg-surface-2"
                 }`}
               >
                 <div className="text-xs font-medium leading-snug text-ink">{label}</div>
                 {holder && (
-                  <div className="mt-0.5 text-xs text-text-muted">
+                  <div className="mt-0.5 text-xs text-muted">
                     {holder.manager_id}{", "}
                     <span className="measured">{fmtVal(Number(holder.record_value))}</span>
                   </div>
@@ -133,29 +133,29 @@ export default function RecordsBrowser({ ownerValues, timeline }: Props) {
                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                   <h2 className="section-title text-ink">{selectedLabel}</h2>
                   <Link href={`/trophies/records/${selectedKey}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-0.5 text-sm text-text-secondary transition-colors hover:text-ink">
+                    className="inline-flex min-h-11 shrink-0 items-center gap-0.5 text-sm text-ink-2 transition-colors hover:text-ink">
                     Ganzer Verlauf <ChevronRight size={14} />
                   </Link>
                 </div>
-                <p className="mt-1 max-w-2xl text-sm text-text-muted">{recordDescription(selectedKey, selectedLabel, higher)}</p>
+                <p className="mt-1 max-w-2xl text-sm text-muted">{recordDescription(selectedKey, selectedLabel, higher)}</p>
               </div>
 
               <RecordHistoryPanel key={selectedKey} recordKey={selectedKey} periods={periods} label={selectedLabel} higher={higher} />
 
               <div>
                 <h3 className="mb-2 text-base font-medium text-ink">Aktuelle Rangliste</h3>
-                <div className="overflow-x-auto border-y border-border-light">
+                <div className="overflow-x-auto border-y border-rule">
                   <table className="w-full text-sm">
                     <tbody>
                       {ownerRanking.map((row, i) => {
                         const isCurrent = currentHolder?.manager_id === row.manager_id;
-                        const medalClass = i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-text-muted";
+                        const medalClass = i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-muted";
                         return (
-                          <tr key={row.manager_id} className={i > 0 ? "border-t border-border-light" : ""}>
+                          <tr key={row.manager_id} className={i > 0 ? "border-t border-rule" : ""}>
                             <td className={`measured w-10 py-2.5 text-sm ${medalClass}`}>{i + 1}</td>
                             <td className="px-3 py-2.5 font-medium">
                               <ManagerName id={row.manager_id} />
-                              {isCurrent && <span className="ml-2 text-xs text-red">Rekord</span>}
+                              {isCurrent && <span className="ml-2 text-xs text-signal">Rekord</span>}
                             </td>
                             <td className="measured py-2.5 pl-3 text-right text-ink">
                               {fmtVal(row.current_value)}
@@ -169,7 +169,7 @@ export default function RecordsBrowser({ ownerValues, timeline }: Props) {
               </div>
             </div>
           ) : (
-            <div className="p-8 text-center text-sm text-text-muted">Kein Record ausgewählt</div>
+            <div className="p-8 text-center text-sm text-muted">Kein Record ausgewählt</div>
           )}
         </div>
       </div>

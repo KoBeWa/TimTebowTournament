@@ -6,8 +6,8 @@ export default function Loading() {
         <div className="h-9 w-56 rounded-[var(--radius-pill)] bg-surface-2" />
         <div className="h-4 w-80 max-w-full rounded-[var(--radius-pill)] bg-surface-2" />
       </div>
-      <div className="h-9 w-72 max-w-full rounded-[var(--radius-pill)] border border-border bg-paper-3" />
-      <div className="cell divide-y divide-border-light">
+      <div className="h-9 w-72 max-w-full rounded-[var(--radius-pill)] border border-rule bg-paper-3" />
+      <div className="cell divide-y divide-rule">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="flex items-center gap-4 px-4 py-3.5">
             <div className="h-3 w-6 rounded-sm bg-surface-2" />

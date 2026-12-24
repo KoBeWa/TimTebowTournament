@@ -132,7 +132,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
 
   const fmt = (n: number | null) => (n == null ? "–" : fmtNum(n));
 
-  const thBase = "py-2.5 px-3 text-xs font-medium text-text-muted whitespace-nowrap";
+  const thBase = "py-2.5 px-3 text-xs font-medium text-muted whitespace-nowrap";
   // Columns kept on phones; the rest only from lg
   const PHONE = new Set<SortKey>(["name", "position", "weeks", "starts", "points"]);
   const vis = (k: SortKey) => (PHONE.has(k) ? "" : "hidden lg:table-cell");
@@ -141,7 +141,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="section-title text-ink">Spieler</h2>
-        {!loading && !error && <span className="text-sm text-text-muted"><span className="measured">{rows.length}</span> Spieler seit 2015 im Kader</span>}
+        {!loading && !error && <span className="text-sm text-muted"><span className="measured">{rows.length}</span> Spieler seit 2015 im Kader</span>}
       </div>
 
       {!loading && !error && rows.length > 0 && (
@@ -156,9 +156,9 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative flex-1 min-w-[12rem]">
-          <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-text-faint" />
+          <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Spieler suchen…" aria-label="Spieler suchen"
-            className="w-full bg-paper-3 border border-border rounded-[var(--radius-pill)] pl-9 pr-3 py-2 text-sm text-ink placeholder:text-text-faint focus:border-red focus:outline-none" />
+            className="w-full bg-paper-3 border border-rule rounded-[var(--radius-pill)] pl-9 pr-3 py-2 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none" />
         </label>
         {team && (
           <button type="button" onClick={() => setTeam(null)} className="btn" aria-label={`Teamfilter ${team} entfernen`}>
@@ -169,11 +169,11 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
 
       {error ? (
         <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Die Spieler dieses Managers konnten nicht geladen werden.</p>
+          <p className="text-sm text-ink-2">Die Spieler dieses Managers konnten nicht geladen werden.</p>
           <button type="button" onClick={retry} className="btn">Erneut versuchen</button>
         </div>
       ) : loading ? (
-        <div className="cell motion-safe:animate-pulse divide-y divide-border-light" aria-busy="true">
+        <div className="cell motion-safe:animate-pulse divide-y divide-rule" aria-busy="true">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <div className="h-7 w-7 shrink-0 rounded-full bg-surface-3" />
@@ -184,7 +184,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
         </div>
       ) : shown.length === 0 ? (
         <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Keine Spieler für diese Auswahl.</p>
+          <p className="text-sm text-ink-2">Keine Spieler für diese Auswahl.</p>
           <button type="button" onClick={resetFilters} className="btn">Filter zurücksetzen</button>
         </div>
       ) : (
@@ -195,7 +195,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
                 {COLUMNS.map((c, i) => (
                   <th key={c.key} title={c.title}
                     className={`${thBase} ${vis(c.key)} ${i === 0 ? "pl-4 sm:pl-5" : ""} ${i === COLUMNS.length - 1 ? "pr-4 sm:pr-5" : ""} ${c.align === "left" ? "text-left" : "text-right"}`}>
-                    <button onClick={() => sortBy(c.key)} className={`inline-flex min-h-11 items-center ${sort.key === c.key ? "text-red" : "hover:text-ink"}`}>
+                    <button onClick={() => sortBy(c.key)} className={`inline-flex min-h-11 items-center ${sort.key === c.key ? "text-signal" : "hover:text-ink"}`}>
                       {c.label}
                       {sort.key === c.key && (sort.desc ? <ArrowDown size={12} aria-hidden className="ml-1" /> : <ArrowUp size={12} aria-hidden className="ml-1" />)}
                     </button>
@@ -205,16 +205,16 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
             </thead>
             <tbody>
               {shown.slice(0, limit).map((r) => (
-                <tr key={r.key} className="border-t border-border-light hover:bg-surface-2">
+                <tr key={r.key} className="border-t border-rule hover:bg-surface-2">
                   <td className="py-2.5 pl-4 pr-3 sm:pl-5">
                     <Link href={playerHref(r.key)} className="group flex items-center gap-2.5">
                       <PlayerAvatar p={{ headshot: r.headshot, player_name: r.name, position: r.position }} size={28} />
-                      <span className="whitespace-nowrap font-medium text-ink group-hover:text-red">{r.name}</span>
+                      <span className="whitespace-nowrap font-medium text-ink group-hover:text-signal">{r.name}</span>
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-text-muted">{r.position ?? "–"}</td>
-                  <td className="hidden px-3 py-2.5 text-text-muted lg:table-cell">{r.team ?? "–"}</td>
-                  <td className="hidden whitespace-nowrap px-3 py-2.5 measured text-text-muted lg:table-cell">
+                  <td className="px-3 py-2.5 text-muted">{r.position ?? "–"}</td>
+                  <td className="hidden px-3 py-2.5 text-muted lg:table-cell">{r.team ?? "–"}</td>
+                  <td className="hidden whitespace-nowrap px-3 py-2.5 measured text-muted lg:table-cell">
                     {r.first == null ? "–" : r.first === r.last ? r.first : `${r.first}–${r.last}`}
                   </td>
                   <td className="px-3 py-2.5 text-right measured">{r.weeks}</td>
@@ -231,7 +231,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
           </table>
           {shown.length > limit && (
             <button onClick={() => setLimit((l) => l + PAGE)}
-              className="min-h-11 w-full whitespace-nowrap border-t border-border-light px-4 py-3 text-sm text-text-muted hover:bg-surface-2 hover:text-ink">
+              className="min-h-11 w-full whitespace-nowrap border-t border-rule px-4 py-3 text-sm text-muted hover:bg-surface-2 hover:text-ink">
               <span className="whitespace-nowrap">{`${Math.min(PAGE, shown.length - limit)} weitere anzeigen (${shown.length - limit} übrig)`}</span>
             </button>
           )}

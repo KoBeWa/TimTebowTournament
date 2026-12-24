@@ -46,7 +46,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
             <div className="cell overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs font-medium text-text-muted">
+                  <tr className="text-left text-xs font-medium text-muted">
                     <th className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">Owner</th>
                     <th className="py-2.5 pr-3 font-medium">Spieler</th>
                     <th className="hidden py-2.5 pr-3 font-medium md:table-cell">Pos</th>
@@ -55,11 +55,11 @@ export default async function TransactionDetailPage({ params }: { params: Promis
                 </thead>
                 <tbody>
                   {byWeek[week].map((p: Pickup, i: number) => (
-                    <tr key={`${p.manager_id}-${p.player_name}-${i}`} className="border-t border-border-light">
+                    <tr key={`${p.manager_id}-${p.player_name}-${i}`} className="border-t border-rule">
                       <td className="py-2.5 pl-4 pr-3 font-medium text-ink sm:pl-5"><ManagerName id={p.manager_id} /></td>
                       <td className="py-2.5 pr-3 text-ink">{p.player_name}</td>
-                      <td className="hidden py-2.5 pr-3 text-text-muted md:table-cell">{p.position}</td>
-                      <td className="py-2.5 pl-3 pr-4 text-right measured text-text-secondary sm:pr-5">
+                      <td className="hidden py-2.5 pr-3 text-muted md:table-cell">{p.position}</td>
+                      <td className="py-2.5 pl-3 pr-4 text-right measured text-ink-2 sm:pr-5">
                         {p.pickup_score != null ? fmtNum(Number(p.pickup_score)) : "–"}
                       </td>
                     </tr>

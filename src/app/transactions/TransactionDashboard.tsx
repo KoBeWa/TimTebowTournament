@@ -18,7 +18,7 @@ export type { VTxRow, FaTxRow };
 
 type TabKey = "overview" | "rankings" | "moves" | "positions" | "players" | "log";
 
-const SELECT = "rounded-[var(--radius-pill)] border border-border bg-paper-3 px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]";
+const SELECT = "rounded-[var(--radius-pill)] border border-rule bg-paper-3 px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]";
 
 export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fatx: FaTxRow[] }) {
   const [season, setSeason] = useState<number | "all">("all");
@@ -105,7 +105,7 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
 
       <div className="space-y-8">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <label className="flex flex-col gap-1 text-xs text-text-muted">
+          <label className="flex flex-col gap-1 text-xs text-muted">
             Saison
             <select value={season} onChange={e => setSeason(e.target.value === "all" ? "all" : Number(e.target.value))}
               className={SELECT}>
@@ -113,7 +113,7 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
               {SEASONS.slice().reverse().map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs text-text-muted">
+          <label className="flex flex-col gap-1 text-xs text-muted">
             Owner
             <select value={owner} onChange={e => setOwner(e.target.value)} className={SELECT}>
               <option value="all">Alle Owner</option>
@@ -124,7 +124,7 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
             <button type="button" className="btn disabled:opacity-55 disabled:cursor-not-allowed" onClick={resetFilters}>Filter zurücksetzen</button>
           )}
           {seasonFiltered && (
-            <Link href={`/transactions/${season}`} className="ml-auto inline-flex min-h-11 items-center gap-1 px-3 text-sm text-text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]">
+            <Link href={`/transactions/${season}`} className="ml-auto inline-flex min-h-11 items-center gap-1 px-3 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]">
               Ganze Saison {season} ansehen <ChevronRight size={15} aria-hidden="true" />
             </Link>
           )}

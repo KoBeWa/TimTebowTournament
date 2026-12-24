@@ -37,7 +37,7 @@ function StatLine({ player }: { player: LineupPlayer }) {
   const pos = player.position ?? (player.slot === "FLEX" ? "RB" : player.slot.replace(/\d/, ""));
 
   if (pos === "QB") return (
-    <span className="text-text-muted text-xs">
+    <span className="text-muted text-xs">
       {s.completions}/{s.attempts}, {s.passing_yards} YDS, {s.passing_tds} TD
       {(s.passing_interceptions ?? 0) > 0 && `, ${s.passing_interceptions} INT`}
       {(s.carries ?? 0) > 0 && `; ${s.carries} CAR, ${s.rushing_yards} YDS`}
@@ -46,7 +46,7 @@ function StatLine({ player }: { player: LineupPlayer }) {
   );
 
   if (pos === "RB") return (
-    <span className="text-text-muted text-xs">
+    <span className="text-muted text-xs">
       {s.carries ?? 0} CAR, {s.rushing_yards ?? 0} YDS{(s.rushing_tds ?? 0) > 0 && `, ${s.rushing_tds} TD`}
       {(s.receptions ?? 0) > 0 && `; ${s.receptions} REC, ${s.receiving_yards} YDS`}
       {(s.receiving_tds ?? 0) > 0 && `, ${s.receiving_tds} TD`}
@@ -54,7 +54,7 @@ function StatLine({ player }: { player: LineupPlayer }) {
   );
 
   if (pos === "WR" || pos === "TE") return (
-    <span className="text-text-muted text-xs">
+    <span className="text-muted text-xs">
       {s.receptions ?? 0}/{s.targets ?? 0} REC, {s.receiving_yards ?? 0} YDS
       {(s.receiving_tds ?? 0) > 0 && `, ${s.receiving_tds} TD`}
       {(s.carries ?? 0) > 0 && `; ${s.carries} CAR, ${s.rushing_yards} YDS`}
@@ -62,7 +62,7 @@ function StatLine({ player }: { player: LineupPlayer }) {
   );
 
   if (pos === "K") return (
-    <span className="text-text-muted text-xs">
+    <span className="text-muted text-xs">
       FG {s.fg_made ?? 0}/{s.fg_att ?? 0}, PAT {s.pat_made ?? 0}/{s.pat_att ?? 0}
     </span>
   );
@@ -101,12 +101,12 @@ function LineupTable({
         <h3 className="text-base font-medium text-ink">
           <ManagerName id={managerId} />
         </h3>
-        <span className="measured text-sm text-text-muted">{fmtNum(total)} Punkte</span>
+        <span className="measured text-sm text-muted">{fmtNum(total)} Punkte</span>
       </div>
       <div className="cell overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs font-medium text-text-muted">
+            <tr className="text-left text-xs font-medium text-muted">
               <th className="py-2.5 pl-4 pr-2 font-medium sm:pl-5">Slot</th>
               <th className="px-2 py-2.5 font-medium">Spieler</th>
               <th className="hidden px-2 py-2.5 font-medium md:table-cell">Statistik</th>
@@ -119,11 +119,11 @@ function LineupTable({
               const posGroup = Object.entries(POS_GROUPS).find(([, slots]) => slots.includes(p.slot))?.[0] ?? p.slot;
               const wonBattle = positionWins[posGroup] === true;
               return (
-                <tr key={p.slot} className="border-t border-border-light">
-                  <td className="py-2 pl-4 pr-2 measured text-xs text-text-muted sm:pl-5">{slotLabel(p.slot)}</td>
+                <tr key={p.slot} className="border-t border-rule">
+                  <td className="py-2 pl-4 pr-2 measured text-xs text-muted sm:pl-5">{slotLabel(p.slot)}</td>
                   <td className="px-2 py-2">
                     <div className="flex items-center gap-3">
-                      <div className="hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] bg-border-light md:flex">
+                      <div className="hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-pill)] bg-rule md:flex">
                         {p.headshot ? (
                           <img
                             loading="lazy"
@@ -136,7 +136,7 @@ function LineupTable({
                             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                           />
                         ) : (
-                          <span className="text-xs font-semibold text-text-faint">
+                          <span className="text-xs font-semibold text-faint">
                             {p.player_name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
                           </span>
                         )}
@@ -148,26 +148,26 @@ function LineupTable({
                   <td className="measured whitespace-nowrap py-2 pl-2 pr-4 text-right text-ink sm:pr-5">
                     <span className="font-medium">{fmtNum(p.points)}</span>
                     {wonBattle && (
-                      <span className="ml-2 inline-block h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-positive align-middle" title="Position-Battle gewonnen" />
+                      <span className="ml-2 inline-block h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-ok align-middle" title="Position-Battle gewonnen" />
                     )}
                   </td>
                 </tr>
               );
             })}
             {bench.length > 0 && (
-              <tr className="border-t border-border">
-                <td colSpan={4} className="py-1.5 pl-4 pr-4 text-xs font-medium text-text-muted sm:pl-5">Bank</td>
+              <tr className="border-t border-rule">
+                <td colSpan={4} className="py-1.5 pl-4 pr-4 text-xs font-medium text-muted sm:pl-5">Bank</td>
               </tr>
             )}
             {bench.map((p, i) => (
-              <tr key={`bench-${i}`} className={`border-t border-border-light ${p.shouldHaveStarted ? "" : "opacity-60"}`}>
-                <td className="measured py-2 pl-4 pr-2 text-xs text-text-muted sm:pl-5">BN</td>
+              <tr key={`bench-${i}`} className={`border-t border-rule ${p.shouldHaveStarted ? "" : "opacity-60"}`}>
+                <td className="measured py-2 pl-4 pr-2 text-xs text-muted sm:pl-5">BN</td>
                 <td className="px-2 py-2">
-                  <span className={`truncate ${p.shouldHaveStarted ? "font-medium text-ink" : "text-text-secondary"}`}>{p.player_name}</span>
-                  {p.shouldHaveStarted && <span className="ml-2 text-xs text-negative">hätte starten sollen</span>}
+                  <span className={`truncate ${p.shouldHaveStarted ? "font-medium text-ink" : "text-ink-2"}`}>{p.player_name}</span>
+                  {p.shouldHaveStarted && <span className="ml-2 text-xs text-bad">hätte starten sollen</span>}
                 </td>
                 <td className="hidden px-2 py-2 md:table-cell"><StatLine player={p} /></td>
-                <td className={`measured py-2 pl-2 pr-4 text-right sm:pr-5 ${p.shouldHaveStarted ? "font-medium text-ink" : "text-text-muted"}`}>
+                <td className={`measured py-2 pl-2 pr-4 text-right sm:pr-5 ${p.shouldHaveStarted ? "font-medium text-ink" : "text-muted"}`}>
                   {fmtNum(p.points)}
                 </td>
               </tr>
@@ -196,13 +196,13 @@ function TeamStatBar({ stats, managerId, won }: { stats: TeamWeekStats; managerI
 
   return (
     <div className="cell flex-1 overflow-hidden">
-      <div className={`px-4 py-3 text-base sm:px-5 ${won ? "font-medium text-ink" : "text-text-secondary"}`}>
+      <div className={`px-4 py-3 text-base sm:px-5 ${won ? "font-medium text-ink" : "text-ink-2"}`}>
         <ManagerName id={managerId} plain />
       </div>
       <dl>
         {items.map((item) => (
-          <div key={item.label} className="flex justify-between gap-2 border-t border-border-light px-4 py-2 text-sm sm:px-5">
-            <dt className="text-text-muted">{item.label}</dt>
+          <div key={item.label} className="flex justify-between gap-2 border-t border-rule px-4 py-2 text-sm sm:px-5">
+            <dt className="text-muted">{item.label}</dt>
             <dd className="measured text-ink">{item.value}</dd>
           </div>
         ))}
@@ -225,32 +225,32 @@ function H2HSection({ h2h, managerA, managerB }: {
       <h2 className="section-title mb-4 text-ink">Direkter Vergleich</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="cell p-4">
-          <div className="text-xs text-text-muted">Bilanz gesamt</div>
+          <div className="text-xs text-muted">Bilanz gesamt</div>
           <div className="measured mt-1 text-xl font-medium text-ink">{h2h.record}</div>
-          <div className="mt-0.5 text-xs text-text-muted">{managerA} gegen {managerB}</div>
+          <div className="mt-0.5 text-xs text-muted">{managerA} gegen {managerB}</div>
         </div>
         <div className="cell p-4">
-          <div className="text-xs text-text-muted">Aktuelle Serie</div>
+          <div className="text-xs text-muted">Aktuelle Serie</div>
           <div className="measured mt-1 text-xl font-medium text-ink">{h2h.winnerStreak}×</div>
-          <div className="mt-0.5 text-xs text-text-muted">{h2h.winner}</div>
+          <div className="mt-0.5 text-xs text-muted">{h2h.winner}</div>
         </div>
         <div className="cell p-4">
-          <div className="text-xs text-text-muted">Ø Punktedifferenz</div>
-          <div className={`measured mt-1 text-xl font-medium ${favoredA ? "text-ink" : "text-text-secondary"}`}>
+          <div className="text-xs text-muted">Ø Punktedifferenz</div>
+          <div className={`measured mt-1 text-xl font-medium ${favoredA ? "text-ink" : "text-ink-2"}`}>
             {favoredA ? "+" : ""}{fmtNum(Math.abs(margin))}
           </div>
-          <div className="mt-0.5 text-xs text-text-muted">zugunsten {favoredA ? managerA : managerB}</div>
+          <div className="mt-0.5 text-xs text-muted">zugunsten {favoredA ? managerA : managerB}</div>
         </div>
         {h2h.prevMatchup && (
           <Link
             href={`/gamecenter/${h2h.prevMatchup.season}/${h2h.prevMatchup.week}?a=${managerA}&b=${managerB}`}
             className="cell group p-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
           >
-            <div className="text-xs text-text-muted">Letztes Aufeinandertreffen</div>
-            <div className="measured mt-1 text-xl font-medium text-ink transition-colors group-hover:text-red">
+            <div className="text-xs text-muted">Letztes Aufeinandertreffen</div>
+            <div className="measured mt-1 text-xl font-medium text-ink transition-colors group-hover:text-signal">
               {fmtNum(h2h.prevMatchup.scoreA)} : {fmtNum(h2h.prevMatchup.scoreB)}
             </div>
-            <div className="mt-0.5 text-xs text-text-muted">
+            <div className="mt-0.5 text-xs text-muted">
               Saison {h2h.prevMatchup.season}, Woche {h2h.prevMatchup.week}
             </div>
           </Link>
@@ -308,7 +308,7 @@ export default function MatchupView({ season, week, a, b, initial }: {
   if (error) {
     return (
       <div className="cell flex flex-col items-start gap-3 p-5">
-        <p className="text-sm text-text-secondary">Das Matchup konnte nicht geladen werden.</p>
+        <p className="text-sm text-ink-2">Das Matchup konnte nicht geladen werden.</p>
         <button
           type="button"
           className="btn"
@@ -335,7 +335,7 @@ export default function MatchupView({ season, week, a, b, initial }: {
   if (!matchup) {
     return (
       <div className="cell flex flex-col items-start gap-3 p-5">
-        <p className="text-sm text-text-secondary">Dieses Matchup gibt es nicht.</p>
+        <p className="text-sm text-ink-2">Dieses Matchup gibt es nicht.</p>
         <Link href="/gamecenter" className="btn">Zum Gamecenter</Link>
       </div>
     );
@@ -370,17 +370,17 @@ export default function MatchupView({ season, week, a, b, initial }: {
       <div className="cell-accent mb-8 overflow-hidden">
         <div className="flex items-center justify-between gap-3 p-4 text-center sm:p-6">
           <div className="min-w-0 flex-1">
-            <div className={`flex justify-center text-base font-medium sm:text-2xl ${aWon ? "text-ink" : "text-text-muted"}`}><ManagerName id={matchup.manager_a} plain /></div>
-            {aWon && <div className="mt-1 text-xs text-text-muted">Sieger</div>}
+            <div className={`flex justify-center text-base font-medium sm:text-2xl ${aWon ? "text-ink" : "text-muted"}`}><ManagerName id={matchup.manager_a} plain /></div>
+            {aWon && <div className="mt-1 text-xs text-muted">Sieger</div>}
           </div>
           <div className="measured shrink-0 whitespace-nowrap text-lg font-medium sm:text-4xl">
-            <span className={aWon ? "text-ink" : "text-text-muted"}>{fmtNum(matchup.score_a)}</span>
-            <span className="mx-1.5 text-text-faint sm:mx-3">:</span>
-            <span className={!aWon ? "text-ink" : "text-text-muted"}>{fmtNum(matchup.score_b)}</span>
+            <span className={aWon ? "text-ink" : "text-muted"}>{fmtNum(matchup.score_a)}</span>
+            <span className="mx-1.5 text-faint sm:mx-3">:</span>
+            <span className={!aWon ? "text-ink" : "text-muted"}>{fmtNum(matchup.score_b)}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className={`flex justify-center text-base font-medium sm:text-2xl ${!aWon ? "text-ink" : "text-text-muted"}`}><ManagerName id={matchup.manager_b} plain /></div>
-            {!aWon && <div className="mt-1 text-xs text-text-muted">Sieger</div>}
+            <div className={`flex justify-center text-base font-medium sm:text-2xl ${!aWon ? "text-ink" : "text-muted"}`}><ManagerName id={matchup.manager_b} plain /></div>
+            {!aWon && <div className="mt-1 text-xs text-muted">Sieger</div>}
           </div>
         </div>
       </div>

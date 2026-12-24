@@ -17,7 +17,7 @@ const fmt = (n: number) => fmtNum(n);
 // Win difference as the headline number, the record goes underneath
 const fmtDiff = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "±0");
 const fmtRecord = (w: number, l: number, t = 0) => `${w}-${l}${t ? `-${t}` : ""}`;
-const diffTone = (d: number) => (d > 0 ? "text-positive" : d < 0 ? "text-negative" : "text-text-secondary");
+const diffTone = (d: number) => (d > 0 ? "text-ok" : d < 0 ? "text-bad" : "text-ink-2");
 const when = (m: { season_year: number; week: number }) => `${m.season_year}, W${m.week}`;
 
 const TABS = [
@@ -132,7 +132,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
     </div>
   );
   const empty = m1 === m2 || loaded ? (
-    <div className="cell p-4 text-sm sm:p-5 text-text-secondary">
+    <div className="cell p-4 text-sm sm:p-5 text-ink-2">
       {m1 === m2
         ? "Bitte wähle zwei verschiedene Manager aus."
         : "Diese beiden Manager haben noch nie gegeneinander gespielt. Wähle oben ein anderes Duell."}
@@ -144,18 +144,18 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
       <PageHeader title="Head to Head" description="Wähle zwei Manager für den direkten Vergleich oder klick ein Feld in der Liga-Matrix." />
 
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
-        <label className="flex w-full flex-col gap-1 text-sm text-text-muted sm:w-52">
+        <label className="flex w-full flex-col gap-1 text-sm text-muted sm:w-52">
           Manager 1
           <select value={m1} onChange={(e) => setM1(e.target.value as ManagerId)}
-            className="bg-surface border border-border rounded-lg px-3 py-2.5 text-ink focus:border-red focus:outline-none">
+            className="bg-paper-2 border border-rule rounded-lg px-3 py-2.5 text-ink focus:border-accent focus:outline-none">
             {MANAGERS.map((m) => <option key={m} value={m} disabled={m === m2}>{m}</option>)}
           </select>
         </label>
-        <span className="text-sm text-text-muted sm:pb-3">gegen</span>
-        <label className="flex w-full flex-col gap-1 text-sm text-text-muted sm:w-52">
+        <span className="text-sm text-muted sm:pb-3">gegen</span>
+        <label className="flex w-full flex-col gap-1 text-sm text-muted sm:w-52">
           Manager 2
           <select value={m2} onChange={(e) => setM2(e.target.value as ManagerId)}
-            className="bg-surface border border-border rounded-lg px-3 py-2.5 text-ink focus:border-red focus:outline-none">
+            className="bg-paper-2 border border-rule rounded-lg px-3 py-2.5 text-ink focus:border-accent focus:outline-none">
             {MANAGERS.map((m) => <option key={m} value={m} disabled={m === m1}>{m}</option>)}
           </select>
         </label>
@@ -163,26 +163,26 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
 
       {error ? (
         <div className="cell flex flex-col items-start gap-3 p-4 sm:p-5">
-          <p className="text-sm text-text-secondary">Der Vergleich konnte nicht geladen werden.</p>
+          <p className="text-sm text-ink-2">Der Vergleich konnte nicht geladen werden.</p>
           <button type="button" onClick={retry} className="btn">Erneut versuchen</button>
         </div>
       ) : (
       <div className={`space-y-8 transition-opacity ${loading && loaded ? "opacity-50" : ""}`}>
       {pair && (
       <div className="cell-accent p-4 sm:p-5">
-        <div className="mb-5 text-center text-sm text-text-muted">Direkter Vergleich, {matchups.length} Matchups</div>
+        <div className="mb-5 text-center text-sm text-muted">Direkter Vergleich, {matchups.length} Matchups</div>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="text-right">
-            <div className={`display-title text-2xl sm:text-4xl ${wins > losses ? "text-ink" : "text-text-muted"}`}><ManagerName id={m1} plain /></div>
-            <div className="text-sm text-text-muted mt-1">{wins > losses ? "führt" : wins === losses ? "ausgeglichen" : "liegt hinten"}</div>
+            <div className={`display-title text-2xl sm:text-4xl ${wins > losses ? "text-ink" : "text-muted"}`}><ManagerName id={m1} plain /></div>
+            <div className="text-sm text-muted mt-1">{wins > losses ? "führt" : wins === losses ? "ausgeglichen" : "liegt hinten"}</div>
           </div>
           <div className="text-center">
             <div className={`measured text-3xl sm:text-5xl ${diffTone(wins - losses)}`}>{fmtDiff(wins - losses)}</div>
-            <div className="measured mt-1 text-sm text-text-muted">{fmtRecord(wins, losses, ties)}</div>
+            <div className="measured mt-1 text-sm text-muted">{fmtRecord(wins, losses, ties)}</div>
           </div>
           <div>
-            <div className={`display-title text-2xl sm:text-4xl ${losses > wins ? "text-ink" : "text-text-muted"}`}><ManagerName id={m2} plain /></div>
-            <div className="text-sm text-text-muted mt-1">{losses > wins ? "führt" : wins === losses ? "ausgeglichen" : "liegt hinten"}</div>
+            <div className={`display-title text-2xl sm:text-4xl ${losses > wins ? "text-ink" : "text-muted"}`}><ManagerName id={m2} plain /></div>
+            <div className="text-sm text-muted mt-1">{losses > wins ? "führt" : wins === losses ? "ausgeglichen" : "liegt hinten"}</div>
           </div>
         </div>
         {matchups.length > 0 && (
@@ -192,7 +192,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
               <div className="bg-text-faint" style={{ width: `${(ties / matchups.length) * 100}%` }} />
               <div style={{ width: `${(losses / matchups.length) * 100}%`, backgroundColor: c2 }} />
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-text-secondary">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-ink-2">
               <span>Reguläre Saison <b className="measured font-medium text-ink">{fmtRecord(reg.wins, reg.losses)}</b></span>
               <span>Playoffs <b className="measured font-medium text-ink">{fmtRecord(po.wins, po.losses)}</b></span>
               <span className="flex items-center gap-1.5">
@@ -229,7 +229,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
             aWins={st.longest.me > st.longest.them} bWins={st.longest.them > st.longest.me} />
           <CompareRow label="Bankpunkte gesamt" a={fmt(players.bench1.total)} b={fmt(players.bench2.total)}
             hint="Punkte, die auf der Bank liegen geblieben sind" />
-          <div className="flex flex-wrap justify-between gap-2 border-t border-border-light px-4 py-2.5 text-sm text-text-secondary sm:px-5">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-rule px-4 py-2.5 text-sm text-ink-2 sm:px-5">
             <span>Ø Abstand <b className="measured font-medium text-ink">{fmt(sc.avgMargin)}</b></span>
             {st.current.side && st.current.side !== "tie" && (
               <span>Aktuelle Serie: <b className="font-medium text-ink">{nameOf(st.current.side)}</b> <span className="measured">{st.current.length}</span> Sieg{st.current.length > 1 ? "e" : ""} in Folge</span>
@@ -240,7 +240,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
 
       <section>
         <h2 className="section-title text-ink mb-4">Rekordspiele</h2>
-        <div className="cell divide-y divide-border-light">
+        <div className="cell divide-y divide-rule">
           {games.biggestMe && <GameCard title={`Höchster Sieg ${m1}`} m={games.biggestMe} m1={m1} m2={m2} />}
           {games.biggestThem && <GameCard title={`Höchster Sieg ${m2}`} m={games.biggestThem} m1={m1} m2={m2} />}
           <GameCard title="Knappstes Spiel" m={games.closest} m1={m1} m2={m2} />
@@ -260,10 +260,10 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
             const r = record(bySeason[s]);
             const d = r.wins - r.losses;
             return (
-              <div key={s} className={`rounded-lg border border-border px-3 py-2 text-center ${d > 0 ? "bg-ok-soft" : d < 0 ? "bg-bad-soft" : "bg-surface"}`}>
-                <div className="measured text-xs text-text-muted">{s}</div>
+              <div key={s} className={`rounded-lg border border-rule px-3 py-2 text-center ${d > 0 ? "bg-ok-soft" : d < 0 ? "bg-bad-soft" : "bg-paper-2"}`}>
+                <div className="measured text-xs text-muted">{s}</div>
                 <div className={`measured text-sm ${diffTone(d)}`}>{fmtDiff(d)}</div>
-                <div className="measured text-[11px] text-text-muted">{fmtRecord(r.wins, r.losses, r.ties)}</div>
+                <div className="measured text-[11px] text-muted">{fmtRecord(r.wins, r.losses, r.ties)}</div>
               </div>
             );
           })}
@@ -275,8 +275,8 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
         <div className="space-y-4">
           {[...seasons].reverse().map((season) => (
             <div key={season}>
-              <h3 className="mb-2 text-sm font-medium text-text-muted">{season}</h3>
-              <div className="cell divide-y divide-border-light">
+              <h3 className="mb-2 text-sm font-medium text-muted">{season}</h3>
+              <div className="cell divide-y divide-rule">
                 {bySeason[season].map((m) => {
                   const won = m.myScore > m.theirScore;
                   const tied = m.myScore === m.theirScore;
@@ -285,14 +285,14 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="h-4 w-[3px] shrink-0 rounded-sm bg-text-faint"
                           style={tied ? undefined : { backgroundColor: won ? c1 : c2 }} aria-hidden />
-                        <span className="w-16 shrink-0 text-sm text-text-muted">Woche {m.week}</span>
+                        <span className="w-16 shrink-0 text-sm text-muted">Woche {m.week}</span>
                         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">{tied ? "Unentschieden" : <><ManagerName id={won ? m1 : m2} plain /> gewinnt</>}</span>
                         {m.is_playoff && <span className="chip">Playoffs</span>}
                       </div>
                       <div className="measured flex items-center gap-2 text-sm">
-                        <span className={won ? "text-ink font-medium" : "text-text-secondary"}>{fmtNum(m.myScore)}</span>
-                        <span className="text-text-faint">:</span>
-                        <span className={!won && !tied ? "text-ink font-medium" : "text-text-secondary"}>{fmtNum(m.theirScore)}</span>
+                        <span className={won ? "text-ink font-medium" : "text-ink-2"}>{fmtNum(m.myScore)}</span>
+                        <span className="text-faint">:</span>
+                        <span className={!won && !tied ? "text-ink font-medium" : "text-ink-2"}>{fmtNum(m.theirScore)}</span>
                       </div>
                     </div>
                   );
@@ -314,10 +314,10 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
             <ol className="space-y-2">
               {players.top.map((p, i) => (
                 <li key={`${p.player}-${p.season_year}-${p.week}`} className="flex items-baseline gap-3 text-sm">
-                  <span className="measured w-4 text-text-faint">{i + 1}</span>
+                  <span className="measured w-4 text-faint">{i + 1}</span>
                   <span className="flex-1 min-w-0">
                     <span className="text-ink font-medium">{p.player}</span>
-                    <span className="block text-xs text-text-muted">{p.manager}, {when(p)}</span>
+                    <span className="block text-xs text-muted">{p.manager}, {when(p)}</span>
                   </span>
                   <span className="measured text-ink">{fmt(p.points)}</span>
                 </li>
@@ -332,7 +332,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
                   <li key={p.player} className="flex items-baseline gap-3 text-sm">
                     <span className="flex-1 min-w-0">
                       <span className="text-ink font-medium">{p.player}</span>
-                      <span className="block text-xs text-text-muted">{p.games} Spiele, Ø {fmt(p.points / p.games)}, Best {fmt(p.best)}</span>
+                      <span className="block text-xs text-muted">{p.games} Spiele, Ø {fmt(p.points / p.games)}, Best {fmt(p.best)}</span>
                     </span>
                     <span className="measured text-ink">{fmt(p.points)}</span>
                   </li>
@@ -346,7 +346,7 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
             <h3 className="mb-2 text-sm font-medium text-ink">Seitenwechsler</h3>
             {players.switchers.length ? (
               <>
-                <p className="text-sm text-text-secondary mb-3">
+                <p className="text-sm text-ink-2 mb-3">
                   {players.switchers.length} Spieler haben in diesem Duell schon für beide gestartet
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -359,12 +359,12 @@ export default function HeadToHead({ initial }: { initial: InitialH2H }) {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-text-secondary">Kein Spieler hat in diesem Duell für beide Seiten gestartet.</p>
+              <p className="text-sm text-ink-2">Kein Spieler hat in diesem Duell für beide Seiten gestartet.</p>
             )}
           </div>
           <div className="cell p-4 sm:p-5">
             <h3 className="mb-2 text-sm font-medium text-ink">Bester Bankdrücker</h3>
-            <div className="space-y-1 text-sm text-text-secondary">
+            <div className="space-y-1 text-sm text-ink-2">
               {[{ m: m1, b: players.bench1.best }, { m: m2, b: players.bench2.best }].map(({ m, b }) => b && (
                 <div key={m}>
                   <span className="text-ink">{m}</span>: {b.player_name} mit <b className="measured font-medium text-ink">{fmt(b.points)}</b> auf der Bank ({when(b)})
@@ -389,10 +389,10 @@ function CompareRow({ label, a, b, aWins, bWins, hint }: {
   label: string; a: string; b: string; aWins?: boolean; bWins?: boolean; hint?: string;
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-border-light px-4 py-2.5 first:border-t-0 sm:px-5">
-      <span className={`measured text-right ${aWins ? "text-ink font-medium" : "text-text-secondary"}`}>{a}</span>
-      <span className="min-w-[9rem] text-center text-xs text-text-muted" title={hint}>{label}</span>
-      <span className={`measured ${bWins ? "text-ink font-medium" : "text-text-secondary"}`}>{b}</span>
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-rule px-4 py-2.5 first:border-t-0 sm:px-5">
+      <span className={`measured text-right ${aWins ? "text-ink font-medium" : "text-ink-2"}`}>{a}</span>
+      <span className="min-w-[9rem] text-center text-xs text-muted" title={hint}>{label}</span>
+      <span className={`measured ${bWins ? "text-ink font-medium" : "text-ink-2"}`}>{b}</span>
     </div>
   );
 }
@@ -401,13 +401,13 @@ function GameCard({ title, m, m1, m2 }: { title: string; m: H2HMatchup; m1: stri
   const r = resultOf(m);
   return (
     <div className="grid gap-1 p-4 sm:grid-cols-[13rem_auto_1fr] sm:items-baseline sm:gap-x-6 sm:px-5">
-      <h3 className="text-sm font-medium text-text-muted">{title}</h3>
+      <h3 className="text-sm font-medium text-muted">{title}</h3>
       <span className="measured text-lg">
-        <span className={r === "me" ? "text-ink font-medium" : "text-text-secondary"}>{fmt(m.myScore)}</span>
-        <span className="mx-1.5 text-text-faint">:</span>
-        <span className={r === "them" ? "text-ink font-medium" : "text-text-secondary"}>{fmt(m.theirScore)}</span>
+        <span className={r === "me" ? "text-ink font-medium" : "text-ink-2"}>{fmt(m.myScore)}</span>
+        <span className="mx-1.5 text-faint">:</span>
+        <span className={r === "them" ? "text-ink font-medium" : "text-ink-2"}>{fmt(m.theirScore)}</span>
       </span>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         <span className="measured">{when(m)}</span>
         <span>{m1} vs {m2}, Abstand <span className="measured">{fmt(Math.abs(m.myScore - m.theirScore))}</span></span>
         {m.is_playoff && <span className="chip">Playoff</span>}
@@ -424,18 +424,18 @@ function LeagueMatrix({ pairs, m1, m2, onSelect }: {
   return (
     <section>
       <h2 className="section-title mb-1 text-ink">Liga-Matrix</h2>
-      <p className="text-sm text-text-muted mb-3">Bilanz der Zeile gegen die Spalte, seit 2015</p>
+      <p className="text-sm text-muted mb-3">Bilanz der Zeile gegen die Spalte, seit 2015</p>
       <div className="cell overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr>
               <th className="px-2 py-2" />
-              {MANAGERS.map((c) => <th key={c} className="px-2 py-2 text-xs font-medium text-text-muted">{c}</th>)}
+              {MANAGERS.map((c) => <th key={c} className="px-2 py-2 text-xs font-medium text-muted">{c}</th>)}
             </tr>
           </thead>
           <tbody>
             {MANAGERS.map((r) => (
-              <tr key={r} className="border-t border-border-light">
+              <tr key={r} className="border-t border-rule">
                 <th className="px-3 py-2 text-left font-medium whitespace-nowrap"><ManagerName id={r} /></th>
                 {MANAGERS.map((c) => {
                   if (r === c) return <td key={c} className="bg-surface-2" />;
@@ -449,15 +449,15 @@ function LeagueMatrix({ pairs, m1, m2, onSelect }: {
                     <td key={c} className="p-0.5">
                       <button
                         onClick={() => onSelect(r, c)}
-                        className={`min-h-11 w-full rounded-md px-2 py-1.5 hover:ring-1 hover:ring-border-strong ${tone} ${selected ? "ring-2 ring-red" : ""}`}
+                        className={`min-h-11 w-full rounded-md px-2 py-1.5 hover:ring-1 hover:ring-border-strong ${tone} ${selected ? "ring-2 ring-accent" : ""}`}
                         title={`${r} vs ${c}: ${p?.wins ?? 0}-${p?.losses ?? 0}${p?.ties ? `-${p.ties}` : ""}`}
                       >
                         {p ? (
                           <>
                             <span className={`measured block text-sm ${diffTone(d)}`}>{fmtDiff(d)}</span>
-                            <span className="measured block text-[11px] leading-tight text-text-muted">{fmtRecord(p.wins, p.losses, p.ties)}</span>
+                            <span className="measured block text-[11px] leading-tight text-muted">{fmtRecord(p.wins, p.losses, p.ties)}</span>
                           </>
-                        ) : <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-border-strong align-middle" />}
+                        ) : <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-rule-2 align-middle" />}
                       </button>
                     </td>
                   );

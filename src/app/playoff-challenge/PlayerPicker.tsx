@@ -83,28 +83,28 @@ export default function PlayerPicker({ title, candidates, teams, selectedId, foc
 
   const panel = (
     <div ref={rootRef} id="pc-picker" role={desktop ? "region" : "dialog"} aria-modal={desktop ? undefined : true} aria-label={title}
-      className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-[var(--radius-card)] border-t border-border-strong bg-paper-2
-        lg:static lg:z-auto lg:max-h-[calc(100dvh-3rem)] lg:rounded-[var(--radius-card)] lg:border lg:border-border">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4">
+      className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] flex-col rounded-t-[var(--radius-card)] border-t border-rule-2 bg-paper-2
+        lg:static lg:z-auto lg:max-h-[calc(100dvh-3rem)] lg:rounded-[var(--radius-card)] lg:border lg:border-rule">
+      <div className="flex items-center justify-between gap-3 border-b border-rule px-4">
         <h2 ref={headRef} tabIndex={-1} className="py-3 text-base font-medium tracking-[-0.01em] text-ink outline-none">{title}</h2>
         <button type="button" onClick={onClose} aria-label="Schließen"
-          className="-mr-2 flex size-11 items-center justify-center rounded-[var(--radius-pill)] text-text-muted hover:bg-surface-2 hover:text-ink">
+          className="-mr-2 flex size-11 items-center justify-center rounded-[var(--radius-pill)] text-muted hover:bg-surface-2 hover:text-ink">
           <X size={18} aria-hidden />
         </button>
       </div>
-      <div className="space-y-3 border-b border-border p-4">
+      <div className="space-y-3 border-b border-rule p-4">
         <div className="relative">
-          <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name oder Team suchen"
             aria-label="Spieler suchen" autoComplete="off"
-            className="w-full rounded-[var(--radius-pill)] border bg-paper-3 py-0 pl-9 pr-3 text-sm text-ink placeholder:text-text-faint" />
+            className="w-full rounded-[var(--radius-pill)] border bg-paper-3 py-0 pl-9 pr-3 text-sm text-ink placeholder:text-faint" />
         </div>
         {teams.length > 1 && (
           <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" role="group" aria-label="Team filtern">
             {["", ...teams].map((t) => (
               <button key={t || "all"} type="button" aria-pressed={team === t} onClick={() => setTeam(t)}
                 className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 text-sm lg:min-h-9 ${
-                  team === t ? "border-border-strong bg-surface-3 text-ink" : "border-border text-text-muted hover:text-ink"}`}>
+                  team === t ? "border-rule-2 bg-surface-3 text-ink" : "border-rule text-muted hover:text-ink"}`}>
                 {t ? <><TeamLogo team={t} size={16} />{t}</> : "Alle"}
               </button>
             ))}
@@ -114,35 +114,35 @@ export default function PlayerPicker({ title, candidates, teams, selectedId, foc
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
         {selectedId && (
           <button type="button" onClick={onClear}
-            className="flex min-h-12 w-full items-center gap-3 border-b border-border px-4 text-left text-sm text-text-secondary hover:bg-surface-2">
-            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-[6px] border border-dashed border-border-strong text-text-muted"><X size={16} /></span>
+            className="flex min-h-12 w-full items-center gap-3 border-b border-rule px-4 text-left text-sm text-ink-2 hover:bg-surface-2">
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-[6px] border border-dashed border-rule-2 text-muted"><X size={16} /></span>
             Slot leeren
           </button>
         )}
         {rows.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-text-muted">Keine Treffer</p>
+          <p className="px-4 py-8 text-center text-sm text-muted">Keine Treffer</p>
         ) : (
-          <ul className="divide-y divide-border-light">
+          <ul className="divide-y divide-rule">
             {rows.map((c) => {
               const { player: p, game: g } = c;
               const selected = p.player_id === selectedId;
               const sub = c.bye ? "Bye in dieser Runde" : g ? <>{`gegen ${opponentOf(g, p.team)} · `}<Kickoff iso={g.kickoff} /></> : "Kein Spiel";
               const inner = (
                 <>
-                  <span aria-hidden className={`absolute inset-y-2 left-0 w-[3px] rounded-r-sm ${selected ? "bg-red" : "bg-transparent"}`} />
+                  <span aria-hidden className={`absolute inset-y-2 left-0 w-[3px] rounded-r-sm ${selected ? "bg-accent" : "bg-transparent"}`} />
                   <PlayerImage player={p} size={40} dim={c.taken} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className={`truncate text-sm font-medium ${c.taken ? "text-text-muted" : "text-ink"}`}>{p.name}</span>
+                      <span className={`truncate text-sm font-medium ${c.taken ? "text-muted" : "text-ink"}`}>{p.name}</span>
                       <TeamLogo team={p.team} />
                     </span>
-                    <span className="block text-xs leading-snug text-text-muted">
+                    <span className="block text-xs leading-snug text-muted">
                       {sub}
-                      {c.mult > 1 && !c.taken && <span className="text-text-secondary">{` · ×${c.mult} behalten`}</span>}
+                      {c.mult > 1 && !c.taken && <span className="text-ink-2">{` · ×${c.mult} behalten`}</span>}
                     </span>
                   </span>
-                  {c.taken && <span className="shrink-0 text-xs text-text-muted">schon im Team</span>}
-                  {selected && <Check size={18} aria-hidden className="shrink-0 text-red" />}
+                  {c.taken && <span className="shrink-0 text-xs text-muted">schon im Team</span>}
+                  {selected && <Check size={18} aria-hidden className="shrink-0 text-signal" />}
                 </>
               );
               return (

@@ -19,8 +19,8 @@ function RankingTable({ rows, label }: { rows: { team: string; value: number }[]
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.team} className="border-t border-border-light">
-              <td className="py-2.5 pl-4 pr-2 measured text-text-faint sm:pl-5">{i + 1}</td>
+            <tr key={r.team} className="border-t border-rule">
+              <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
               <td className="px-2 py-2.5 font-semibold text-ink"><ManagerName id={r.team} /></td>
               <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${valTone(r.value)}`}>{fmt(r.value)}</td>
             </tr>
@@ -90,7 +90,7 @@ export default function RankingsTab({ vtx, filt, seasonFiltered }: {
         {tables.map(t => (
           <section key={t.key}>
             <h2 className="section-title text-ink">{t.title}</h2>
-            <p className="mb-3 text-sm text-text-muted">{scope}</p>
+            <p className="mb-3 text-sm text-muted">{scope}</p>
             <RankingTable
               rows={[...teamRankings].sort((a, b) => b[t.key] - a[t.key]).map(r => ({ team: r.team, value: r[t.key] }))}
               label={rankingLabel}

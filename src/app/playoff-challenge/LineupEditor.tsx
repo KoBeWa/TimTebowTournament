@@ -20,9 +20,9 @@ const emptyDraft = (): Draft => Object.fromEntries(SLOTS.map((s) => [s, ""])) as
 export function LineupSkeleton() {
   return (
     <div role="status" aria-label="Lädt" className="space-y-4 motion-safe:animate-pulse motion-reduce:animate-none">
-      <div className="h-11 w-72 max-w-full rounded-[var(--radius-pill)] border border-border bg-paper-3" />
+      <div className="h-11 w-72 max-w-full rounded-[var(--radius-pill)] border border-rule bg-paper-3" />
       <div className="h-4 w-80 max-w-full rounded-sm bg-surface-2" />
-      <ul className="cell divide-y divide-border-light">
+      <ul className="cell divide-y divide-rule">
         {Array.from({ length: 8 }, (_, i) => (
           <li key={i} className="flex min-h-16 items-center gap-3 px-4 py-2 md:gap-4">
             <div className="h-3 w-10 rounded-sm bg-surface-2" />
@@ -173,10 +173,10 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
     : next !== null ? `Nächster Anpfiff in ${countdown(next - now)}` : "Alle Spiele dieser Runde laufen oder sind vorbei";
 
   const nameLine = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
       <span className="font-medium text-ink">{entry.name}</span>
       {!renaming && (
-        <button type="button" onClick={() => setRenaming(true)} className="-my-2 min-h-11 text-text-muted underline underline-offset-2 hover:text-ink md:min-h-8">
+        <button type="button" onClick={() => setRenaming(true)} className="-my-2 min-h-11 text-muted underline underline-offset-2 hover:text-ink md:min-h-8">
           Teamname ändern
         </button>
       )}
@@ -186,7 +186,7 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
   if (rounds.length === 0) {
     return (
       <div className="space-y-4">
-        <div className="cell-accent p-5 text-sm text-text-secondary">
+        <div className="cell-accent p-5 text-sm text-ink-2">
           <p className="font-medium text-ink">Die Playoffs haben noch nicht begonnen.</p>
           <p className="mt-1">Die Spielpaarungen stehen nach Woche 18 fest, dann öffnet sich die Aufstellung. Dein Team ist schon angemeldet.</p>
         </div>
@@ -199,13 +199,13 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
 
   const activeCandidates = active ? candidatesFor(active) : [];
   const saveBar = roundEditable && (
-    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t border-border bg-paper-3 px-4 py-2
+    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t border-rule bg-paper-3 px-4 py-2
       lg:static lg:inset-auto lg:z-auto lg:justify-start lg:border-0 lg:bg-transparent lg:p-0">
       <div aria-live="polite" className="sr-only">{msg?.ok ? "Gespeichert" : ""}</div>
       <div className="min-w-0 text-sm">
-        {msg ? <span role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-text-secondary" : "text-negative"}>{msg.text}</span>
+        {msg ? <span role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-ink-2" : "text-bad"}>{msg.text}</span>
           : dirty ? <span className="whitespace-nowrap text-ink">Nicht gespeichert</span>
-          : <span className="text-text-muted lg:hidden">Alles gespeichert</span>}
+          : <span className="text-muted lg:hidden">Alles gespeichert</span>}
       </div>
       <button type="button" className="btn-primary order-first shrink-0 lg:order-none" disabled={saving || !dirty} onClick={save}>
         {saving ? "Speichert" : "Aufstellung speichern"}
@@ -222,7 +222,7 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
               onChange={(r) => { setRound(r); setMsg(null); setActive(null); }} label="Runde" />
           </div>
 
-          <div className="space-y-1 text-sm text-text-muted">
+          <div className="space-y-1 text-sm text-muted">
             {nameLine}
             {renaming && <RenameForm entry={entry} onRename={onRename} onDone={() => setRenaming(false)} />}
             <p>
@@ -233,14 +233,14 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
           </div>
 
           {!hasGames ? (
-            <div className="cell p-5 text-sm text-text-secondary">Für diese Runde sind noch keine Spiele angesetzt.</div>
+            <div className="cell p-5 text-sm text-ink-2">Für diese Runde sind noch keine Spiele angesetzt.</div>
           ) : (
             <>
               {prefilled && roundEditable && !edited && !msg && (
-                <p role="status" className="text-sm text-text-secondary">Team aus der Vorrunde übernommen. Speichern nicht vergessen.</p>
+                <p role="status" className="text-sm text-ink-2">Team aus der Vorrunde übernommen. Speichern nicht vergessen.</p>
               )}
-              {!roundEditable && <p className="text-sm text-text-muted">Diese Runde ist gestartet. Alle Spieler sind gesperrt.</p>}
-              <ul className="cell divide-y divide-border-light">
+              {!roundEditable && <p className="text-sm text-muted">Diese Runde ist gestartet. Alle Spieler sind gesperrt.</p>}
+              <ul className="cell divide-y divide-rule">
                 {SLOTS.map((s) => (
                   <SlotRow key={s} slot={s} pid={draft[s]} byId={byId} games={games} round={round} now={now} points={points}
                     mult={draft[s] ? multiplierFor(streakAt(saved, round, draft[s])) : 1}
@@ -250,7 +250,7 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
                     onOpen={(e) => { setMsg(null); setKeyOpen(e.detail === 0); setActive(s); }} />
                 ))}
               </ul>
-              <p className="text-sm text-text-muted">Spieler, die du behältst, zählen in der nächsten Runde doppelt.</p>
+              <p className="text-sm text-muted">Spieler, die du behältst, zählen in der nächsten Runde doppelt.</p>
               {saveBar}
             </>
           )}
@@ -266,7 +266,7 @@ export default function LineupEditor({ data, entry, saved, version, now, busy, o
                 <StatTile label="Diese Runde" value={roundStarted && roundTotal !== undefined ? formatPts(roundTotal) : "–"} hint={`Gesamt ${formatPts(own.total)}`} />
                 <StatTile label="Platz" value={place} hint={`von ${entries.length}`} />
               </div>
-              <div className="cell space-y-1 p-4 text-sm text-text-muted">
+              <div className="cell space-y-1 p-4 text-sm text-muted">
                 <p><span className="measured text-ink">{filled}</span> von 8 gesetzt</p>
                 <p>{countdownText}</p>
                 {roundEditable && <p>Wähle links einen Slot, um einen Spieler zu setzen.</p>}
@@ -292,14 +292,14 @@ function SlotRow({ slot, pid, byId, games, round, now, points, mult, locked, bye
   const showPts = !!p && (started || (isBye && roundStarted));
   const base = p && showPts ? basePoints(points, round, p.player_id) : null;
   const gridCls = "grid w-full grid-cols-[2.75rem_3rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 text-left md:grid-cols-[3.25rem_3.5rem_minmax(0,1fr)_auto] md:gap-x-4";
-  const label = <span className="text-sm text-text-muted">{SLOT_LABELS[slot]}</span>;
+  const label = <span className="text-sm text-muted">{SLOT_LABELS[slot]}</span>;
 
   const body = !p ? (
     <>
       {label}
       <TileBox size={48}>{locked ? null : <Plus size={18} />}</TileBox>
-      <span className="text-sm text-text-secondary">{locked ? "Kein Spieler" : "Spieler wählen"}</span>
-      {locked ? <span /> : <ChevronRight size={16} aria-hidden className="text-text-faint" />}
+      <span className="text-sm text-ink-2">{locked ? "Kein Spieler" : "Spieler wählen"}</span>
+      {locked ? <span /> : <ChevronRight size={16} aria-hidden className="text-faint" />}
     </>
   ) : (
     <>
@@ -310,9 +310,9 @@ function SlotRow({ slot, pid, byId, games, round, now, points, mult, locked, bye
           <span className="truncate text-sm font-medium text-ink md:text-base">{p.name}</span>
           <MultChip mult={mult} />
         </span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-text-muted">
+        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted">
           <span className="hidden sm:inline-flex"><TeamLogo team={p.team} /></span>
-          {out ? <span className="truncate text-negative">Ausgeschieden, bitte ersetzen</span>
+          {out ? <span className="truncate text-bad">Ausgeschieden, bitte ersetzen</span>
             : isBye ? <span className="truncate">Bye, zählt in Runde 2 doppelt</span>
             : g ? <span className="truncate">{`gegen ${opponentOf(g, p.team)} · `}<Kickoff iso={g.kickoff} /></span>
             : <span className="truncate">{p.team}, kein Spiel</span>}
@@ -323,12 +323,12 @@ function SlotRow({ slot, pid, byId, games, round, now, points, mult, locked, bye
         {showPts && (
           <span className="measured text-sm text-ink">
             {base === null ? "–" : <>
-              {mult > 1 && <span className="hidden text-text-muted md:inline">{formatPts(base)} × {mult} = </span>}
+              {mult > 1 && <span className="hidden text-muted md:inline">{formatPts(base)} × {mult} = </span>}
               {formatPts(base * mult)}
             </>}
           </span>
         )}
-        {!locked && <ChevronRight size={16} aria-hidden className="shrink-0 text-text-faint" />}
+        {!locked && <ChevronRight size={16} aria-hidden className="shrink-0 text-faint" />}
       </span>
     </>
   );
@@ -359,13 +359,13 @@ function RenameForm({ entry, onRename, onDone }: { entry: Entry; onRename: (n: s
   return (
     <form onSubmit={submit} className="flex max-w-md flex-wrap items-end gap-2 py-1">
       <div className="min-w-0 flex-1 space-y-1">
-        <label htmlFor="pc-rename" className="text-sm text-text-muted">Teamname (2 bis 30 Zeichen)</label>
+        <label htmlFor="pc-rename" className="text-sm text-muted">Teamname (2 bis 30 Zeichen)</label>
         <input id="pc-rename" type="text" minLength={2} maxLength={30} required autoComplete="off" value={name} autoFocus
           onChange={(e) => setName(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
       </div>
       <button type="submit" className="btn" disabled={busy || name.trim() === entry.name}>{busy ? "Speichert" : "Umbenennen"}</button>
       <button type="button" className="btn" onClick={onDone}>Abbrechen</button>
-      {error && <p role="alert" className="basis-full text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="basis-full text-sm text-bad">{error}</p>}
     </form>
   );
 }

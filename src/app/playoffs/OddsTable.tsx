@@ -4,17 +4,17 @@ import { fmtNum, fmtPct, type OddsRow } from "@/lib/playoffs";
 
 // Places 1-4 qualify (amber steps), 5-8 do not (greys)
 const SEED_CLASSES = [
-  "bg-red", "bg-red/75", "bg-red/55", "bg-red/35",
+  "bg-accent", "bg-accent/75", "bg-accent/55", "bg-accent/35",
   "bg-text-muted/45", "bg-text-muted/32", "bg-text-muted/22", "bg-text-muted/14",
 ];
 
 function Trend({ delta }: { delta: number | null }) {
-  if (delta == null) return <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-border-strong align-middle" />;
+  if (delta == null) return <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-rule-2 align-middle" />;
   const pp = delta * 100;
-  if (Math.abs(pp) < 0.05) return <span className="inline-flex items-center gap-1 text-text-faint"><Minus size={14} aria-hidden />±0</span>;
+  if (Math.abs(pp) < 0.05) return <span className="inline-flex items-center gap-1 text-faint"><Minus size={14} aria-hidden />±0</span>;
   const up = pp > 0;
   return (
-    <span className={`inline-flex items-center gap-1 ${up ? "text-positive" : "text-negative"}`}>
+    <span className={`inline-flex items-center gap-1 ${up ? "text-ok" : "text-bad"}`}>
       {up ? <ArrowUpRight size={15} aria-hidden /> : <ArrowDownRight size={15} aria-hidden />}
       {up ? "+" : "−"}{fmtNum(Math.abs(pp))}
     </span>
@@ -24,7 +24,7 @@ function Trend({ delta }: { delta: number | null }) {
 function Badge({ tone, children }: { tone: "positive" | "negative"; children: React.ReactNode }) {
   return (
     <span className={`whitespace-nowrap rounded-[var(--radius-pill)] px-2 py-0.5 text-xs font-medium ${
-      tone === "positive" ? "bg-positive/15 text-positive" : "bg-negative/15 text-negative"}`}>{children}</span>
+      tone === "positive" ? "bg-ok/15 text-ok" : "bg-bad/15 text-bad"}`}>{children}</span>
   );
 }
 
@@ -34,11 +34,11 @@ export default function OddsTable({ rows, previous }: { rows: OddsRow[]; previou
     <div className="cell overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs font-medium text-text-muted">
+          <tr className="text-left text-xs font-medium text-muted">
             <th className="px-4 py-2.5 font-medium">Manager</th>
             <th className="px-4 py-2.5 text-right font-medium">Bilanz</th>
             <th className="px-4 py-2.5 font-medium">Chance</th>
-            <th className="px-4 py-2.5 text-right font-medium">Trend <span className="text-text-faint">(Pp.)</span></th>
+            <th className="px-4 py-2.5 text-right font-medium">Trend <span className="text-faint">(Pp.)</span></th>
             <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">Proj. Bilanz</th>
             <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">Sacko-Risiko</th>
             <th className="hidden px-4 py-2.5 font-medium lg:table-cell">Platz-Verteilung</th>
@@ -53,14 +53,14 @@ export default function OddsTable({ rows, previous }: { rows: OddsRow[]; previou
             const safe = r.playoff_pct >= 0.995;
             const out = r.playoff_pct <= 0.005;
             return (
-              <tr key={r.manager_id} className="border-t border-border-light">
+              <tr key={r.manager_id} className="border-t border-rule">
                 <td className="px-4 py-2.5">
                   <span className="flex items-center gap-2 sm:gap-3">
-                    <span className="measured w-4 text-right text-text-faint">{i + 1}</span>
+                    <span className="measured w-4 text-right text-faint">{i + 1}</span>
                     <ManagerName id={r.manager_id} className="min-h-11 font-medium text-ink" />
                   </span>
                 </td>
-                <td className="measured whitespace-nowrap px-4 py-2.5 text-right text-text-secondary">
+                <td className="measured whitespace-nowrap px-4 py-2.5 text-right text-ink-2">
                   {r.wins}-{r.losses}{r.ties ? `-${r.ties}` : ""}
                 </td>
                 <td className="px-4 py-2.5">
@@ -86,10 +86,10 @@ export default function OddsTable({ rows, previous }: { rows: OddsRow[]; previou
                 <td className="measured whitespace-nowrap px-4 py-2.5 text-right">
                   <Trend delta={prev == null ? null : r.playoff_pct - prev} />
                 </td>
-                <td className="measured hidden whitespace-nowrap px-4 py-2.5 text-right text-text-secondary md:table-cell">
+                <td className="measured hidden whitespace-nowrap px-4 py-2.5 text-right text-ink-2 md:table-cell">
                   {fmtNum(projWins)}-{fmtNum(projLosses)}
                 </td>
-                <td className="measured hidden px-4 py-2.5 text-right text-text-secondary md:table-cell">{fmtPct(r.last_pct)}</td>
+                <td className="measured hidden px-4 py-2.5 text-right text-ink-2 md:table-cell">{fmtPct(r.last_pct)}</td>
                 <td className="hidden px-4 py-2.5 lg:table-cell">
                   <div className="flex h-1.5 w-40 overflow-hidden rounded-[var(--radius-pill)] bg-surface-2"
                     role="img" aria-label={`Platz-Verteilung: ${r.seed_pct.map((p, k) => `${k + 1}. Platz ${fmtPct(p)}`).join(", ")}`}>
@@ -104,7 +104,7 @@ export default function OddsTable({ rows, previous }: { rows: OddsRow[]; previou
           })}
         </tbody>
       </table>
-      <p className="hidden border-t border-border-light px-4 py-2.5 text-xs text-text-faint lg:block">
+      <p className="hidden border-t border-rule px-4 py-2.5 text-xs text-faint lg:block">
         Platz-Verteilung: Chance auf Platz 1 bis 8, die ersten vier (Amber) erreichen die Playoffs.
       </p>
     </div>

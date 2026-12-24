@@ -43,7 +43,7 @@ function byRecord(rows: AllTimeRow[], key: "total" | "regular" | "playoffs") {
   return [...rows].sort((a, b) => pct(b[key]) - pct(a[key]) || b[key].w - a[key].w || b.medalScore - a.medalScore);
 }
 
-const TH = "px-4 py-2.5 text-xs font-medium text-text-muted";
+const TH = "px-4 py-2.5 text-xs font-medium text-muted";
 const TD = "measured px-4 py-2.5 text-right whitespace-nowrap";
 
 export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
@@ -53,7 +53,7 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-text-muted">
+        <p className="text-sm text-muted">
           Sortiert nach Bilanz {tab === "total" ? "inkl. Playoffs" : tab === "regular" ? "der Regular Season" : "in den Playoffs (inkl. Platzierungsspiele)"}
         </p>
         <Tabs tabs={TABS} value={tab} onChange={setTab} size="sm" label="Zeitraum" />
@@ -95,35 +95,35 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
           </thead>
           <tbody>
             {sorted.map((row, i) => (
-              <tr key={row.manager_id} className="border-t border-border-light hover:bg-surface-2">
-                <td className="measured px-4 py-2.5 text-xs text-text-faint">{i + 1}</td>
+              <tr key={row.manager_id} className="border-t border-rule hover:bg-surface-2">
+                <td className="measured px-4 py-2.5 text-xs text-faint">{i + 1}</td>
                 <td className="px-4 py-2.5 font-medium text-ink"><ManagerName id={row.manager_id} /></td>
                 <td className={`${TD} text-ink`}>{fmtRec(row[tab])}</td>
                 <td className={`${TD} text-ink`}>{fmtWinPct(row[tab])}</td>
                 {tab === "total" && (
                   <>
-                    <td className={`${TD} hidden text-text-secondary md:table-cell`}>{fmtRec(row.regular)}</td>
-                    <td className={`${TD} hidden text-text-secondary md:table-cell`}>{fmtRec(row.playoffs)}</td>
-                    <td className={`${TD} hidden text-text-secondary md:table-cell`}>{fmtNum(row.ppg)}</td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-text-secondary">
-                      {row.gold > 0 ? <span className="inline-flex items-center gap-1.5 font-medium text-ink"><Trophy size={14} aria-hidden className="text-text-muted" />{row.gold}× Champion</span> : "–"}
+                    <td className={`${TD} hidden text-ink-2 md:table-cell`}>{fmtRec(row.regular)}</td>
+                    <td className={`${TD} hidden text-ink-2 md:table-cell`}>{fmtRec(row.playoffs)}</td>
+                    <td className={`${TD} hidden text-ink-2 md:table-cell`}>{fmtNum(row.ppg)}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-ink-2">
+                      {row.gold > 0 ? <span className="inline-flex items-center gap-1.5 font-medium text-ink"><Trophy size={14} aria-hidden className="text-muted" />{row.gold}× Champion</span> : "–"}
                     </td>
-                    <td className={`${TD} text-text-secondary`}>{row.elo ?? "–"}</td>
+                    <td className={`${TD} text-ink-2`}>{row.elo ?? "–"}</td>
                   </>
                 )}
                 {tab === "regular" && (
                   <>
-                    <td className={`${TD} text-text-secondary`}>{fmtRec(row.allPlay)}</td>
-                    <td className={`${TD} text-text-secondary`}>{fmtWinPct(row.allPlay)}</td>
-                    <td className={`${TD} text-text-secondary`}>{row.elo ?? "–"}</td>
+                    <td className={`${TD} text-ink-2`}>{fmtRec(row.allPlay)}</td>
+                    <td className={`${TD} text-ink-2`}>{fmtWinPct(row.allPlay)}</td>
+                    <td className={`${TD} text-ink-2`}>{row.elo ?? "–"}</td>
                   </>
                 )}
                 {tab === "playoffs" && (
                   <>
-                    <td className={`${TD} text-text-secondary`}>{fmtRec(row.bracket)}</td>
-                    <td className={`${TD} text-text-secondary`}>{row.playoffAppearances}</td>
+                    <td className={`${TD} text-ink-2`}>{fmtRec(row.bracket)}</td>
+                    <td className={`${TD} text-ink-2`}>{row.playoffAppearances}</td>
                     <td className={`${TD} text-ink`}>{row.medalScore}</td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-xs text-text-secondary">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-xs text-ink-2">
                       {[
                         row.gold > 0 ? `${row.gold}x Gold` : null,
                         row.silver > 0 ? `${row.silver}x Silber` : null,

@@ -13,14 +13,14 @@ import { fmtNum, fmtPctPoints, fmtSigned, fmtSignedPctPoints } from "@/lib/forma
 function sign(n: number) { return fmtSigned(n); }
 function signPct(n: number) { return fmtSignedPctPoints(n); }
 const pts = (n: number) => fmtNum(n);
-const tone = (n: number | null) => (n === null || n === 0 ? "text-text-secondary" : n > 0 ? "text-positive" : "text-negative");
+const tone = (n: number | null) => (n === null || n === 0 ? "text-ink-2" : n > 0 ? "text-ok" : "text-bad");
 
 function StatRow({ label, a, b, toneA, toneB }: { label: string; a: string; b: string; toneA?: string; toneB?: string }) {
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-1 text-sm">
-      <span className={`measured ${toneA ?? "text-text-secondary"}`}>{a}</span>
-      <span className="text-xs text-text-muted">{label}</span>
-      <span className={`measured text-right ${toneB ?? "text-text-secondary"}`}>{b}</span>
+      <span className={`measured ${toneA ?? "text-ink-2"}`}>{a}</span>
+      <span className="text-xs text-muted">{label}</span>
+      <span className={`measured text-right ${toneB ?? "text-ink-2"}`}>{b}</span>
     </div>
   );
 }
@@ -29,8 +29,8 @@ function Side({ id, score, won, align }: { id: string; score: number; won: boole
   const right = align === "right";
   return (
     <div className={`flex min-w-0 flex-1 items-center gap-2 sm:gap-3 ${right ? "flex-row-reverse text-right" : ""}`}>
-      <ManagerName id={id} plain className={`${right ? "flex-row-reverse" : ""} text-base ${won ? "font-medium text-ink" : "text-text-muted"}`} />
-      <span className={`measured text-xl sm:text-2xl ${right ? "mr-auto" : "ml-auto"} ${won ? "font-medium text-ink" : "text-text-muted"}`}>{pts(score)}</span>
+      <ManagerName id={id} plain className={`${right ? "flex-row-reverse" : ""} text-base ${won ? "font-medium text-ink" : "text-muted"}`} />
+      <span className={`measured text-xl sm:text-2xl ${right ? "mr-auto" : "ml-auto"} ${won ? "font-medium text-ink" : "text-muted"}`}>{pts(score)}</span>
     </div>
   );
 }
@@ -47,11 +47,11 @@ function MatchupCard({ m, season, week }: { m: MatchupWithStats; season: number;
         className="flex items-center gap-2.5 p-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)] sm:gap-4 sm:p-5"
       >
         <Side id={m.manager_a} score={m.score_a} won={aWon} align="left" />
-        <span className="text-xs text-text-faint">vs</span>
+        <span className="text-xs text-faint">vs</span>
         <Side id={m.manager_b} score={m.score_b} won={bWon} align="right" />
       </Link>
 
-      <div className="border-t border-border px-4 py-2 sm:px-5">
+      <div className="border-t border-rule px-4 py-2 sm:px-5">
         <StatRow
           label="Coach-Score"
           a={a.coach_score !== null ? fmtNum(a.coach_score) : "–"}
@@ -79,7 +79,7 @@ function MatchupCard({ m, season, week }: { m: MatchupWithStats; season: number;
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center justify-center gap-1 border-t border-border px-3 text-sm text-text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"
+        className="flex min-h-11 w-full items-center justify-center gap-1 border-t border-rule px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"
       >
         {open ? "Weniger" : "Details"}
         <ChevronDown size={14} aria-hidden className={open ? "rotate-180" : ""} />
@@ -164,19 +164,19 @@ export default function GamecenterBrowser({ initial }: { initial: InitialWeek })
       <PageHeader title="Gamecenter" description="Jedes Matchup, jeder Punkt, jede Woche" />
 
       <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <label className="flex items-center gap-2 text-sm text-text-muted">
+        <label className="flex items-center gap-2 text-sm text-muted">
           Saison
           <select
             value={season}
             onChange={(e) => setSeason(Number(e.target.value))}
-            className="measured rounded-[var(--radius-pill)] border border-border bg-paper-3 px-3 py-1.5 text-sm text-ink"
+            className="measured rounded-[var(--radius-pill)] border border-rule bg-paper-3 px-3 py-1.5 text-sm text-ink"
           >
             {[...SEASONS].reverse().map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
         </label>
-        <div className="flex min-w-0 max-w-full items-center gap-2 text-sm text-text-muted">
+        <div className="flex min-w-0 max-w-full items-center gap-2 text-sm text-muted">
           <span className="shrink-0">Woche</span>
           {week !== null && <Tabs tabs={weekTabs} value={week} onChange={setWeek} size="sm" label="Woche" />}
         </div>
@@ -185,7 +185,7 @@ export default function GamecenterBrowser({ initial }: { initial: InitialWeek })
       {/* Keep the previous cards visible (dimmed) while the next week loads */}
       {error ? (
         <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Die Matchups konnten nicht geladen werden.</p>
+          <p className="text-sm text-ink-2">Die Matchups konnten nicht geladen werden.</p>
           <button type="button" onClick={retry} className="btn">Erneut versuchen</button>
         </div>
       ) : matchups.length === 0 && loading ? (
@@ -201,7 +201,7 @@ export default function GamecenterBrowser({ initial }: { initial: InitialWeek })
         </div>
       ) : !loading && matchups.length === 0 ? (
         <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-text-secondary">Für diese Woche gibt es keine Matchups.</p>
+          <p className="text-sm text-ink-2">Für diese Woche gibt es keine Matchups.</p>
           {season !== CURRENT_SEASON && (
             <button type="button" onClick={() => setSeason(CURRENT_SEASON)} className="btn">Zur aktuellen Saison</button>
           )}

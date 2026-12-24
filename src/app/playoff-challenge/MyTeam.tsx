@@ -88,7 +88,7 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
       {recovery && <RecoveryForm onDone={() => { setRecovery(false); }} />}
 
       {!recovery && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <span>Eingeloggt als <span className="text-ink">{session.user.email}</span></span>
           <button type="button" className="btn" onClick={signOut}>Abmelden</button>
         </div>
@@ -96,7 +96,7 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
 
       {loadError && (
         <div role="alert" className="cell flex flex-wrap items-center gap-3 p-4 text-sm">
-          <span className="text-negative">Das Team konnte nicht geladen werden. Bitte versuche es noch einmal.</span>
+          <span className="text-bad">Das Team konnte nicht geladen werden. Bitte versuche es noch einmal.</span>
           <button type="button" className="btn" onClick={() => void loadOwn()}>Erneut versuchen</button>
         </div>
       )}
@@ -139,11 +139,11 @@ function JoinForm({ season, onJoined }: { season: number; onJoined: () => void }
     <form onSubmit={submit} className="cell max-w-md space-y-3 p-5">
       <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Wie heißt dein Team?</h2>
       <div className="space-y-1">
-        <label htmlFor="pc-teamname" className="text-sm text-text-muted">Teamname (2 bis 30 Zeichen)</label>
+        <label htmlFor="pc-teamname" className="text-sm text-muted">Teamname (2 bis 30 Zeichen)</label>
         <input id="pc-teamname" name="teamname" type="text" required minLength={2} maxLength={30} autoComplete="off" value={name}
           onChange={(e) => setName(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
       </div>
-      {error && <p role="alert" className="text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Teilnehmen"}</button>
     </form>
   );

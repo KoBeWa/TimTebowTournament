@@ -1,0 +1,4 @@
+@keyframes field-drive { from { transform: translateX(var(--from)); } }
+@keyframes field-ground { from { width: 500px; } }
+.field-ball { animation: field-drive 1400ms cubic-bezier(0.3, 0.7, 0.1, 1) backwards; }
+.field-ground { animation: field-ground 1400ms cubic-bezier(0.3, 0.7, 0.1, 1) backwards; }

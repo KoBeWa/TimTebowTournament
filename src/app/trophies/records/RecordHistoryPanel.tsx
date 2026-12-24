@@ -36,7 +36,7 @@ export default function RecordHistoryPanel({ recordKey, periods, label, higher }
         <RecordChart periods={periods} label={label} />
       </div>
       {state === "error" && (
-        <div className="flex flex-wrap items-center gap-3 px-1 text-sm text-text-muted">
+        <div className="flex flex-wrap items-center gap-3 px-1 text-sm text-muted">
           Die Werte je Manager konnten nicht geladen werden.
           <button type="button" className="btn" onClick={retry}>Erneut versuchen</button>
         </div>

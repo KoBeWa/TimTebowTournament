@@ -59,7 +59,7 @@ export default function RankingsTable({ rows }: { rows: RankingRow[] }) {
     <div className="cell overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-xs font-medium text-text-muted">
+          <tr className="text-xs font-medium text-muted">
             <th className="py-2.5 pl-4 pr-2 text-left sm:pl-5">#</th>
             <th className="px-4 py-2.5 text-left">Manager</th>
             {COLS.map((c, i) => (
@@ -80,8 +80,8 @@ export default function RankingsTable({ rows }: { rows: RankingRow[] }) {
         </thead>
         <tbody>
           {sorted.map((row, i) => (
-            <tr key={row.manager_id} className="border-t border-border-light hover:bg-surface-2">
-              <td className="py-2.5 pl-4 pr-2 text-xs measured text-text-faint sm:pl-5">{i + 1}</td>
+            <tr key={row.manager_id} className="border-t border-rule hover:bg-surface-2">
+              <td className="py-2.5 pl-4 pr-2 text-xs measured text-faint sm:pl-5">{i + 1}</td>
               <td className="px-4 py-2.5 font-medium text-ink"><ManagerName id={row.manager_id} /></td>
               {COLS.map((c, ci) => {
                 const val = row[c.key] as number;
@@ -90,7 +90,7 @@ export default function RankingsTable({ rows }: { rows: RankingRow[] }) {
                   <td
                     key={c.key}
                     className={`measured px-4 py-2.5 text-right ${ci === COLS.length - 1 ? "pr-4 sm:pr-5" : ""} ${
-                      active ? "font-medium text-ink" : "text-text-secondary"} ${colVis(c.key)}`}
+                      active ? "font-medium text-ink" : "text-ink-2"} ${colVis(c.key)}`}
                   >
                     {c.format(val)}
                   </td>

@@ -61,7 +61,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
   const nextSeason = SEASONS.includes(year + 1) ? year + 1 : null;
 
   const navLink = "btn gap-1";
-  const th = "px-4 py-2.5 text-xs font-medium text-text-muted";
+  const th = "px-4 py-2.5 text-xs font-medium text-muted";
 
   return (
     <div className="space-y-8">
@@ -82,15 +82,15 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
         <div className="cell-accent flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Crown size={16} aria-hidden className="text-gold" />
-            <span className="text-xs text-text-muted">Champion</span>
+            <span className="text-xs text-muted">Champion</span>
             <ManagerName id={champs.champion} className="font-medium text-ink" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-text-muted">Runner-up</span>
+            <span className="text-xs text-muted">Runner-up</span>
             <ManagerName id={champs.runner_up} className="text-ink" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-text-muted">Sacko</span>
+            <span className="text-xs text-muted">Sacko</span>
             <ManagerName id={champs.sacko} className="text-ink" />
           </div>
         </div>
@@ -98,7 +98,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
 
       <section>
         <h2 className="section-title text-ink">Regular Season</h2>
-        <p className="mb-4 mt-1 text-xs text-text-muted">
+        <p className="mb-4 mt-1 text-xs text-muted">
           Score von 0 bis 100: All Play 35 %, Bilanz 25 %, Punkte im Saisonvergleich 15 %, Endplatzierung 25 %
           {finalRank.size === 0 ? " (laufende Saison: aktueller Tabellenplatz)" : ""}.
         </p>
@@ -124,31 +124,31 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
                 const ap = allPlay.get(r.manager_id);
                 const lk = luck.get(r.manager_id);
                 return (
-                  <tr key={r.manager_id} className="border-t border-border-light">
-                    <td className={`measured px-4 py-2.5 ${r.reg_rank === 1 ? "text-gold" : "text-text-muted"}`}>{r.reg_rank}</td>
+                  <tr key={r.manager_id} className="border-t border-rule">
+                    <td className={`measured px-4 py-2.5 ${r.reg_rank === 1 ? "text-gold" : "text-muted"}`}>{r.reg_rank}</td>
                     <td className="px-4 py-2.5 font-medium text-ink"><ManagerName id={r.manager_id} /></td>
                     <td className="measured whitespace-nowrap px-4 py-2.5 text-center">
                       <span className="win">{r.wins}</span>
-                      <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-border-strong align-middle" />
+                      <span aria-label="keine Angabe" className="inline-block h-px w-3 bg-rule-2 align-middle" />
                       <span className="loss">{r.losses}</span>
-                      {r.ties > 0 && <><span className="text-text-muted">-</span><span className="tie">{r.ties}</span></>}
+                      {r.ties > 0 && <><span className="text-muted">-</span><span className="tie">{r.ties}</span></>}
                     </td>
-                    <td className="hidden measured whitespace-nowrap px-4 py-2.5 text-center text-text-secondary md:table-cell">
+                    <td className="hidden measured whitespace-nowrap px-4 py-2.5 text-center text-ink-2 md:table-cell">
                       {ap ? <>{ap.ap_wins}-{ap.ap_losses}{ap.ap_ties ? `-${ap.ap_ties}` : ""}
-                        <span className="block text-[11px] text-text-muted">{fmtPct(Number(ap.ap_win_pct))}</span></> : "–"}
+                        <span className="block text-[11px] text-muted">{fmtPct(Number(ap.ap_win_pct))}</span></> : "–"}
                     </td>
-                    <td className={`measured hidden px-4 py-2.5 text-right md:table-cell ${(lk ?? 0) > 0 ? "text-positive" : (lk ?? 0) < 0 ? "text-negative" : "text-text-secondary"}`}>
+                    <td className={`measured hidden px-4 py-2.5 text-right md:table-cell ${(lk ?? 0) > 0 ? "text-ok" : (lk ?? 0) < 0 ? "text-bad" : "text-ink-2"}`}>
                       {lk !== undefined ? fmtSigned(lk) : "–"}
                     </td>
                     <td className="measured px-4 py-2.5 text-right">{fmtNum(Number(r.points_for))}</td>
-                    <td className="measured hidden px-4 py-2.5 text-right text-text-secondary md:table-cell">{fmtNum(Number(r.points_against))}</td>
-                    <td className="measured hidden px-4 py-2.5 text-right text-text-secondary lg:table-cell">
+                    <td className="measured hidden px-4 py-2.5 text-right text-ink-2 md:table-cell">{fmtNum(Number(r.points_against))}</td>
+                    <td className="measured hidden px-4 py-2.5 text-right text-ink-2 lg:table-cell">
                       {r.max_points_for ? fmtNum(Number(r.max_points_for)) : "–"}
                     </td>
                     <td className="measured hidden px-4 py-2.5 text-right lg:table-cell">
                       {r.lineup_efficiency ? fmtPct(Number(r.lineup_efficiency)) : "–"}
                     </td>
-                    <td className="measured hidden px-4 py-2.5 text-center text-text-secondary md:table-cell">
+                    <td className="measured hidden px-4 py-2.5 text-center text-ink-2 md:table-cell">
                       {finalRank.has(r.manager_id) ? `${finalRank.get(r.manager_id)}.` : "–"}
                     </td>
                     <td className="px-3 py-3 text-right">
@@ -167,7 +167,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
       {year < CURRENT_SEASON && trend.length > 0 && (
         <section>
           <h2 className="section-title text-ink">Playoff-Rennen</h2>
-          <p className="mb-4 mt-1 text-xs text-text-muted">
+          <p className="mb-4 mt-1 text-xs text-muted">
             Die Playoff-Chancen Woche für Woche, so wie sie damals ausgesehen hätten.
           </p>
           <OddsTrend trend={trend} season={year}
@@ -180,13 +180,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {playoffs.slice(0, 4).map((p) => (
             <div key={p.manager_id} className="cell p-4">
-              <div className="text-xs text-text-muted">
+              <div className="text-xs text-muted">
                 {p.final_rank === 1 ? "Champion" : p.final_rank === 2 ? "Runner-up" : p.final_rank === 3 ? "Platz 3" : "Platz 4"}
               </div>
-              <div className={`mt-0.5 text-base font-medium ${p.final_rank === 1 ? "text-red" : "text-ink"}`}>
+              <div className={`mt-0.5 text-base font-medium ${p.final_rank === 1 ? "text-signal" : "text-ink"}`}>
                 <ManagerName id={p.manager_id} plain />
               </div>
-              <div className="measured mt-1 text-xs text-text-muted">
+              <div className="measured mt-1 text-xs text-muted">
                 Seed {p.seed}, {fmtNum(Number(p.week15_pts))} + {fmtNum(Number(p.week16_pts))} Pkt.
               </div>
             </div>

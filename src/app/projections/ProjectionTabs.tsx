@@ -13,12 +13,12 @@ export type ProjRow = {
 type Main = "manager" | "games" | "seasons";
 type Filter = "all" | number;
 
-const TH = "px-4 py-2.5 text-xs font-medium text-text-muted";
+const TH = "px-4 py-2.5 text-xs font-medium text-muted";
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-const tone = (v: number) => (Number(v.toFixed(1)) > 0 ? "text-positive" : Number(v.toFixed(1)) < 0 ? "text-negative" : "text-text-secondary");
+const tone = (v: number) => (Number(v.toFixed(1)) > 0 ? "text-ok" : Number(v.toFixed(1)) < 0 ? "text-bad" : "text-ink-2");
 
 function PlayoffChip() {
-  return <span className="ml-2 rounded-[var(--radius-pill)] border border-border px-1.5 py-0.5 text-xs text-ink">Playoffs</span>;
+  return <span className="ml-2 rounded-[var(--radius-pill)] border border-rule px-1.5 py-0.5 text-xs text-ink">Playoffs</span>;
 }
 
 function SeasonFilter({ seasons, value, onChange }: { seasons: number[]; value: Filter; onChange: (v: Filter) => void }) {
@@ -44,7 +44,7 @@ function ManagerTable({ rows }: { rows: ProjRow[] }) {
     <div className="cell overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left">
+          <tr className="border-b border-rule text-left">
             <th scope="col" className={TH}>Manager</th>
             <th scope="col" className={`${TH} text-right`}>Spiele</th>
             <th scope="col" className={`${TH} hidden text-right md:table-cell`}>Punkte</th>
@@ -54,7 +54,7 @@ function ManagerTable({ rows }: { rows: ProjRow[] }) {
             <th scope="col" className={`${TH} hidden text-right sm:table-cell`}>Als Außenseiter</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-light">
+        <tbody className="divide-y divide-rule">
           {stats.map((s) => (
             <tr key={s.id}>
               <th scope="row" className="px-4 py-2.5 text-left font-medium text-ink"><ManagerName id={s.id} /></th>
@@ -80,25 +80,25 @@ function GameList({ title, note, items }: {
     <section className="space-y-3">
       <div>
         <h2 className="section-title text-ink">{title}</h2>
-        <p className="text-sm text-text-muted">{note}</p>
+        <p className="text-sm text-muted">{note}</p>
       </div>
       <div className="cell overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border text-left">
+            <tr className="border-b border-rule text-left">
               <th scope="col" className={TH}>Spiel</th>
               <th scope="col" className={`${TH} text-right`}>Projektion</th>
               <th scope="col" className={`${TH} text-right`}>Ergebnis</th>
               <th scope="col" className={`${TH} text-right`}>Differenz</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-light">
+          <tbody className="divide-y divide-rule">
             {items.map(({ r, extra, tone: t }) => (
               <tr key={`${r.season}-${r.week}-${r.manager}`}>
-                <th scope="row" className="px-4 py-2.5 text-left font-normal text-text-secondary">
-                  <span className="measured text-xs text-text-muted">{r.season} W{r.week}</span>
+                <th scope="row" className="px-4 py-2.5 text-left font-normal text-ink-2">
+                  <span className="measured text-xs text-muted">{r.season} W{r.week}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-ink">
-                    <ManagerName id={r.manager} /><span className="text-text-muted">gegen</span><ManagerName id={r.opponent} />
+                    <ManagerName id={r.manager} /><span className="text-muted">gegen</span><ManagerName id={r.opponent} />
                     {r.playoff && <PlayoffChip />}
                   </span>
                 </th>
@@ -120,15 +120,15 @@ function Games({ rows }: { rows: ProjRow[] }) {
   const sorted = useMemo(() => [...rows].sort((a, b) => (b.score - b.proj) - (a.score - a.proj)), [rows]);
   const over = sorted.slice(0, 10);
   const under = sorted.slice(-10).reverse();
-  if (rows.length === 0) return <div className="cell p-6 text-sm text-text-secondary">Keine Spiele in dieser Auswahl.</div>;
+  if (rows.length === 0) return <div className="cell p-6 text-sm text-ink-2">Keine Spiele in dieser Auswahl.</div>;
   return (
     <div className="space-y-8">
       <GameList title="Größte Überraschungen" note="Der Sieger galt laut Projektion als Außenseiter. Die Differenz ist der Rückstand in der Projektion."
         items={upsets.map((r) => ({ r, extra: fmtNum(r.oppProj - r.proj) }))} />
       <GameList title="Über der Projektion" note="Die meisten Punkte über dem Erwartungswert."
-        items={over.map((r) => ({ r, extra: fmtSigned(r.score - r.proj), tone: "text-positive" }))} />
+        items={over.map((r) => ({ r, extra: fmtSigned(r.score - r.proj), tone: "text-ok" }))} />
       <GameList title="Unter der Projektion" note="Die meisten Punkte unter dem Erwartungswert."
-        items={under.map((r) => ({ r, extra: fmtSigned(r.score - r.proj), tone: "text-negative" }))} />
+        items={under.map((r) => ({ r, extra: fmtSigned(r.score - r.proj), tone: "text-bad" }))} />
     </div>
   );
 }
@@ -150,7 +150,7 @@ function SeasonTable({ rows }: { rows: ProjRow[] }) {
     <div className="cell overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left">
+          <tr className="border-b border-rule text-left">
             <th scope="col" className={TH}>Saison</th>
             <th scope="col" className={`${TH} text-right`}>Spiele</th>
             <th scope="col" className={`${TH} text-right`}>Favorit gewinnt</th>
@@ -159,7 +159,7 @@ function SeasonTable({ rows }: { rows: ProjRow[] }) {
             <th scope="col" className={`${TH} text-right`}>Differenz</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-light">
+        <tbody className="divide-y divide-rule">
           {stats.map((s) => (
             <tr key={s.season}>
               <th scope="row" className="measured px-4 py-2.5 text-left font-medium text-ink">{s.season}</th>
@@ -191,7 +191,7 @@ export default function ProjectionTabs({ rows }: { rows: ProjRow[] }) {
       {tab === "manager" && (
         <>
           <ManagerTable rows={filtered} />
-          <p className="text-xs text-text-faint">
+          <p className="text-xs text-faint">
             Projektionen von Sleeper ab 2018. Von NFL.com gibt es für 2015 bis 2017 nur einen Teil der Spiele. Bis 2025 gilt Standard-Scoring, ab 2026 Half PPR.
           </p>
         </>

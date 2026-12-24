@@ -81,26 +81,26 @@ export function AuthPanel() {
         : <Tabs tabs={MODES} value={mode} onChange={switchMode} label="Zugang" />}
       <form onSubmit={submit} className="space-y-3">
         <div className="space-y-1">
-          <label htmlFor="pc-email" className="text-sm text-text-muted">E-Mail</label>
+          <label htmlFor="pc-email" className="text-sm text-muted">E-Mail</label>
           <input id="pc-email" type="email" name="email" autoComplete="email" required value={email}
             onChange={(e) => setEmail(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
         </div>
         {mode !== "forgot" && (
           <div className="space-y-1">
-            <label htmlFor="pc-password" className="text-sm text-text-muted">Passwort</label>
+            <label htmlFor="pc-password" className="text-sm text-muted">Passwort</label>
             <input id="pc-password" type="password" name="password" required minLength={6}
               autoComplete={mode === "login" ? "current-password" : "new-password"} value={password}
               onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
           </div>
         )}
-        {mode === "register" && !signedUp && <p className="text-sm text-text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
-        {error && <p role="alert" className="text-sm text-negative">{error}</p>}
-        {info && <p role="status" className="text-sm text-text-secondary">{info}</p>}
+        {mode === "register" && !signedUp && <p className="text-sm text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
+        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+        {info && <p role="status" className="text-sm text-ink-2">{info}</p>}
         {signedUp && (
-          <div className="space-y-1 text-sm text-text-muted">
+          <div className="space-y-1 text-sm text-muted">
             <p>Keine Mail bekommen? Schau im Spam-Ordner nach.</p>
             {resent
-              ? <p role="status" className="text-text-secondary">Wenn die Adresse noch nicht bestätigt ist, ist die Mail unterwegs.</p>
+              ? <p role="status" className="text-ink-2">Wenn die Adresse noch nicht bestätigt ist, ist die Mail unterwegs.</p>
               : <button type="button" disabled={resending} onClick={resend}
                   className="min-h-11 text-ink underline underline-offset-2 disabled:opacity-60">{resending ? "Einen Moment" : "Mail erneut senden"}</button>}
           </div>
@@ -134,11 +134,11 @@ export function RecoveryForm({ onDone }: { onDone: () => void }) {
     <form onSubmit={submit} className="cell w-full max-w-md space-y-3 p-5">
       <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Neues Passwort setzen</h2>
       <div className="space-y-1">
-        <label htmlFor="pc-newpw" className="text-sm text-text-muted">Neues Passwort</label>
+        <label htmlFor="pc-newpw" className="text-sm text-muted">Neues Passwort</label>
         <input id="pc-newpw" type="password" name="new-password" autoComplete="new-password" required minLength={6} value={password}
           onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
       </div>
-      {error && <p role="alert" className="text-sm text-negative">{error}</p>}
+      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Passwort speichern"}</button>
     </form>
   );

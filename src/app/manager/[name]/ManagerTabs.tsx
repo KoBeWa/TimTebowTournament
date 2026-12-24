@@ -39,7 +39,7 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
           <div className="cell overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs font-medium text-text-muted">
+                <tr className="text-xs font-medium text-muted">
                   <th className="py-3 pl-4 sm:pl-5 text-left font-medium">Saison</th>
                   <th className="px-3 py-3 text-center font-medium">Platz</th>
                   <th className="px-3 py-3 text-center font-medium">Bilanz</th>
@@ -51,21 +51,21 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
                 {results.map((s) => {
                   const po = playoffs.find((p) => p.season_year === s.season_year);
                   return (
-                    <tr key={s.season_year} className="border-t border-border-light">
+                    <tr key={s.season_year} className="border-t border-rule">
                       <td className="py-3 pl-4 sm:pl-5">
-                        <Link href={`/history/${s.season_year}`} className="font-medium text-ink hover:text-red transition-colors">
+                        <Link href={`/history/${s.season_year}`} className="font-medium text-ink hover:text-signal transition-colors">
                           <span className="measured">{s.season_year}</span>
-                          {po?.final_rank === 1 && <Trophy size={14} aria-label="Meister" className="ml-2 inline-block align-[-2px] text-text-muted" />}
+                          {po?.final_rank === 1 && <Trophy size={14} aria-label="Meister" className="ml-2 inline-block align-[-2px] text-muted" />}
                         </Link>
                       </td>
-                      <td className="px-3 py-3 text-center measured text-text-muted">#{s.reg_rank}</td>
+                      <td className="px-3 py-3 text-center measured text-muted">#{s.reg_rank}</td>
                       <td className="px-3 py-3 text-center measured">
-                        <span className="text-positive">{s.wins}</span>-<span className="text-negative">{s.losses}</span>
-                        {s.ties > 0 && <>-<span className="text-text-muted">{s.ties}</span></>}
+                        <span className="text-ok">{s.wins}</span>-<span className="text-bad">{s.losses}</span>
+                        {s.ties > 0 && <>-<span className="text-muted">{s.ties}</span></>}
                       </td>
                       <td className="px-3 py-3 text-right measured">{fmtNum(Number(s.points_for))}</td>
                       <td className="py-3 pl-3 pr-4 sm:pr-5 text-center measured hidden sm:table-cell">
-                        {po ? <span className={po.final_rank === 1 ? "font-medium text-ink" : po.final_rank <= 4 ? "text-ink" : "text-text-muted"}>#{po.final_rank}</span> : "—"}
+                        {po ? <span className={po.final_rank === 1 ? "font-medium text-ink" : po.final_rank <= 4 ? "text-ink" : "text-muted"}>#{po.final_rank}</span> : "—"}
                       </td>
                     </tr>
                   );
@@ -76,7 +76,7 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
           <dl className="cell grid grid-cols-2 gap-x-6 gap-y-4 p-4 sm:grid-cols-4 sm:p-5">
             {secondary.map((s) => (
               <div key={s.label}>
-                <dt className="text-xs text-text-muted">{s.label}</dt>
+                <dt className="text-xs text-muted">{s.label}</dt>
                 <dd className="measured mt-1 text-lg font-medium text-ink">{s.value}</dd>
               </div>
             ))}
@@ -94,7 +94,7 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
           <div className="cell overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs font-medium text-text-muted">
+                <tr className="text-xs font-medium text-muted">
                   <th className="py-3 pl-4 sm:pl-5 text-left font-medium">Woche</th>
                   <th className="px-3 py-3 text-left font-medium">Gegner</th>
                   <th className="hidden px-3 py-3 text-center font-medium sm:table-cell">Ergebnis</th>
@@ -105,21 +105,21 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
                 {matchups.map((m) => {
                   const won = m.myScore > m.theirScore;
                   return (
-                    <tr key={`${m.season}-${m.week}`} className="border-t border-border-light">
-                      <td className="py-3 pl-4 sm:pl-5 whitespace-nowrap text-text-muted">
+                    <tr key={`${m.season}-${m.week}`} className="border-t border-rule">
+                      <td className="py-3 pl-4 sm:pl-5 whitespace-nowrap text-muted">
                         <span className="measured">{m.season} W{m.week}</span>
-                        {m.is_playoff && <span className="ml-2 rounded-[var(--radius-pill)] border border-border px-1.5 py-0.5 text-xs text-ink">Playoffs</span>}
+                        {m.is_playoff && <span className="ml-2 rounded-[var(--radius-pill)] border border-rule px-1.5 py-0.5 text-xs text-ink">Playoffs</span>}
                       </td>
                       <td className="px-3 py-3"><ManagerName id={m.opponent} /></td>
                       <td className="hidden px-3 py-3 text-center sm:table-cell">
-                        <span className={`measured text-xs font-medium ${won ? "text-positive" : "text-negative"}`}>
+                        <span className={`measured text-xs font-medium ${won ? "text-ok" : "text-bad"}`}>
                           {won ? "S" : "N"}
                         </span>
                       </td>
                       <td className="py-3 pl-3 pr-4 sm:pr-5 text-right measured whitespace-nowrap">
-                        <span className={won ? "text-positive sm:text-ink" : "text-negative sm:text-ink"}>{fmtNum(m.myScore)}</span>
-                        <span className="text-text-muted"> : </span>
-                        <span className="text-text-muted">{fmtNum(m.theirScore)}</span>
+                        <span className={won ? "text-ok sm:text-ink" : "text-bad sm:text-ink"}>{fmtNum(m.myScore)}</span>
+                        <span className="text-muted"> : </span>
+                        <span className="text-muted">{fmtNum(m.theirScore)}</span>
                       </td>
                     </tr>
                   );

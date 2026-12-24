@@ -9,11 +9,11 @@ type LogCol = "season" | "week" | "date" | "owner" | "type" | "added" | "dropped
 
 // Pill colours per transaction type
 function typeLabel(type: string) {
-  if (type === "trade")    return { text: "Trade",    cls: "text-text-secondary" };
-  if (type === "add/drop") return { text: "Add/Drop", cls: "text-positive" };
-  if (type === "add")      return { text: "Add",      cls: "text-positive" };
-  if (type === "drop")     return { text: "Drop",     cls: "text-negative" };
-  return { text: type, cls: "text-text-secondary" };
+  if (type === "trade")    return { text: "Trade",    cls: "text-ink-2" };
+  if (type === "add/drop") return { text: "Add/Drop", cls: "text-ok" };
+  if (type === "add")      return { text: "Add",      cls: "text-ok" };
+  if (type === "drop")     return { text: "Drop",     cls: "text-bad" };
+  return { text: type, cls: "text-ink-2" };
 }
 
 function fmtDate(ts: string) {
@@ -83,7 +83,7 @@ export default function LogTab({ rows, showOwner, showSeason, onReset }: {
 
   if (rows.length === 0) {
     return (
-      <div className="cell flex flex-col items-center gap-3 py-12 text-center text-sm text-text-muted">
+      <div className="cell flex flex-col items-center gap-3 py-12 text-center text-sm text-muted">
         Für diese Auswahl gibt es keine Transaktionen.
         <button type="button" className="btn disabled:opacity-55 disabled:cursor-not-allowed" onClick={onReset}>Filter zurücksetzen</button>
       </div>
@@ -111,33 +111,33 @@ export default function LogTab({ rows, showOwner, showSeason, onReset }: {
             const lbl = typeLabel(r.transaction_type);
             const val = r.scored_value ?? r.net_value;
             return (
-              <tr key={`${r.transaction_id}-${r.team_name}`} className="border-t border-border-light">
-                {showSeason && <td className={`py-2.5 pr-3 text-text-muted ${padL("season")}`}><span className="measured">{r.season_year}</span></td>}
-                <td className={`hidden py-2.5 pr-3 measured text-text-muted md:table-cell ${padL("week")}`}>{r.transaction_week}</td>
-                <td className="hidden whitespace-nowrap py-2.5 pr-3 measured text-text-muted md:table-cell">{fmtDate(r.transaction_at)}</td>
+              <tr key={`${r.transaction_id}-${r.team_name}`} className="border-t border-rule">
+                {showSeason && <td className={`py-2.5 pr-3 text-muted ${padL("season")}`}><span className="measured">{r.season_year}</span></td>}
+                <td className={`hidden py-2.5 pr-3 measured text-muted md:table-cell ${padL("week")}`}>{r.transaction_week}</td>
+                <td className="hidden whitespace-nowrap py-2.5 pr-3 measured text-muted md:table-cell">{fmtDate(r.transaction_at)}</td>
                 {showOwner && <td className={`py-2.5 pr-3 font-medium ${padL("owner")}`}><ManagerName id={r.team_name} /></td>}
                 <td className="hidden py-2.5 pr-3 md:table-cell">
-                  <span className={`rounded-[var(--radius-pill)] border border-border px-1.5 py-0.5 text-xs font-medium ${lbl.cls}`}>{lbl.text}</span>
+                  <span className={`rounded-[var(--radius-pill)] border border-rule px-1.5 py-0.5 text-xs font-medium ${lbl.cls}`}>{lbl.text}</span>
                 </td>
                 <td className={`max-w-xs py-2.5 pr-3 text-xs text-ink ${padL("added")}`}>
                   {r.add_players ? (
                     <div>
-                      <span className="mr-1 font-medium text-positive">+</span>
+                      <span className="mr-1 font-medium text-ok">+</span>
                       {r.add_players}
-                      {r.add_positions && <span className="ml-1 text-text-faint">({r.add_positions})</span>}
+                      {r.add_positions && <span className="ml-1 text-faint">({r.add_positions})</span>}
                     </div>
-                  ) : <span className="text-text-faint">keine</span>}
+                  ) : <span className="text-faint">keine</span>}
                 </td>
                 <td className="hidden max-w-xs py-2.5 pr-3 text-xs text-ink md:table-cell">
                   {r.drop_players ? (
                     <div>
                       <span className="mr-1 font-medium">−</span>
                       {r.drop_players}
-                      {r.drop_positions && <span className="ml-1 text-text-faint">({r.drop_positions})</span>}
+                      {r.drop_positions && <span className="ml-1 text-faint">({r.drop_positions})</span>}
                     </div>
-                  ) : <span className="text-text-faint">keine</span>}
+                  ) : <span className="text-faint">keine</span>}
                 </td>
-                <td className={`py-2.5 pl-0 pr-4 text-right font-semibold measured sm:pr-5 ${val != null ? valTone(val) : "text-text-faint"}`}>
+                <td className={`py-2.5 pl-0 pr-4 text-right font-semibold measured sm:pr-5 ${val != null ? valTone(val) : "text-faint"}`}>
                   {val != null ? fmt(val) : "–"}
                 </td>
               </tr>

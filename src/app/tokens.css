@@ -1,79 +1,97 @@
+/*
+ * "Blaues Feld": the tokens. Day game is the default, night game (Flutlicht) overrides the same names.
+ * `turf` tokens are the painted field: identical by day and by night.
+ */
 @theme static {
+  --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: 1.728rem;
-  --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem;
-  --text-display: 1.728rem;
-  --text-section: 1.2rem;
-  --text-title: 1rem;
-  --text-lead: 1rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 4rem;
+  --text-6xl: 5.5rem;
+
+  /* ground, panel, well */
+  --color-paper: #f1f4fc;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #e2e8f8;
+  --color-ink: #0a1238;
+  --color-ink-2: #2b3667;
+  --color-muted: #56608c;
+  --color-faint: #67719c;
+  --color-rule: #d2d9ee;
+  --color-rule-2: #a3aed4;
+
+  /* the painted field: Gator blue, mown in two shades, chalk lines */
+  --color-turf: #0021a5;
+  --color-turf-2: #0a30bd;
+  --color-turf-deep: #00156e;
+  --color-chalk: #ffffff;
+  --color-chalk-2: #c5d1ff;
+
+  /* orange: the line to gain. Fill (accent), text on it (accent-ink), and the same hue as text (signal) */
+  --color-accent: #fa4616;
+  --color-accent-ink: #0a1238;
+  --color-accent-soft: #ffe3d9;
+  --color-signal: #c23408;
+  --color-focus: #fa4616;
+
+  /* an instrument: projections, traces */
+  --color-cool: #1b54d8;
+  --color-cool-soft: #dbe5ff;
+  /* win and loss */
+  --color-ok: #0a7647;
+  --color-ok-soft: #d8f2e5;
+  --color-bad: #c21d3a;
+  --color-bad-soft: #fde0e5;
+  /* titles */
+  --color-gold: #956400;
+  --color-bronze: #96512a;
+
+  --font-display: var(--font-anybody), "Anybody", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  /* Figures are set in the body face with tabular numerals; there is no mono face */
+  --font-mono: var(--font-body);
+
+  --radius-card: 4px;
+  --radius-pill: 4px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: oklch(72% 0.15 27);
-  --color-success: oklch(76% 0.13 150);
-  --color-paper: oklch(17% 0.008 250);
-  --color-paper-2: oklch(21% 0.009 250);
-  --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250);
-  --color-ink-2: oklch(83% 0.008 250);
-  --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250);
-  --color-rule-2: oklch(42% 0.012 250);
-  --color-accent: oklch(82% 0.15 80);
-  --color-accent-ink: oklch(18% 0.04 75);
-  --color-accent-soft: oklch(29% 0.05 80);
-  --color-focus: oklch(82% 0.15 80);
-  --color-cool: oklch(77% 0.12 245);
-  --color-cool-soft: oklch(29% 0.05 245);
-  --color-ok: oklch(76% 0.15 150);
-  --color-ok-soft: oklch(24.5% 0.03 150);
-  --color-bad: oklch(70% 0.17 25);
-  --color-bad-soft: oklch(24.5% 0.035 25);
-  --font-display: var(--font-host-grotesk), "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-display);
-  --font-outlier: var(--font-atkinson-mono), "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --font-mono: var(--font-outlier);
-  --radius-card: 10px;
-  --radius-pill: 6px;
-  --shadow-card: none;
-  --tracking-display: -0.03em;
+  --ease-drive: cubic-bezier(0.3, 0.7, 0.1, 1);
 }
+
 :root {
-  color-scheme: dark;
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --space-4xl: 144px;
+  color-scheme: light;
   --dur-micro: 120ms;
   --dur-short: 220ms;
-  --dur-long: 420ms;
-  --container: 1440px;
-  --gutter: 64px;
-  --gap-columns: 32px;
-  --section-gap-s: 120px;
-  --section-gap: 144px;
-  --section-gap-l: 176px;
-  --z-base: 1;
-  --z-raised: 10;
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-sticky-nav: 300;
-  --z-modal: 400;
-  --z-toast: 500;
-  --z-tooltip: 600;
+  --dur-drive: 1400ms;
   --rule-hair: 1px;
-  --display-weight: 500;
 }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+
+/* Flutlicht */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --color-paper: #050a2c;
+  --color-paper-2: #0b1344;
+  --color-paper-3: #02051d;
+  --color-ink: #f0f3ff;
+  --color-ink-2: #c6cff5;
+  --color-muted: #96a2d8;
+  --color-faint: #8490c6;
+  --color-rule: #1c2869;
+  --color-rule-2: #3a4a9e;
+  --color-accent-soft: #46180f;
+  --color-signal: #ff8259;
+  --color-cool: #8aabff;
+  --color-cool-soft: #16266f;
+  --color-ok: #4fd69c;
+  --color-ok-soft: #0c3a3a;
+  --color-bad: #ff8495;
+  --color-bad-soft: #431238;
+  --color-gold: #ffc94d;
+  --color-bronze: #e59b6d;
+}

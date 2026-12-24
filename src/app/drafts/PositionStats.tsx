@@ -36,7 +36,7 @@ const POS_LABEL: Record<string, string> = {
   TE: "Tight End", K: "Kicker", DST: "Defense",
 };
 
-const TH = "py-2.5 text-xs font-medium text-text-muted";
+const TH = "py-2.5 text-xs font-medium text-muted";
 
 function PickTable({ title, rows, tone }: { title: string; rows: PositionPickRow[]; tone: "positive" | "negative" }) {
   return (
@@ -54,16 +54,16 @@ function PickTable({ title, rows, tone }: { title: string; rows: PositionPickRow
           </thead>
           <tbody>
             {rows.map((p, i) => (
-              <tr key={`${p.season_year}-${p.overall_pick}`} className="border-t border-border-light">
-                <td className="py-2.5 pl-4 pr-2 measured text-text-faint sm:pl-5">{i + 1}</td>
+              <tr key={`${p.season_year}-${p.overall_pick}`} className="border-t border-rule">
+                <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
                 <td className="px-2 py-2.5">
                   <div className="font-medium text-ink">{p.player_name}</div>
-                  <div className="flex items-center gap-1.5 text-xs text-text-muted">
+                  <div className="flex items-center gap-1.5 text-xs text-muted">
                     <ManagerName id={p.manager_id} /> <span className="measured">{p.season_year}</span>
                   </div>
                 </td>
-                <td className="px-2 py-2.5 text-right measured text-text-muted">#{p.overall_pick}</td>
-                <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${tone === "positive" ? "text-positive" : "text-negative"}`}>
+                <td className="px-2 py-2.5 text-right measured text-muted">#{p.overall_pick}</td>
+                <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${tone === "positive" ? "text-ok" : "text-bad"}`}>
                   {sign(p.grade4)}
                 </td>
               </tr>
@@ -103,13 +103,13 @@ export default function PositionStats({ data }: { data: PositionData[] }) {
               </thead>
               <tbody>
                 {current.ownerRankings.map((o, i) => (
-                  <tr key={o.id} className="border-t border-border-light">
-                    <td className="py-2.5 pl-4 pr-2 measured text-text-faint sm:pl-5">{i + 1}</td>
+                  <tr key={o.id} className="border-t border-rule">
+                    <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
                     <td className="px-2 py-2.5 font-medium text-ink"><ManagerName id={o.id} /></td>
-                    <td className={`px-2 py-2.5 text-right font-semibold measured ${o.avgGrade >= 0 ? "text-positive" : "text-negative"}`}>
+                    <td className={`px-2 py-2.5 text-right font-semibold measured ${o.avgGrade >= 0 ? "text-ok" : "text-bad"}`}>
                       {sign(o.avgGrade)}
                     </td>
-                    <td className="py-2.5 pl-2 pr-4 text-right measured text-text-muted sm:pr-5">{o.picks}</td>
+                    <td className="py-2.5 pl-2 pr-4 text-right measured text-muted sm:pr-5">{o.picks}</td>
                   </tr>
                 ))}
               </tbody>

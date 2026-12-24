@@ -110,7 +110,7 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-text-muted">{m.hint}</p>
+        <p className="text-sm text-muted">{m.hint}</p>
         <Tabs tabs={METRICS} value={metric} onChange={(k) => { setMetric(k); setHover(null); }} size="sm" label="Kennzahl" />
       </div>
 
@@ -124,8 +124,8 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
                 onMouseEnter={() => setFocus(mgr)} onMouseLeave={() => setFocus(null)}
                 onFocus={() => setFocus(mgr)} onBlur={() => setFocus(null)}
                 aria-pressed={!off}
-                className={`flex min-h-11 items-center gap-1.5 px-2 text-xs ${off ? "text-text-faint line-through" : "text-text-secondary hover:text-ink"}`}>
-                <span className="inline-block h-0.5 w-4" style={{ backgroundColor: off ? "var(--color-border-strong)" : COLORS[mgr] }} />
+                className={`flex min-h-11 items-center gap-1.5 px-2 text-xs ${off ? "text-faint line-through" : "text-ink-2 hover:text-ink"}`}>
+                <span className="inline-block h-0.5 w-4" style={{ backgroundColor: off ? "var(--color-rule-2)" : COLORS[mgr] }} />
                 {mgr}
               </button>
             );
@@ -138,8 +138,8 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
             {/* grid + y axis */}
             {scale.ticks.map((t) => (
               <g key={t}>
-                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-border-light)" strokeWidth={1} />
-                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
+                <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
+                <text x={PAD.l - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--color-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
                   {metric === "rank" ? `${t}.` : metric === "points" ? (t >= 1000 ? `${t / 1000}k` : t) : t}
                 </text>
               </g>
@@ -147,8 +147,8 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
             {/* season boundaries + x labels */}
             {seasonStarts.map((s, k) => (
               <g key={s.season}>
-                {k > 0 && <line x1={x(s.i)} x2={x(s.i)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-border-light)" strokeDasharray="2 4" />}
-                <text x={x(s.i)} y={H - 8} fontSize={11} fill="var(--color-text-faint)" textAnchor={k === 0 ? "start" : "middle"}>
+                {k > 0 && <line x1={x(s.i)} x2={x(s.i)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-rule)" strokeDasharray="2 4" />}
+                <text x={x(s.i)} y={H - 8} fontSize={11} fill="var(--color-faint)" textAnchor={k === 0 ? "start" : "middle"}>
                   {k % labelEvery === 0 ? (W < 500 ? `'${String(s.season).slice(2)}` : s.season) : ""}
                 </text>
               </g>
@@ -162,7 +162,7 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
             {/* crosshair */}
             {hover != null && (
               <g>
-                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-text-faint)" strokeWidth={1} />
+                <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-faint)" strokeWidth={1} />
                 {tooltipRows.map((r) => (
                   <circle key={r.mgr} cx={x(hover)} cy={y(r.v)} r={4} fill={COLORS[r.mgr]}
                     stroke="var(--color-paper-2)" strokeWidth={2} opacity={focus && focus !== r.mgr ? 0.25 : 1} />
@@ -174,13 +174,13 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
           </svg>
 
           {hover != null && tooltipRows.length > 0 && (
-            <div className={`pointer-events-none rounded-lg border border-border bg-solid px-3 py-2 text-xs ${
+            <div className={`pointer-events-none rounded-lg border border-rule bg-paper-2 px-3 py-2 text-xs ${
               W < 500 ? "mt-2 grid grid-cols-2 gap-x-4" : "absolute top-2 z-10 min-w-[10rem]"}`}
               style={W < 500 ? undefined : tipLeft > 55 ? { right: `${100 - tipLeft + 2}%` } : { left: `${tipLeft + 2}%` }}>
-              <div className="col-span-2 mb-1 text-text-muted">{data.weeks[hover].season}, Woche {data.weeks[hover].week}</div>
+              <div className="col-span-2 mb-1 text-muted">{data.weeks[hover].season}, Woche {data.weeks[hover].week}</div>
               {tooltipRows.map((r) => (
                 <div key={r.mgr} className={`flex items-center justify-between gap-4 py-0.5 ${focus && focus !== r.mgr ? "opacity-40" : ""}`}>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
+                  <span className="flex items-center gap-1.5 text-ink-2">
                     <span className="inline-block h-2 w-[3px]" style={{ backgroundColor: COLORS[r.mgr] }} />
                     {r.mgr}
                   </span>
@@ -191,7 +191,7 @@ export default function AllTimeTrends({ data }: { data: TrendData }) {
           )}
         </div>
         {metric === "elo" && (
-          <p className="mt-2 px-1 text-xs text-text-faint">Elo wird aktuell bis zur Saison 2025 berechnet.</p>
+          <p className="mt-2 px-1 text-xs text-faint">Elo wird aktuell bis zur Saison 2025 berechnet.</p>
         )}
       </div>
     </div>

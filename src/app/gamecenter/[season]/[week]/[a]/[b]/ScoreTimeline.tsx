@@ -19,7 +19,7 @@ interface Point {
   plays: { player: string; pts: number }[];
 }
 
-const FALLBACK_A = "var(--color-red)";
+const FALLBACK_A = "var(--color-accent)";
 const FALLBACK_B = "var(--color-cool)";
 
 // Manager colours for the two lines; falls back to the fixed pair when they are hard to tell apart
@@ -187,7 +187,7 @@ export default function ScoreTimeline({
     return { seriesA, seriesB, x, y, fromX, ticks, path, endT, leadChanges, innerH };
   }, [data, managerA, managerB, width]);
 
-  const empty = (text: string) => <div className="cell p-6 text-sm text-text-muted">{text}</div>;
+  const empty = (text: string) => <div className="cell p-6 text-sm text-muted">{text}</div>;
   if (failed) return empty("Für diese Woche gibt es keinen Spielverlauf.");
   if (!data) return <div className="cell h-80 motion-safe:animate-pulse bg-surface-2" aria-busy="true" />;
   if (!chart) return empty("Für diese Woche gibt es keinen Spielverlauf.");
@@ -229,7 +229,7 @@ export default function ScoreTimeline({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="section-title text-ink">So lief der Spieltag</h2>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className="mt-1 text-xs text-muted">
             Punkte aller Starter nach echter Spielzeit (deutsche Zeit), {leadChanges} Führungswechsel
           </p>
         </div>
@@ -238,7 +238,7 @@ export default function ScoreTimeline({
             { name: managerA, color: COLOR_A },
             { name: managerB, color: COLOR_B },
           ].map((l) => (
-            <span key={l.name} className="flex items-center gap-2 text-text-secondary">
+            <span key={l.name} className="flex items-center gap-2 text-ink-2">
               <span className="inline-block h-0.5 w-4 rounded" style={{ background: l.color }} />
               {l.name}
             </span>
@@ -270,7 +270,7 @@ export default function ScoreTimeline({
                 rx={4}
               />
               {labelled.has(i) && (
-                <text x={x(a) + 4} y={HEIGHT - 12} fontSize={11} fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
+                <text x={x(a) + 4} y={HEIGHT - 12} fontSize={11} fill="var(--color-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
                   {formatTime(data.start + a)}
                 </text>
               )}
@@ -285,10 +285,10 @@ export default function ScoreTimeline({
                 x2={width - PAD.right}
                 y1={y(v)}
                 y2={y(v)}
-                stroke="var(--color-border-light)"
+                stroke="var(--color-rule)"
                 strokeDasharray={v === 0 ? undefined : "2 4"}
               />
-              <text x={PAD.left - 8} y={y(v) + 4} fontSize={11} textAnchor="end" fill="var(--color-text-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
+              <text x={PAD.left - 8} y={y(v) + 4} fontSize={11} textAnchor="end" fill="var(--color-faint)" style={{ fontFamily: "var(--font-outlier)" }}>
                 {v}
               </text>
             </g>
@@ -311,7 +311,7 @@ export default function ScoreTimeline({
           {/* Crosshair */}
           {hover && (
             <g pointerEvents="none">
-              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="var(--color-text-faint)" />
+              <line x1={hoverX} x2={hoverX} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="var(--color-faint)" />
               <circle cx={hoverX} cy={y(hover.b.score)} r={4} fill={COLOR_B} stroke="var(--color-paper-2)" strokeWidth={2} />
               <circle cx={hoverX} cy={y(hover.a.score)} r={4} fill={COLOR_A} stroke="var(--color-paper-2)" strokeWidth={2} />
             </g>
@@ -320,10 +320,10 @@ export default function ScoreTimeline({
 
         {hover && hoverT !== null && (
           <div
-            className="pointer-events-none absolute top-2 z-10 w-56 rounded-lg border border-border bg-solid p-3 text-xs"
+            className="pointer-events-none absolute top-2 z-10 w-56 rounded-lg border border-rule bg-paper-2 p-3 text-xs"
             style={{ left: tooltipLeft(hoverX, width) }}
           >
-            <div className="mb-2 text-text-muted">{formatTime(data.start + hoverT)}, Stand und letzte Aktion</div>
+            <div className="mb-2 text-muted">{formatTime(data.start + hoverT)}, Stand und letzte Aktion</div>
             {[
               { name: managerA, color: COLOR_A, p: hover.a },
               { name: managerB, color: COLOR_B, p: hover.b },
@@ -332,10 +332,10 @@ export default function ScoreTimeline({
                 <div className="flex items-center gap-2">
                   <span className="inline-block h-0.5 w-3 rounded" style={{ background: color }} />
                   <span className="measured font-medium text-ink">{fmtNum(p.score)}</span>
-                  <span className="text-text-secondary">{name}</span>
+                  <span className="text-ink-2">{name}</span>
                 </div>
                 {p.plays.length > 0 && (
-                  <div className="ml-5 mt-0.5 text-text-faint">
+                  <div className="ml-5 mt-0.5 text-faint">
                     {p.plays
                       .map((pl) => `${pl.player} ${fmtSigned(pl.pts)}`)
                       .join(", ")}
@@ -353,8 +353,8 @@ export default function ScoreTimeline({
       <h2 className="section-title mb-4 text-ink">Alle Punkte-Aktionen</h2>
       <div className="cell max-h-[28rem] overflow-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-solid">
-            <tr className="text-left text-xs font-medium text-text-muted">
+          <thead className="sticky top-0 bg-paper-2">
+            <tr className="text-left text-xs font-medium text-muted">
               <th className="py-2.5 pl-4 pr-2 font-medium sm:pl-5">Zeit</th>
               <th className="px-2 py-2.5 font-medium">Spieler</th>
               <th className="px-2 py-2.5 text-right font-medium">Punkte</th>
@@ -367,20 +367,20 @@ export default function ScoreTimeline({
               .sort((p, q) => p.t - q.t)
               .flatMap((p) => p.plays.map((pl, i) => ({ ...pl, t: p.t, side: p.side, key: `${p.side}-${p.t}-${i}` })))
               .map((row) => (
-                <tr key={row.key} className="border-t border-border-light">
-                  <td className="measured whitespace-nowrap py-2.5 pl-4 pr-2 text-text-faint sm:pl-5">{formatTime(data.start + row.t)}</td>
-                  <td className="px-2 py-2.5 text-text-secondary">
+                <tr key={row.key} className="border-t border-rule">
+                  <td className="measured whitespace-nowrap py-2.5 pl-4 pr-2 text-faint sm:pl-5">{formatTime(data.start + row.t)}</td>
+                  <td className="px-2 py-2.5 text-ink-2">
                     <span
                       className="mr-2 inline-block h-0.5 w-3 rounded align-middle"
                       style={{ background: row.side === "a" ? COLOR_A : COLOR_B }}
                     />
                     {row.player}
                   </td>
-                  <td className={`measured px-2 py-2.5 text-right ${row.pts < 0 ? "text-negative" : "text-ink"}`}>
+                  <td className={`measured px-2 py-2.5 text-right ${row.pts < 0 ? "text-bad" : "text-ink"}`}>
                     {fmtSigned(row.pts, 2)}
                   </td>
-                  <td className="measured hidden px-2 py-2.5 text-right text-text-muted md:table-cell">{fmtNum(scoreAt(seriesA, row.t).score)}</td>
-                  <td className="measured hidden py-2.5 pl-2 pr-4 text-right text-text-muted sm:pr-5 md:table-cell">{fmtNum(scoreAt(seriesB, row.t).score)}</td>
+                  <td className="measured hidden px-2 py-2.5 text-right text-muted md:table-cell">{fmtNum(scoreAt(seriesA, row.t).score)}</td>
+                  <td className="measured hidden py-2.5 pl-2 pr-4 text-right text-muted sm:pr-5 md:table-cell">{fmtNum(scoreAt(seriesB, row.t).score)}</td>
                 </tr>
               ))}
           </tbody>

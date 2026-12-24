@@ -28,7 +28,7 @@ export default async function ProjectionsPage() {
     <div className="space-y-8">
       <PageHeader title="Projektionen" description="Wer seine Projektion schlägt, wie oft der Favorit gewinnt und welche Spiele am meisten überraschen." />
       {rows.length === 0
-        ? <div className="cell p-6 text-sm text-text-secondary">Es gibt noch keine vollständigen Projektionen.</div>
+        ? <div className="cell p-6 text-sm text-ink-2">Es gibt noch keine vollständigen Projektionen.</div>
         : <ProjectionTabs rows={rows} />}
     </div>
   );

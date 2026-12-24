@@ -12,15 +12,15 @@ const POINTS = [
 export default function Rules() {
   return (
     <div className="max-w-2xl space-y-4">
-      <ul className="cell divide-y divide-border-light">
+      <ul className="cell divide-y divide-rule">
         {POINTS.map((t, i) => (
-          <li key={i} className="flex gap-4 px-4 py-3 text-sm text-text-secondary sm:px-5">
-            <span className="measured w-4 shrink-0 text-text-muted">{i + 1}</span>
+          <li key={i} className="flex gap-4 px-4 py-3 text-sm text-ink-2 sm:px-5">
+            <span className="measured w-4 shrink-0 text-muted">{i + 1}</span>
             <span>{t}</span>
           </li>
         ))}
       </ul>
-      <div className="cell-accent space-y-1 p-4 text-sm text-text-secondary sm:p-5">
+      <div className="cell-accent space-y-1 p-4 text-sm text-ink-2 sm:p-5">
         <p className="font-medium text-ink">Beispiel</p>
         <p>
           Ein Spieler mit Bye in Runde 1 bringt 0 Punkte. Bleibt er in Runde 2 im Team, zählen seine Punkte ×2,

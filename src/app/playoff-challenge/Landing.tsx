@@ -50,25 +50,25 @@ export default function Landing({ data, now }: { data: ChallengeData; now: numbe
         </p>
         <ul className="space-y-2.5">
           {POINTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 text-sm text-text-secondary">
-              <Icon size={18} aria-hidden className="shrink-0 text-text-muted" />{text}
+            <li key={text} className="flex items-center gap-3 text-sm text-ink-2">
+              <Icon size={18} aria-hidden className="shrink-0 text-muted" />{text}
             </li>
           ))}
         </ul>
         {faces.length > 0 && (
-          <ul className="grid grid-cols-5 gap-2 border-t border-border pt-5 sm:gap-3">
+          <ul className="grid grid-cols-5 gap-2 border-t border-rule pt-5 sm:gap-3">
             {faces.map((p) => (
               <li key={p.player_id} className="min-w-0 space-y-1.5">
                 <div className="aspect-square w-full overflow-hidden rounded-[6px] [&_img]:!size-full [&_span]:!size-full">
                   <PlayerImage player={p} size={96} />
                 </div>
-                <p className="truncate text-xs text-text-secondary">{lastName(p.name)}</p>
+                <p className="truncate text-xs text-ink-2">{lastName(p.name)}</p>
               </li>
             ))}
           </ul>
         )}
-        {noGames && <p className="text-sm text-text-muted">Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt.</p>}
-        {over && <p className="text-sm text-text-secondary">Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar.</p>}
+        {noGames && <p className="text-sm text-muted">Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt.</p>}
+        {over && <p className="text-sm text-ink-2">Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar.</p>}
       </section>
       {(data.entries.length > 0 || !over) && (
         <div className="grid max-w-md grid-cols-2 gap-3">

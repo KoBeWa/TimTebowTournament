@@ -36,15 +36,15 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={selectId} className="text-sm text-text-muted">Manager</label>
+        <label htmlFor={selectId} className="text-sm text-muted">Manager</label>
         <select id={selectId} value={id} onChange={(e) => setId(e.target.value)} className="min-w-40">
           {sorted.map((o) => <option key={o.manager_id} value={o.manager_id}>{o.manager_id}</option>)}
         </select>
-        <span className="text-sm text-text-muted">Aktuell <span className="measured font-medium text-ink">{fmtPct(row.playoff_pct)}</span></span>
+        <span className="text-sm text-muted">Aktuell <span className="measured font-medium text-ink">{fmtPct(row.playoff_pct)}</span></span>
       </div>
 
       {M === 0 || row.odds_if_win == null || row.odds_if_loss == null ? (
-        <div className="cell p-5 text-sm text-text-secondary">
+        <div className="cell p-5 text-sm text-ink-2">
           Für {id} stehen keine Hauptrunden-Spiele mehr an. Die Chance liegt bei {fmtPct(row.playoff_pct)}.
         </div>
       ) : (
@@ -58,13 +58,13 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
 
           <section className="cell p-4 sm:p-5">
             <p className="text-sm text-ink">{needSentence(id, M, byWins.map((b) => b.odds))}</p>
-            <p className="mb-3 mt-4 text-xs text-text-muted">Playoff-Chance nach Zahl der Siege aus den letzten {M} Spielen</p>
-            <ul className="divide-y divide-border-light">
+            <p className="mb-3 mt-4 text-xs text-muted">Playoff-Chance nach Zahl der Siege aus den letzten {M} Spielen</p>
+            <ul className="divide-y divide-rule">
               {byWins.map((b) => (
                 <li key={b.k} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[10rem_1fr]">
                   <div>
-                    <div className="text-sm text-text-secondary">{b.k} von {M} {M === 1 ? "Sieg" : "Siegen"}</div>
-                    <div className="text-xs text-text-faint">tritt zu <span className="measured">{b.prob != null ? fmtPct(b.prob) : "–"}</span> ein</div>
+                    <div className="text-sm text-ink-2">{b.k} von {M} {M === 1 ? "Sieg" : "Siegen"}</div>
+                    <div className="text-xs text-faint">tritt zu <span className="measured">{b.prob != null ? fmtPct(b.prob) : "–"}</span> ein</div>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-surface-2" role="img"
@@ -81,7 +81,7 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
           <section className="cell overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs font-medium text-text-muted">
+                <tr className="text-left text-xs font-medium text-muted">
                   <th className="px-4 py-2.5 text-right font-medium">Woche</th>
                   <th className="px-4 py-2.5 font-medium">Gegner</th>
                   <th className="px-4 py-2.5 text-right font-medium">Proj. Punkte</th>
@@ -90,10 +90,10 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
               </thead>
               <tbody>
                 {mine.map((g) => (
-                  <tr key={g.week} className="border-t border-border-light">
-                    <td className="measured px-4 py-2.5 text-right text-text-secondary">{g.week}</td>
+                  <tr key={g.week} className="border-t border-rule">
+                    <td className="measured px-4 py-2.5 text-right text-ink-2">{g.week}</td>
                     <td className="px-4 py-1"><ManagerName id={g.opponent_id} className="min-h-11 font-medium text-ink" /></td>
-                    <td className="measured whitespace-nowrap px-4 py-2.5 text-right text-text-secondary">
+                    <td className="measured whitespace-nowrap px-4 py-2.5 text-right text-ink-2">
                       {fmtNum(g.proj_points)} : {fmtNum(g.opp_proj_points)}
                     </td>
                     <td className="px-4 py-2.5">

@@ -64,7 +64,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
   if (error) {
     return (
       <div className="cell flex flex-col items-start gap-3 p-5">
-        <p className="text-sm text-text-secondary">Der Spieler konnte nicht geladen werden.</p>
+        <p className="text-sm text-ink-2">Der Spieler konnte nicht geladen werden.</p>
         <button
           type="button"
           className="btn disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
@@ -90,7 +90,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
   if (!summary) {
     return (
       <div className="cell flex flex-col items-start gap-3 p-5">
-        <p className="text-sm text-text-secondary">Diesen Spieler gibt es nicht.</p>
+        <p className="text-sm text-ink-2">Diesen Spieler gibt es nicht.</p>
         <Link href="/players" className="btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]">Zur Spieler-Datenbank</Link>
       </div>
     );
@@ -130,14 +130,14 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
         <PlayerAvatar p={summary} size={80} />
         <div className="min-w-0 flex-1 space-y-3">
           {summary.top_manager && (
-            <p className="text-sm text-text-muted">
+            <p className="text-sm text-muted">
               Am längsten bei <ManagerName id={summary.top_manager} className="font-medium text-ink" /> ({summary.top_manager_weeks} Wochen)
             </p>
           )}
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
             {facts.map((f) => (
               <div key={f.label} title={f.hint}>
-                <dt className="text-xs text-text-muted">{f.label}</dt>
+                <dt className="text-xs text-muted">{f.label}</dt>
                 <dd className="measured text-lg text-ink">{f.value}</dd>
               </div>
             ))}
@@ -158,7 +158,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
         <div className="cell overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-xs font-medium text-text-muted">
+              <tr className="text-xs font-medium text-muted">
                 <th className="py-3 pl-4 pr-3 text-left font-medium sm:pl-5">Manager</th>
                 <th className="hidden w-1/3 px-3 py-3 text-left font-medium md:table-cell">Wochen im Kader</th>
                 <th className="px-3 py-3 text-right font-medium md:hidden">Wochen</th>
@@ -171,7 +171,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
             </thead>
             <tbody>
               {managers.map((m) => (
-                <tr key={m.manager_id} className="border-t border-border-light text-right">
+                <tr key={m.manager_id} className="border-t border-rule text-right">
                   <td className="py-2.5 pl-4 pr-3 text-left font-medium sm:pl-5"><ManagerName id={m.manager_id} /></td>
                   <td className="hidden px-3 py-2.5 md:table-cell">
                     <div className="flex items-center gap-2">
@@ -186,7 +186,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
                   <td className="px-3 py-2.5 measured text-ink">{fmt(m.starter_points)}</td>
                   <td className="hidden px-3 py-2.5 measured md:table-cell">{fmt(m.avg_start)}</td>
                   <td className="hidden px-3 py-2.5 measured md:table-cell">{fmt(m.best_start)}</td>
-                  <td className="hidden py-2.5 pl-3 pr-4 measured text-text-muted sm:pr-5 md:table-cell">
+                  <td className="hidden py-2.5 pl-3 pr-4 measured text-muted sm:pr-5 md:table-cell">
                     {m.first_season === m.last_season ? m.first_season : `${m.first_season}–${m.last_season}`}
                   </td>
                 </tr>
@@ -194,7 +194,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
             </tbody>
           </table>
         </div>
-      ) : <p className="py-8 text-center text-text-muted">Keine Manager-Daten.</p>)}
+      ) : <p className="py-8 text-center text-muted">Keine Manager-Daten.</p>)}
 
       {tab === "seasons" && (
         <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -203,18 +203,18 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
             <div className="space-y-6">
               {seasons.map(({ season, items }) => (
                 <div key={season}>
-                  <h3 className="mb-2 text-sm font-medium text-text-muted">{season}</h3>
-                  <ol className="cell divide-y divide-border-light">
+                  <h3 className="mb-2 text-sm font-medium text-muted">{season}</h3>
+                  <ol className="cell divide-y divide-rule">
                     {items.map((it, i) => (
                       <li key={i} className="flex items-start gap-3 px-4 py-2.5 text-sm">
                         {it.type === "event" ? <EventRow e={it.event} /> : (
                           <>
-                            <Users size={16} aria-hidden="true" className="mt-0.5 text-text-faint shrink-0" />
-                            <span className="flex-1 text-text-muted">
+                            <Users size={16} aria-hidden="true" className="mt-0.5 text-faint shrink-0" />
+                            <span className="flex-1 text-muted">
                               Im Kader bei <b className="font-medium text-ink">{it.stint.manager_id}</b>
                               , W{it.stint.from}{it.stint.to !== it.stint.from ? `–${it.stint.to}` : ""}
                             </span>
-                            <span className="measured text-xs text-text-muted whitespace-nowrap">
+                            <span className="measured text-xs text-muted whitespace-nowrap">
                               {it.stint.starts}/{it.stint.weeks} Starts, {fmt(it.stint.points)} Pkt
                             </span>
                           </>
@@ -234,9 +234,9 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
                 <table className="w-full text-sm">
                   <tbody>
                     {bySeason.map((s) => (
-                      <tr key={s.season} className="border-b border-border-light last:border-0">
-                        <td className="measured py-1.5 text-text-muted">{s.season}</td>
-                        <td className="py-1.5 text-text-muted">{s.managers.join(", ")}</td>
+                      <tr key={s.season} className="border-b border-rule last:border-0">
+                        <td className="measured py-1.5 text-muted">{s.season}</td>
+                        <td className="py-1.5 text-muted">{s.managers.join(", ")}</td>
                         <td className="measured py-1.5 text-right text-ink" title={`${s.starts} Starts, Ø ${fmt(s.avg)}`}>
                           {fmt(s.points)}
                         </td>
@@ -254,7 +254,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
         <div className="cell overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-xs font-medium text-text-muted">
+              <tr className="text-xs font-medium text-muted">
                 <th className="py-3 pl-4 pr-3 text-left font-medium sm:pl-5">Spiel</th>
                 <th className="px-3 py-3 text-left font-medium">Manager</th>
                 <th className="py-3 pl-3 pr-4 text-right font-medium sm:pr-5">Punkte</th>
@@ -262,8 +262,8 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
             </thead>
             <tbody>
               {bestGames.map((g) => (
-                <tr key={`${g.season_year}-${g.week}`} className="border-t border-border-light">
-                  <td className="measured py-2.5 pl-4 pr-3 text-text-muted sm:pl-5">{g.season_year} W{g.week}</td>
+                <tr key={`${g.season_year}-${g.week}`} className="border-t border-rule">
+                  <td className="measured py-2.5 pl-4 pr-3 text-muted sm:pl-5">{g.season_year} W{g.week}</td>
                   <td className="px-3 py-2.5"><ManagerName id={g.manager_id} /></td>
                   <td className="py-2.5 pl-3 pr-4 text-right measured text-ink sm:pr-5">{fmt(g.points)}</td>
                 </tr>
@@ -271,7 +271,7 @@ export default function PlayerDetail({ playerKey, initial }: { playerKey: string
             </tbody>
           </table>
         </div>
-      ) : <p className="py-8 text-center text-text-muted">Keine Starts vorhanden.</p>)}
+      ) : <p className="py-8 text-center text-muted">Keine Starts vorhanden.</p>)}
     </div>
   );
 }
@@ -280,18 +280,18 @@ function EventRow({ e }: { e: PlayerEvent }) {
   const week = e.week ? `, W${e.week}` : "";
   const map = {
     draft: { icon: ListOrdered, text: <>Gedraftet von <b className="text-ink font-medium">{e.manager_id}</b>, Runde {e.round}, Pick {e.overall_pick}</>, cls: "text-gold" },
-    add: { icon: LogIn, text: <>Geholt von <b className="text-ink font-medium">{e.manager_id}</b> (Waiver/FA){week}</>, cls: "text-positive" },
-    drop: { icon: LogOut, text: <>Entlassen von <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-negative" },
-    trade_in: { icon: ArrowLeftRight, text: <>Per Trade zu <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-text-muted" },
-    trade_out: { icon: ArrowLeftRight, text: <>Per Trade abgegeben von <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-text-muted" },
+    add: { icon: LogIn, text: <>Geholt von <b className="text-ink font-medium">{e.manager_id}</b> (Waiver/FA){week}</>, cls: "text-ok" },
+    drop: { icon: LogOut, text: <>Entlassen von <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-bad" },
+    trade_in: { icon: ArrowLeftRight, text: <>Per Trade zu <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-muted" },
+    trade_out: { icon: ArrowLeftRight, text: <>Per Trade abgegeben von <b className="text-ink font-medium">{e.manager_id}</b>{week}</>, cls: "text-muted" },
   }[e.kind];
   const Icon = map.icon;
   return (
     <>
       <Icon size={16} aria-hidden="true" className={`mt-0.5 shrink-0 ${map.cls}`} />
-      <span className="flex-1 text-text-muted">{map.text}</span>
+      <span className="flex-1 text-muted">{map.text}</span>
       {e.kind === "draft" && e.value != null && (
-        <span className="measured text-xs text-text-muted whitespace-nowrap" title="Draft-Note (Grade4)">Note {fmt(e.value, 2)}</span>
+        <span className="measured text-xs text-muted whitespace-nowrap" title="Draft-Note (Grade4)">Note {fmt(e.value, 2)}</span>
       )}
     </>
   );

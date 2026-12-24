@@ -3,20 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeftRight, Award, CalendarDays, ChartNoAxesColumn, History, House, ListOrdered, Percent, Shirt, Swords,
-  Activity, Crosshair, Medal, Table2, Target, Trophy, Tv, Users, type LucideIcon,
-} from "lucide-react";
-import {
-  MANAGER_COLORS, NAV_GROUPS, CURRENT_SEASON, type NavGroup, type NavIconName, type NavLink,
-} from "@/lib/constants";
+import { CalendarDays, House, Shirt, Trophy, Users } from "lucide-react";
+import { NAV_GROUPS, CURRENT_SEASON, type NavGroup, type NavLink } from "@/lib/constants";
+import Helmet from "@/components/manager/Helmet";
+import SearchPalette from "@/components/search/SearchPalette";
+import ThemeToggle from "./ThemeToggle";
 
 const GROUP_ICONS = { calendar: CalendarDays, trophy: Trophy, users: Users, shirt: Shirt } as const;
-const LINK_ICONS: Record<NavIconName, LucideIcon> = {
-  home: House, tv: Tv, table: Table2, history: History, ranking: ChartNoAxesColumn, award: Award, target: Target,
-  swords: Swords, players: Shirt, draft: ListOrdered, moves: ArrowLeftRight, odds: Percent, live: Activity, projection: Crosshair, challenge: Medal,
-};
-
 const isManager = (l: NavLink) => l.href.startsWith("/manager/");
 
 // The season table lives under /history but belongs to "Saison"
@@ -30,130 +23,126 @@ function linkActive(l: NavLink, pathname: string) {
 }
 const groupActive = (g: NavGroup, pathname: string) => g.links.some((l) => linkActive(l, pathname));
 
-function Brand({ onClick }: { onClick?: () => void }) {
+function Brand() {
   return (
-    <Link href="/" onClick={onClick} aria-label="Tim Tebow Tournament, zur Startseite"
-      className="group flex min-h-11 items-center gap-2.5 rounded-[var(--radius-pill)] pr-2">
-      <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-pill)] bg-red text-xs font-medium text-on-accent">TTT</span>
-      <span className="leading-tight">
-        <span className="block text-sm font-medium text-ink">Tim Tebow Tournament</span>
-        <span className="block text-xs text-text-muted">Saison {CURRENT_SEASON}</span>
-      </span>
+    <Link href="/" aria-label="Tim Tebow Tournament, zur Startseite" className="flex min-h-11 items-center gap-2.5">
+      <span aria-hidden className="score flex h-9 items-center bg-accent px-1.5 text-xl text-accent-ink">TTT</span>
+      <span className="display-title text-base text-chalk max-[359px]:hidden lg:text-lg">Tim Tebow Tournament</span>
     </Link>
   );
 }
 
-function ManagerDot({ id }: { id: string }) {
-  return <span aria-hidden className="h-2.5 w-[3px] shrink-0 rounded-[1px]" style={{ backgroundColor: MANAGER_COLORS[id] }} />;
-}
-
-// One row of the sidebar or sheet. The current page: a raised row with an amber edge.
-function NavRow({ link, active, onClick, roomy }: { link: NavLink; active: boolean; onClick?: () => void; roomy?: boolean }) {
-  const Icon = link.icon ? LINK_ICONS[link.icon] : null;
+// One destination of the current section
+function SubLink({ link, active }: { link: NavLink; active: boolean }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const el = ref.current, strip = el?.parentElement;
+    if (active && el && strip) strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+  }, [active]);
   return (
-    <Link href={link.href} onClick={onClick} aria-current={active ? "page" : undefined}
-      className={`relative flex items-center gap-2.5 rounded-[var(--radius-pill)] px-2.5 text-sm transition-colors ${roomy ? "min-h-12" : "min-h-9"} ${
-        active
-          ? "bg-surface-2 text-ink before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-red"
-          : "text-text-secondary hover:bg-surface-2 hover:text-ink"}`}>
-      {Icon && <Icon size={16} aria-hidden className={active ? "text-red" : "text-text-muted"} />}
+    <Link ref={ref} href={link.href} aria-current={active ? "page" : undefined}
+      className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-sm transition-colors focus-visible:outline-offset-[-3px] ${
+        active ? "font-bold text-ink shadow-[inset_0_-4px_0_var(--color-accent)]" : "font-medium text-muted hover:text-ink"}`}>
+      {isManager(link) && <Helmet id={link.label} size={20} />}
       {link.label}
     </Link>
   );
 }
 
-function ManagerGrid({ links, pathname, onClick, roomy }: { links: NavLink[]; pathname: string; onClick?: () => void; roomy?: boolean }) {
-  return (
-    <div className="mt-1 grid grid-cols-2 gap-1">
-      {links.map((l) => {
-        const active = linkActive(l, pathname);
-        return (
-          <Link key={l.href} href={l.href} onClick={onClick} aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-[var(--radius-pill)] px-2.5 text-sm transition-colors ${roomy ? "min-h-11" : "min-h-8"} ${
-              active ? "bg-surface-2 text-ink" : "text-text-secondary hover:bg-surface-2 hover:text-ink"}`}>
-            <ManagerDot id={l.label} />{l.label}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function Navbar() {
   const pathname = usePathname();
-  const [sheet, setSheet] = useState<string | null>(null);
-  const mobileRef = useRef<HTMLDivElement>(null);
-  const close = () => setSheet(null);
+  // The open sheet belongs to the page it was opened on, so any navigation closes it
+  const [sheet, setSheet] = useState<{ group: string; at: string } | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const open = sheet?.at === pathname ? NAV_GROUPS.find((g) => g.label === sheet.group) : undefined;
+  const current = NAV_GROUPS.find((g) => groupActive(g, pathname));
 
-  // Close the sheet on outside tap and Escape (links close it on tap)
   useEffect(() => {
-    const onDown = (e: MouseEvent) => { if (!mobileRef.current?.contains(e.target as Node)) setSheet(null); };
+    const onDown = (e: MouseEvent) => { if (!sheetRef.current?.contains(e.target as Node)) setSheet(null); };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(null); };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, []);
 
-  const openGroup = NAV_GROUPS.find((g) => g.label === sheet);
-
   return (
     <>
-      {/* Desktop: every destination visible in a fixed sidebar, one click away */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto border-r border-border bg-paper-3 px-3 py-4 [scrollbar-width:none] lg:flex">
-        <div className="px-1 pb-4"><Brand /></div>
-        <nav aria-label="Hauptnavigation" className="flex flex-1 flex-col gap-5">
-          <NavRow link={{ label: "Start", href: "/", icon: "home" }} active={pathname === "/"} />
-          {NAV_GROUPS.map((g) => (
-            <div key={g.label}>
-              <div className="px-2.5 pb-1 text-xs text-text-faint">{g.label}</div>
-              <div className="flex flex-col gap-0.5">
-                {g.links.filter((l) => !isManager(l)).map((l) => (
-                  <NavRow key={l.href} link={l} active={linkActive(l, pathname)} />
+      <a href="#inhalt" className="btn-primary fixed left-4 top-3 z-[60] -translate-y-20 focus:translate-y-0">Zum Inhalt</a>
+
+      <header className="turf sticky top-0 z-40">
+        <div className="mx-auto flex h-14 max-w-[84rem] items-center gap-3 px-4 sm:px-6 lg:h-16 lg:px-10">
+          <Brand />
+          <nav aria-label="Hauptnavigation" className="ml-6 hidden h-full items-stretch lg:flex">
+            {NAV_GROUPS.map((g) => {
+              const active = g === current;
+              return (
+                <Link key={g.label} href={g.links[0].href} aria-current={active ? "true" : undefined}
+                  className={`flex items-center px-4 text-base transition-colors focus-visible:outline-offset-[-4px] ${
+                    active ? "bg-chalk font-bold text-turf" : "font-semibold text-chalk hover:bg-turf-2"}`}>
+                  {g.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ml-auto flex items-center gap-1">
+            <SearchPalette />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* The pages of the current section, one tap away on every screen */}
+      {current && (
+        <nav aria-label={current.label} className="border-b border-rule bg-paper-2">
+          <div className="no-scrollbar mx-auto flex max-w-[84rem] overflow-x-auto px-1 sm:px-3 lg:px-7">
+            {current.links.map((l) => <SubLink key={l.href} link={l} active={linkActive(l, pathname)} />)}
+          </div>
+        </nav>
+      )}
+
+      {/* Below lg: the sections within reach of the thumb */}
+      <div ref={sheetRef} className="lg:hidden">
+        {open && (
+          <div className="fixed inset-x-0 z-50 max-h-[70dvh] overflow-y-auto border-t-4 border-accent bg-paper-2 px-4 pb-4 pt-3 shadow-[0_-12px_32px_rgb(2_5_29/0.35)]"
+            style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}>
+            <ul className="grid grid-cols-1">
+              {open.links.filter((l) => !isManager(l)).map((l) => (
+                <li key={l.href} className="border-b border-rule last:border-0">
+                  <Link href={l.href} aria-current={linkActive(l, pathname) ? "page" : undefined} className="flex min-h-14 flex-col justify-center py-2">
+                    <span className={`text-base font-bold ${linkActive(l, pathname) ? "text-signal" : "text-ink"}`}>{l.label}</span>
+                    {l.desc && <span className="text-sm text-muted">{l.desc}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {open.links.some(isManager) && (
+              <div className="mt-3 grid grid-cols-4 gap-1">
+                {open.links.filter(isManager).map((l) => (
+                  <Link key={l.href} href={l.href} aria-current={linkActive(l, pathname) ? "page" : undefined}
+                    className={`flex flex-col items-center gap-1.5 rounded-[var(--radius-card)] py-3 text-sm ${linkActive(l, pathname) ? "bg-paper-3 font-bold" : "font-medium"}`}>
+                    <Helmet id={l.label} size={36} />{l.label}
+                  </Link>
                 ))}
               </div>
-              {g.links.some(isManager) && <ManagerGrid links={g.links.filter(isManager)} pathname={pathname} />}
-            </div>
-          ))}
-        </nav>
-      </aside>
-
-      {/* Below lg: the name on top, the tab bar within reach of the thumb */}
-      <div className="flex h-14 items-center border-b border-border bg-paper-3 px-4 sm:px-6 lg:hidden">
-        <Brand onClick={close} />
-      </div>
-
-      <div ref={mobileRef} className="lg:hidden">
-        {openGroup && (
-          <div className="fixed inset-x-0 z-50 max-h-[70dvh] overflow-y-auto rounded-t-[var(--radius-card)] border-t border-border bg-paper-2 px-3 pb-3 pt-2"
-            style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}>
-            <div className="px-2.5 pb-1 pt-2 text-sm font-medium text-ink">{openGroup.label}</div>
-            <div className="flex flex-col gap-0.5">
-              {openGroup.links.filter((l) => !isManager(l)).map((l) => (
-                <NavRow key={l.href} link={l} active={linkActive(l, pathname)} onClick={close} roomy />
-              ))}
-            </div>
-            {openGroup.links.some(isManager) && (
-              <ManagerGrid links={openGroup.links.filter(isManager)} pathname={pathname} onClick={close} roomy />
             )}
           </div>
         )}
-        <nav aria-label="Bereiche" className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-between border-t border-border bg-paper-3 px-1"
+        <nav aria-label="Bereiche" className="turf fixed inset-x-0 bottom-0 z-50 flex items-stretch"
           style={{ height: "calc(4rem + env(safe-area-inset-bottom))", paddingBottom: "env(safe-area-inset-bottom)" }}>
-          <Link href="/" onClick={close} aria-current={pathname === "/" ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs ${
-              pathname === "/" && !sheet ? "text-ink" : "text-text-muted"}`}>
-            <House size={20} aria-hidden className={pathname === "/" && !sheet ? "text-red" : ""} />Start
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs focus-visible:outline-offset-[-4px] ${
+              pathname === "/" && !open ? "bg-chalk font-bold text-turf" : "font-medium text-chalk"}`}>
+            <House size={20} aria-hidden />Start
           </Link>
           {NAV_GROUPS.map((g) => {
             const Icon = GROUP_ICONS[g.icon];
-            const isOpen = sheet === g.label;
-            const active = isOpen || (!sheet && groupActive(g, pathname));
+            const active = open ? open === g : g === current;
             return (
-              <button key={g.label} type="button" aria-expanded={isOpen} aria-haspopup="true"
-                onClick={() => setSheet(isOpen ? null : g.label)}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs ${
-                  active ? "text-ink" : "text-text-muted"} ${isOpen ? "bg-surface-2" : ""}`}>
-                <Icon size={20} aria-hidden className={active ? "text-red" : ""} />{g.label}
+              <button key={g.label} type="button" aria-expanded={open === g} aria-haspopup="true"
+                onClick={() => setSheet(open === g ? null : { group: g.label, at: pathname })}
+                className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs focus-visible:outline-offset-[-4px] ${
+                  active ? "bg-chalk font-bold text-turf" : "font-medium text-chalk"}`}>
+                <Icon size={20} aria-hidden />{g.label}
               </button>
             );
           })}
