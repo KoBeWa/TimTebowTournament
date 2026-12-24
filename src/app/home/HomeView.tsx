@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { CURRENT_SEASON } from "@/lib/constants";
-import { getFinals, type Fixture, type SeasonState } from "@/lib/season";
+import { advances, getFinals, type Fixture, type SeasonState } from "@/lib/season";
 import { fmtNum } from "@/lib/format";
 import ManagerName from "@/components/ui/ManagerName";
 import { FieldStrip } from "@/components/field/Field";
@@ -52,6 +52,7 @@ export default async function HomeView({ state }: { state: SeasonState }) {
 
   const titles = finals.reduce<Record<string, number>>((acc, f) => ({ ...acc, [f.winner]: (acc[f.winner] ?? 0) + 1 }), {});
   const running = week > 0 && !state.champion;
+  const seeds = new Map(standings.map((s) => [s.manager_id, s.reg_rank]));
   // The final leads; in any other week the closest game does
   const lead = next.length === 0 ? null
     : next.find((f) => f.title === "Finale") ?? [...next].filter((f) => f.stake === 1).sort((x, y) => Math.abs(x.probA - 0.5) - Math.abs(y.probA - 0.5))[0];
@@ -94,16 +95,18 @@ export default async function HomeView({ state }: { state: SeasonState }) {
           </div>
           <ul className="mt-5 grid gap-x-10 border-t-2 border-ink md:grid-cols-2">
             {lastGames.map((g) => {
-              const aWon = g.score_a > g.score_b;
+              // a playoff tie goes to the better seed, a tie in the regular season has no loser
+              const winner = g.title || g.score_a !== g.score_b ? advances(g, seeds) : null;
+              const aLost = winner === g.manager_b, bLost = winner === g.manager_a;
               return (
                 <li key={g.manager_a} className="border-b border-rule">
                   <Link href={`/gamecenter/${CURRENT_SEASON}/${g.week}?a=${g.manager_a}&b=${g.manager_b}`} className="block py-3 hover:bg-surface-2">
                     {g.title && <span className="block text-sm text-muted">{g.title}</span>}
                     <span className="mt-1 grid grid-cols-[1fr_auto_auto_1fr] items-center gap-2 sm:gap-3">
-                      <ManagerName plain id={g.manager_a} size={26} className={aWon ? "font-bold" : "text-muted"} />
-                      <span className={`score text-xl sm:text-2xl ${aWon ? "" : "text-muted opacity-80"}`}>{fmtNum(g.score_a)}</span>
-                      <span className={`score text-xl sm:text-2xl ${aWon ? "text-muted opacity-80" : ""}`}>{fmtNum(g.score_b)}</span>
-                      <ManagerName plain id={g.manager_b} size={26} flip className={aWon ? "text-muted" : "font-bold"} />
+                      <ManagerName plain id={g.manager_a} size={26} className={aLost ? "text-muted" : "font-bold"} />
+                      <span className={`score text-xl sm:text-2xl ${aLost ? "text-muted opacity-80" : ""}`}>{fmtNum(g.score_a)}</span>
+                      <span className={`score text-xl sm:text-2xl ${bLost ? "text-muted opacity-80" : ""}`}>{fmtNum(g.score_b)}</span>
+                      <ManagerName plain id={g.manager_b} size={26} flip className={bLost ? "text-muted" : "font-bold"} />
                     </span>
                   </Link>
                 </li>

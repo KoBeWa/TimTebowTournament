@@ -7,7 +7,7 @@ export type Match = {
   title: string;
   sides: [Side, Side];
   week: number;
-  /** decided games only; a tie has neither */
+  /** played games only; a tie goes to the better seed */
   winner: string | null;
   loser: string | null;
   played: boolean;
@@ -28,9 +28,8 @@ export function brackets(state: SeasonState): { title: Bracket; consolation: Bra
     const a = side(g.manager_a, g.score_a), b = side(g.manager_b, g.score_b);
     // the better seed on top
     const sides: [Side, Side] = (a.seed ?? 9) <= (b.seed ?? 9) ? [a, b] : [b, a];
-    // someone always moves on from a semi-final; a drawn last game stays a draw
-    const winner = g.score_a === g.score_b && g.week > semiWeek ? null : advances(g, seed);
-    return { title, sides, week: g.week, winner, loser: winner ? (winner === g.manager_a ? g.manager_b : g.manager_a) : null, played: true, probA: null };
+    const winner = advances(g, seed);
+    return { title, sides, week: g.week, winner, loser: winner === g.manager_a ? g.manager_b : g.manager_a, played: true, probA: null };
   };
   const open = (title: string, week: number, a: Side, b: Side, probA: number | null = null): Match =>
     ({ title, sides: [a, b], week, winner: null, loser: null, played: false, probA });
