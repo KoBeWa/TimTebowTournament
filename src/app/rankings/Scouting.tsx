@@ -45,7 +45,7 @@ function Strip({ m, rows, picked, pick }: { m: Metric; rows: RankingRow[]; picke
             const on = picked === x.id;
             return (
               <button key={x.id} type="button" tabIndex={-1} onClick={() => pick(x.id)} title={`${x.id} ${m.format(x.value)}`}
-                className={`absolute -translate-x-1/2 transition-opacity ${on ? "z-10" : picked ? "opacity-25" : ""}`}
+                className={`absolute -translate-x-1/2 pointer-coarse:pointer-events-none transition-opacity ${on ? "z-10" : picked ? "opacity-25" : ""}`}
                 style={{ left: `${x.at}%`, top: 4 + x.lane * LANE }}>
                 <Helmet id={x.id} size={on ? 30 : 24} className={on ? "-my-0.5" : ""} />
               </button>

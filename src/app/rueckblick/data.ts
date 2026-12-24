@@ -148,7 +148,7 @@ export async function loadReviews(): Promise<Record<string, Review>> {
     }
     const list = [...rivals.values()];
     const victim = [...list].sort((a, b) => b.wins - a.wins || b.margin - a.margin).find((r) => r.wins > 0) ?? null;
-    const nemesis = [...list].sort((a, b) => b.losses - a.losses || a.margin - b.margin).find((r) => r.losses > 0 && r.id !== victim?.id) ?? null;
+    const nemesis = [...list].sort((a, b) => b.losses - a.losses || a.margin - b.margin).find((r) => r.losses > r.wins && r.id !== victim?.id) ?? null;
 
     const badges = new Map<string, Review["badges"][number]>();
     for (const a of ach.filter((a) => a.manager_id === id)) {

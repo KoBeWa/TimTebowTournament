@@ -264,7 +264,7 @@ export const RECORD_LABELS: Record<string, string> = {
   medal_drought: "Längste Durststrecke ohne Medaille",
 
   // Meilensteine
-  wire_to_wire_champion: "Start-Ziel-Meister",
+  wire_to_wire_champion: "Start-Ziel-Champion",
   lowest_seed_champion: "Am niedrigsten gesetzter Champion",
   worst_champion_record: "Schwächste Bilanz eines Champions",
 };

@@ -10,7 +10,7 @@ export function authMessage(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes("invalid login")) return "E-Mail oder Passwort stimmt nicht.";
   if (m.includes("not confirmed")) return "Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.";
-  if (m.includes("already registered")) return "Mit dieser E-Mail gibt es schon einen Account. Bitte logge dich ein.";
+  if (m.includes("already registered")) return "Mit dieser E-Mail gibt es schon ein Konto. Bitte logge dich ein.";
   if (m.includes("at least") && m.includes("character")) return "Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen.";
   if (m.includes("rate limit") || m.includes("security purposes")) return "Zu viele Versuche. Bitte warte einen Moment.";
   if (m.includes("same password") || m.includes("different from the old")) return "Das neue Passwort muss sich vom alten unterscheiden.";
@@ -62,11 +62,11 @@ export function AuthPanel() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } });
         if (error) setError(authMessage(error.message));
         else if (data.session) setInfo("Du bist registriert und eingeloggt.");
-        else { setSignedUp(true); setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon einen Account, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“."); }
+        else { setSignedUp(true); setInfo("Fast geschafft: Bei einer neuen E-Mail-Adresse bekommst du gleich einen Bestätigungslink. Hattest du mit dieser Adresse schon ein Konto, kommt keine Mail; logge dich dann ein oder nutze „Passwort vergessen“."); }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirect });
         if (error) setError(authMessage(error.message));
-        else setInfo("Wenn es zu dieser E-Mail einen Account gibt, haben wir dir einen Link zum Zurücksetzen geschickt.");
+        else setInfo("Wenn es zu dieser E-Mail ein Konto gibt, haben wir dir einen Link zum Zurücksetzen geschickt.");
       }
     } catch {
       setError("Das hat nicht geklappt. Bitte versuche es noch einmal.");

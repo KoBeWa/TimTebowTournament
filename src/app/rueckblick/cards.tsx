@@ -20,7 +20,7 @@ const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtNum(Math.
 
 /** What the first and the last card call the season's outcome */
 function outcome(r: Review): { big: string; head: string } {
-  if (r.finalRank === 1) return { big: "1.", head: `Du bist Meister ${CURRENT_SEASON}.` };
+  if (r.finalRank === 1) return { big: "1.", head: `Du bist Champion ${CURRENT_SEASON}.` };
   if (r.finalRank) return { big: `${r.finalRank}.`, head: `Am Ende wurdest du ${ORDINAL[r.finalRank]}.` };
   if (r.pending) {
     const final = r.pending.title === "Finale";
@@ -61,7 +61,7 @@ function RecordCard({ r }: { r: Review }) {
       <div>
         <p className="score rb-mega whitespace-nowrap">{record(r)}</p>
         <Text className="mt-4">
-          {r.wins} Siege in der Hauptrunde, Tabellenplatz {r.regRank}. Mit {fmtNum(r.points)} Punkten hast du {MOST[r.pointsRank]} gemacht.
+          {r.wins} Siege in der Regular Season, Tabellenplatz {r.regRank}. Mit {fmtNum(r.points)} Punkten hast du {MOST[r.pointsRank]} gemacht.
         </Text>
       </div>
     </Split>
@@ -237,7 +237,7 @@ function TipCard({ r }: { r: Review }) {
   const g = tip.game;
   return (
     <div className="w-full">
-      <Head>In Woche {odds[tip.index].week} ist deine Saison gekippt.</Head>
+      <Head>{after > before ? `Woche ${odds[tip.index].week} war dein Durchbruch.` : `In Woche ${odds[tip.index].week} ist deine Saison gekippt.`}</Head>
       <p className="score rb-big mt-3">{pct(before)} <span className="font-body text-xl font-bold sm:text-3xl">auf</span> {pct(after)}</p>
       <Text className="mt-2">
         {after > before ? "In keiner anderen Woche haben deine Playoff-Chancen so einen Satz nach oben gemacht" : "In keiner anderen Woche sind deine Playoff-Chancen so abgestürzt"}
@@ -276,7 +276,7 @@ function VictimCard({ r }: { r: Review }) {
           <div className="mt-6 flex items-center gap-4 border-t-4 border-current pt-5">
             <Helmet id={nemesis.id} size={52} />
             <p className="text-base leading-snug sm:text-xl">
-              Dafür hat dir {nemesis.id} wehgetan: {times(nemesis.losses)} verloren{nemesis.wins > 0 ? `, ${times(nemesis.wins)} gewonnen` : ""}.
+              Wehgetan hat dir {nemesis.id}: {times(nemesis.losses)} verloren.
             </p>
           </div>
         )}
@@ -294,19 +294,19 @@ function BadgesCard({ r }: { r: Review }) {
   return (
     <div className="w-full">
       <Head>
-        {r.badges.length === 0 ? "Deine Vitrine blieb dieses Jahr leer." : bad === 0 ? "Nur Ruhm, keine Schande." : good === 0 ? "Nur Blamagen, kein Ruhm." : "Ruhm und Schande."}
+        {r.badges.length === 0 ? "Deine Vitrine blieb dieses Jahr leer." : bad === 0 ? "Nur Ruhm, keine Schande." : good === 0 ? "Nur Blunders, kein Ruhm." : "Ruhm und Schande."}
       </Head>
       {r.badges.length > 0 && (
         <Text className="mt-3">
-          {[good > 0 && `${good} ${good === 1 ? "Auszeichnung" : "Auszeichnungen"}`, bad > 0 && `${bad} ${bad === 1 ? "Blamage" : "Blamagen"}`].filter(Boolean).join(" und ")} in {CURRENT_SEASON}.
+          {[good > 0 && `${good} ${good === 1 ? "Achievement" : "Achievements"}`, bad > 0 && `${bad} ${bad === 1 ? "Blunder" : "Blunders"}`].filter(Boolean).join(" und ")} in {CURRENT_SEASON}.
         </Text>
       )}
       <ul className={`mt-5 grid gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 ${crowded ? "grid-cols-2" : ""}`}>
         {shown.map((b) => (
           <li key={b.key} className={`rounded-[var(--radius-card)] border-[3px] border-current px-3 py-2.5 sm:px-4 sm:py-3 ${b.bad ? "border-dashed" : ""}`}>
             <h3 className="display-title text-base sm:text-xl">{b.label}{b.count > 1 && <span className="tabular-nums"> {b.count}-mal</span>}</h3>
-            <p className={`mt-1 text-sm leading-snug ${crowded ? "max-sm:sr-only" : ""}`}>{b.bad && <span className="font-bold">Blamage. </span>}{b.description}</p>
-            {crowded && <p aria-hidden className="mt-0.5 text-sm font-bold sm:hidden">{b.bad ? "Blamage" : "Auszeichnung"}</p>}
+            <p className={`mt-1 text-sm leading-snug ${crowded ? "max-sm:sr-only" : ""}`}>{b.bad && <span className="font-bold">Blunder. </span>}{b.description}</p>
+            {crowded && <p aria-hidden className="mt-0.5 text-sm font-bold sm:hidden">{b.bad ? "Blunder" : "Achievement"}</p>}
           </li>
         ))}
       </ul>
@@ -329,11 +329,11 @@ function SummaryCard({ r }: { r: Review }) {
   const o = outcome(r);
   const tiles: [string, string][] = [
     ["Bilanz", record(r)],
-    [r.finalRank ? "Endplatz" : "Hauptrunde", r.finalRank ? o.big : `${r.regRank}.`],
+    [r.finalRank ? "Endplatz" : "Regular Season", r.finalRank ? o.big : `${r.regRank}.`],
     ["Punkte", fmtNum(r.points, 0)],
     ["Beste Woche", fmtNum(r.best.score)],
     ["Glück in Siegen", signed(r.luck.value)],
-    ["Abzeichen", String(r.badges.reduce((s, b) => s + b.count, 0))],
+    ["Badges", String(r.badges.reduce((s, b) => s + b.count, 0))],
   ];
   const lines: [string, string | undefined][] = [
     ["Spieler des Jahres", r.star?.name],
@@ -379,7 +379,7 @@ export const CARDS: { title: string; tone: Tone; Card: (props: { r: Review }) =>
   { title: "Glück und Pech", tone: "own", Card: LuckCard },
   { title: "Der Kipppunkt", tone: "turf", Card: TipCard },
   { title: "Lieblingsopfer", tone: "chalk", Card: VictimCard },
-  { title: "Auszeichnungen", tone: "orange", Card: BadgesCard },
+  { title: "Badges", tone: "orange", Card: BadgesCard },
   { title: "Alles auf einen Blick", tone: "own", Card: SummaryCard },
 ];
 

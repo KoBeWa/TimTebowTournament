@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { SEASONS, MANAGERS } from "@/lib/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import Tabs from "@/components/ui/Tabs";
@@ -17,10 +18,24 @@ import LogTab from "./LogTab";
 
 type TabKey = "overview" | "rankings" | "moves" | "positions" | "players" | "log";
 
+/** Reads ?season=&tab=log, the way in from a season page, without making the page dynamic */
+function UrlStart({ onStart }: { onStart: (season: number) => void }) {
+  const params = useSearchParams();
+  const season = params.get("tab") === "log" ? Number(params.get("season")) : 0;
+  useEffect(() => { if (SEASONS.includes(season)) onStart(season); }, [season, onStart]);
+  return null;
+}
+
 export default function TransactionDashboard({ vtx, fatx, faces }: { vtx: VTxRow[]; fatx: FaTxRow[]; faces: Faces }) {
   const [season, setSeason] = useState<number | "all">("all");
   const [owner, setOwner]   = useState<string>("all");
   const [tab, setTab]       = useState<TabKey>("overview");
+
+  const startList = useCallback((s: number) => {
+    setSeason(s);
+    setTab("log");
+    requestAnimationFrame(() => document.getElementById("transaktions-bereiche")?.scrollIntoView());
+  }, []);
 
   function resetFilters() { setSeason("all"); setOwner("all"); }
 
@@ -118,13 +133,15 @@ export default function TransactionDashboard({ vtx, fatx, faces }: { vtx: VTxRow
         {seasonFiltered && (
           <Link href={`/transactions/${season}`} className="more -mt-4 mb-3">Saison {season} Woche für Woche</Link>
         )}
-        <MoveDuel best={lead.best[0]} worst={lead.worst[0]} faces={faces} />
       </div>
 
-      <div>
+      <Suspense fallback={null}><UrlStart onStart={startList} /></Suspense>
+      <div id="transaktions-bereiche" className="scroll-mt-20">
         <Tabs tabs={tabs} value={activeTab} onChange={setTab} label="Transaktions-Bereiche" />
         <div className="mt-8">
           {activeTab === "overview" && (
+            <div className="space-y-10 sm:space-y-14">
+            <MoveDuel best={lead.best[0]} worst={lead.worst[0]} faces={faces} />
             <OverviewTab
               waiverCount={waiverRows.length}
               tradeCount={uniqueTrades}
@@ -134,6 +151,7 @@ export default function TransactionDashboard({ vtx, fatx, faces }: { vtx: VTxRow
               chartTitle={seasonFiltered ? `Wann ${season} gehandelt wurde` : "Wie viel pro Saison gehandelt wurde"}
               onSeason={setSeason}
             />
+            </div>
           )}
           {activeTab === "rankings" && <RankingsTab vtx={vtx} filt={filt} seasonFiltered={seasonFiltered} />}
           {activeTab === "moves" && <MovesTab filt={filt} faces={faces} />}

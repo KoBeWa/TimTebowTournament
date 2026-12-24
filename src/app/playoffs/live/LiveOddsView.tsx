@@ -300,7 +300,7 @@ export default function LiveOddsView({ idle }: { idle: React.ReactNode }) {
   const lanes: Lane[] = live.teams.map((t) => ({
     id: t.manager, pct: t.playoff_pct, ghost: t.before_pct,
     delta: t.before_pct == null ? null : t.playoff_pct - t.before_pct,
-    sub: `${fmtNum(t.live)} Punkte, erwartet ${fmtNum(t.projected)}`,
+    sub: `${fmtNum(t.live)} Punkte, Projektion ${fmtNum(t.projected)}`,
   }));
   const tabs: { key: View; label: string }[] = [
     { key: "games", label: "Die Spiele" },

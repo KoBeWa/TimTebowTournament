@@ -3,6 +3,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { supabase } from "@/lib/supabase";
 import { CURRENT_SEASON, MANAGERS } from "@/lib/constants";
 import RaceField, { type Lane } from "../RaceField";
+import { getSeasonState } from "@/lib/season";
 import LiveOddsView from "./LiveOddsView";
 
 export const metadata = { title: "Live-Prognose" };
@@ -19,18 +20,31 @@ async function IdleState() {
   const rows = (data ?? []).filter((r) => r.week === week)
     .sort((a, b) => Number(b.playoff_pct) - Number(a.playoff_pct) || b.wins - a.wins || Number(b.points_for) - Number(a.points_for));
   const over = rows.length > 0 && rows.every((r) => r.games_left === 0);
+  // Regular season over, final still to be played
+  const state = over ? await getSeasonState() : null;
+  const playoffs = state && !state.champion ? state : null;
   const lanes: Lane[] = rows.map((r) => ({ id: r.manager_id, pct: Number(r.playoff_pct), sub: `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ""}` }));
 
   return (
     <div className="turf -mx-4 overflow-hidden sm:mx-0">
       <div className="px-4 py-6 sm:px-5">
-        <h2 className="display-title text-3xl sm:text-4xl">Gerade ist Spielpause</h2>
-        <p className="mt-3 max-w-[62ch]">
-          {!rows.length ? `Die Live-Prognose startet, sobald Woche 1 der Saison ${CURRENT_SEASON} gespielt und gerechnet ist.`
-            : over ? `Die Hauptrunde ${CURRENT_SEASON} ist vorbei. Live gerechnet wird wieder in der Saison ${CURRENT_SEASON + 1}, ab Woche 2.`
-            : "Die Live-Prognose startet wieder, sobald die nächste Woche gerechnet ist."}
-        </p>
-        {rows.length > 0 && <Link href="/playoffs" className="btn-primary mt-4">{over ? "Zu den Playoffs" : "Zu den Playoff-Chancen"}</Link>}
+        <h2 className="display-title text-3xl sm:text-4xl">{playoffs ? "In den Playoffs gibt es keine Live-Prognose" : "Gerade ist Spielpause"}</h2>
+        {playoffs ? (
+          <>
+            <p className="mt-3 max-w-[62ch]">Alle Spiele der Woche stehen in der Vorschau im Gamecenter.</p>
+            <Link href={`/gamecenter/${CURRENT_SEASON}?w=${playoffs.week + 1}`} className="btn-primary mt-4">Zur Vorschau im Gamecenter</Link>
+            <p className="mt-4 max-w-[62ch] text-muted">Live gerechnet wird wieder in der Saison {CURRENT_SEASON + 1}, ab Woche 2.</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 max-w-[62ch]">
+              {!rows.length ? `Die Live-Prognose startet, sobald Woche 1 der Saison ${CURRENT_SEASON} gespielt und gerechnet ist.`
+                : over ? `Die Regular Season ${CURRENT_SEASON} ist vorbei. Live gerechnet wird wieder in der Saison ${CURRENT_SEASON + 1}, ab Woche 2.`
+                : "Die Live-Prognose startet wieder, sobald die nächste Woche gerechnet ist."}
+            </p>
+            {rows.length > 0 && <Link href="/playoffs" className="btn-primary mt-4">{over ? "Zu den Playoffs" : "Zu den Playoff-Chancen"}</Link>}
+          </>
+        )}
       </div>
       {rows.length > 0 && (
         <>

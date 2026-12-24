@@ -6,7 +6,7 @@ import ManagerName from "@/components/ui/ManagerName";
 import { type Faces, type VTxRow, Players, fmt, valTone } from "./shared";
 
 type LogCol = "season" | "week" | "date" | "owner" | "type" | "added" | "dropped" | "value";
-const PAGE = 30;
+const PAGE = 15;
 
 const TYPE: Record<string, string> = { trade: "Trade", "add/drop": "Add/Drop", add: "Add", drop: "Drop" };
 const fmtDate = (ts: string) => new Date(ts).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -88,7 +88,7 @@ export default function LogTab({ rows, faces, onReset }: { rows: VTxRow[]; faces
         })}
       </ol>
       {sorted.length > limit && (
-        <button type="button" className="btn mt-4 w-full sm:w-auto" onClick={() => setLimit(limit + 100)}>
+        <button type="button" className="btn mt-4 w-full sm:w-auto" onClick={() => setLimit(limit + PAGE)}>
           Mehr zeigen ({sorted.length - limit} weitere)
         </button>
       )}

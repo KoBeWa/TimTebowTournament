@@ -38,7 +38,7 @@ const COLUMNS: { key: SortKey; label: string; title?: string; align?: "left" }[]
 ];
 
 const TEXT_KEYS = new Set<SortKey>(["name", "position", "team"]);
-const PAGE = 100;
+const PAGE = 20;
 
 export default function ManagerPlayers({ manager, initialRows }: { manager: string; initialRows: Row[] | null }) {
   const [rows, setRows] = useState<Row[]>(initialRows ?? []);

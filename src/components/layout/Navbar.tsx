@@ -53,16 +53,13 @@ export default function Navbar() {
   const pathname = usePathname();
   // The open sheet belongs to the page it was opened on, so any navigation closes it
   const [sheet, setSheet] = useState<{ group: string; at: string } | null>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
   const open = sheet?.at === pathname ? NAV_GROUPS.find((g) => g.label === sheet.group) : undefined;
   const current = NAV_GROUPS.find((g) => groupActive(g, pathname));
 
   useEffect(() => {
-    const onDown = (e: MouseEvent) => { if (!sheetRef.current?.contains(e.target as Node)) setSheet(null); };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(null); };
-    document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    return () => { document.removeEventListener("keydown", onKey); };
   }, []);
 
   return (
@@ -101,9 +98,11 @@ export default function Navbar() {
       )}
 
       {/* Below lg: the sections within reach of the thumb */}
-      <div ref={sheetRef} className="lg:hidden">
+      <div className="lg:hidden">
+        {open && <div aria-hidden onClick={() => setSheet(null)} className="fixed inset-0 z-50 bg-[rgb(2_5_29/0.5)]" />}
         {open && (
-          <div className="fixed inset-x-0 z-50 max-h-[70dvh] overflow-y-auto border-t-4 border-accent bg-paper-2 px-4 pb-4 pt-3 shadow-[0_-12px_32px_rgb(2_5_29/0.35)]"
+          <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setSheet(null); }}
+            className="fixed inset-x-0 z-50 max-h-[70dvh] overflow-y-auto border-t-4 border-accent bg-paper-2 px-4 pb-4 pt-3 shadow-[0_-12px_32px_rgb(2_5_29/0.35)]"
             style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}>
             <ul className="grid grid-cols-1">
               {open.links.filter((l) => !isManager(l)).map((l) => (

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { CURRENT_SEASON } from "@/lib/constants";
 import {
   ROUNDS, ROUND_LABELS, SLOTS, formatPts, groupLineups, rankEntries, scoreEntry, type ScoredEntry,
 } from "@/lib/playoffChallenge";
@@ -25,6 +27,15 @@ export default function Leaderboard({ data, ownEntryId, onJoin }: { data: Challe
   const roundDone = (r: number) => games.some((g) => g.round === r) && games.filter((g) => g.round === r).every((g) => g.final);
 
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
+
+  if (entries.length === 0 && data.season < CURRENT_SEASON) {
+    return (
+      <div className="cell max-w-2xl p-5">
+        <p>In den Playoffs {data.season} hat niemand mitgespielt.</p>
+        <Link href="/playoff-challenge" className="more">Zur aktuellen Challenge</Link>
+      </div>
+    );
+  }
 
   if (entries.length === 0) {
     return (

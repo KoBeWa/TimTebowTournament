@@ -4,7 +4,7 @@ export const RECORD_DESCRIPTIONS: Record<string, string> = {
   // League
   best_playoff_win_pct: "Höchster Anteil gewonnener Playoff-Spiele um den Titel (Halbfinale, Finale, Spiel um Platz 3) über die Karriere.",
   career_ppg: "Durchschnittliche Punkte pro Spiel über die ganze Karriere, nur Regular Season.",
-  championships: "Die meisten Meistertitel über die ganze Karriere.",
+  championships: "Die meisten Titel über die ganze Karriere.",
   consol_wins: "Die meisten Siege in der Trostrunde und in den Spielen um Platz 5 und im Sacko über die Karriere.",
   fewest_playoff_appearances: "Die wenigsten Saisons mit Playoff-Teilnahme über die Karriere. Hier gewinnt der niedrigste Wert.",
   losing_record_seasons: "Die meisten Saisons mit mehr Niederlagen als Siegen in der Regular Season.",
@@ -305,8 +305,8 @@ export const RECORD_DESCRIPTIONS: Record<string, string> = {
   unluckiest: "Größtes Pech über die Karriere: Summe aus tatsächlichen minus erwarteten Siegen, die sich aus der All-Play-Quote jeder Saison ergeben. Hier gewinnt der niedrigste Wert.",
 
   // Streaks & Droughts
-  championship_drought: "Die meisten Saisons in Folge ohne Meistertitel.",
-  championship_streak: "Die meisten Saisons in Folge mit Meistertitel.",
+  championship_drought: "Die meisten Saisons in Folge ohne Titel.",
+  championship_streak: "Die meisten Saisons in Folge mit Titel.",
   high_score_drought: "Die meisten Wochen in Folge ohne die höchste Punktzahl der Liga.",
   high_score_streak: "Die meisten Wochen in Folge mit der höchsten Punktzahl der Liga.",
   loss_start_streak: "Die längste Niederlagenserie zum Saisonstart, gezählt ab Woche 1 der Regular Season.",
@@ -327,7 +327,7 @@ export const RECORD_DESCRIPTIONS: Record<string, string> = {
   winning_record_streak: "Die meisten Saisons in Folge mit mehr Siegen als Niederlagen.",
 
   // Milestones
-  lowest_seed_champion: "Schlechteste Setzliste-Position, mit der ein Manager Meister wurde (höchste Seed-Nummer).",
-  wire_to_wire_champion: "Saisons, in denen ein Manager nach jeder Woche der Regular Season Platz 1 der Tabelle hielt und am Ende Meister wurde.",
-  worst_champion_record: "Schlechteste Siegquote in der Regular Season eines späteren Meisters. Hier gewinnt der niedrigste Wert.",
+  lowest_seed_champion: "Schlechteste Setzliste-Position, mit der ein Manager Champion wurde (höchste Seed-Nummer).",
+  wire_to_wire_champion: "Saisons, in denen ein Manager nach jeder Woche der Regular Season Platz 1 der Tabelle hielt und am Ende Champion wurde.",
+  worst_champion_record: "Schlechteste Siegquote in der Regular Season eines späteren Champions. Hier gewinnt der niedrigste Wert.",
 };

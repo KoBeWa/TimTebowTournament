@@ -66,3 +66,13 @@ Results are written "121,8 zu 100,4", records "10-4".
 
 ## Exports
 Fonts are self-hosted in `src/app/fonts/` (SIL OFL).
+
+## Words
+One word per thing on every page: Regular Season (weeks 1 to 14), Playoffs, Finale, Champion, Sacko, Achievements and Blunders
+(both together: Badges), Rekorde, Projektion (expected points), Live-Prognose (odds during a game day).
+
+## Notes from the build
+- The signs + − × come from Archivo (`unicode-range` in `layout.tsx`): Anybody draws them too small.
+- `RaceChart` shows the last eight weeks on phones.
+- `ManagerName` links answer in a 44 px band on touch screens without making table rows taller.
+- Player names from the draft and pickup tables go through `cleanName` (`src/app/drafts/shared.ts`), record labels through `recordLabel` (`src/app/trophies/records/labels.ts`).

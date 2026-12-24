@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { SEASONS, MANAGERS, LEAGUE_FOUNDED } from "@/lib/constants";
+import { SEASONS, MANAGERS } from "@/lib/constants";
 import ManagerName from "@/components/ui/ManagerName";
 import { sign, toneOf, TONE_TEXT } from "./shared";
 
@@ -41,7 +41,13 @@ function sortValue(p: DraftPick, key: SortKey): number | string {
 }
 
 const POSITIONS = ["QB", "RB", "WR", "TE", "K", "DST"];
-const PAGE = 50;
+// Phones page by 20, wider screens start with 50 and add 100
+const PHONE = "(max-width: 639px)";
+const watchPhone = (onChange: () => void) => {
+  const list = window.matchMedia(PHONE);
+  list.addEventListener("change", onChange);
+  return () => list.removeEventListener("change", onChange);
+};
 
 export default function DraftBrowser({ picks }: { picks: DraftPick[] }) {
   const [season, setSeason] = useState<number | "all">("all");
@@ -50,7 +56,9 @@ export default function DraftBrowser({ picks }: { picks: DraftPick[] }) {
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("overall_pick");
   const [sortDir, setSortDir] = useState<1 | -1>(1);
-  const [shown, setShown] = useState(PAGE);
+  const [more, setMore] = useState(0);
+  const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
+  const shown = phone ? 20 + more * 20 : 50 + more * 100;
 
   function handleSort(key: SortKey) {
     if (sortKey === key) setSortDir((d) => (d === 1 ? -1 : 1));
@@ -58,10 +66,10 @@ export default function DraftBrowser({ picks }: { picks: DraftPick[] }) {
       setSortKey(key);
       setSortDir(key === "grade4" ? -1 : 1);
     }
-    setShown(PAGE);
+    setMore(0);
   }
-  const reset = () => { setSeason("all"); setManager("all"); setPosition("all"); setQuery(""); setShown(PAGE); };
-  const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setShown(PAGE); };
+  const reset = () => { setSeason("all"); setManager("all"); setPosition("all"); setQuery(""); setMore(0); };
+  const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setMore(0); };
 
   const needle = query.trim().toLowerCase();
   const filtered = picks
@@ -88,7 +96,7 @@ export default function DraftBrowser({ picks }: { picks: DraftPick[] }) {
         <label className="flex flex-col gap-1 text-sm text-muted">Saison
           <select value={season} onChange={(e) => change(setSeason)(e.target.value === "all" ? "all" : Number(e.target.value))}>
             <option value="all">Alle Saisons</option>
-            {SEASONS.slice().reverse().map((s) => <option key={s} value={s}>{s}, Draft {s - LEAGUE_FOUNDED + 1}</option>)}
+            {SEASONS.slice().reverse().map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm text-muted">Manager
@@ -166,7 +174,7 @@ export default function DraftBrowser({ picks }: { picks: DraftPick[] }) {
 
       {filtered.length > shown && (
         <div className="flex justify-center">
-          <button type="button" className="btn" onClick={() => setShown((n) => n + 100)}>Mehr zeigen ({filtered.length - shown} weitere)</button>
+          <button type="button" className="btn" onClick={() => setMore((n) => n + 1)}>Mehr zeigen ({filtered.length - shown} weitere)</button>
         </div>
       )}
     </div>

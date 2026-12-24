@@ -83,11 +83,17 @@ export default async function TransactionSeasonPage({ params }: Props) {
 
       {pickups.length === 0 ? (
         <div className="cell flex flex-col items-start gap-3 p-5">
-          <p>
-            Für {season} gibt es noch keine bewerteten Pickups.
-            {season === CURRENT_SEASON && " Die Moves der laufenden Saison stehen in der Übersicht."}
-          </p>
-          <Link href="/transactions" className="btn">Zur Übersicht aller Transactions</Link>
+          {season === CURRENT_SEASON ? (
+            <>
+              <p>Noten für die Pickups {season} gibt es noch nicht. Die Moves stehen schon in der Liste.</p>
+              <Link href={`/transactions?season=${season}&tab=log`} className="btn">Zur Liste der Moves {season}</Link>
+            </>
+          ) : (
+            <>
+              <p>Für {season} gibt es keine bewerteten Pickups.</p>
+              <Link href="/transactions" className="btn">Zur Übersicht aller Transactions</Link>
+            </>
+          )}
         </div>
       ) : <SeasonLog key={season} pickups={pickups} />}
     </div>

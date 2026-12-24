@@ -45,7 +45,7 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
               <thead>
                 <tr className="text-xs">
                   <th className="py-3 pl-4 text-left sm:pl-5">Saison</th>
-                  <th className="px-3 py-3 text-right">Hauptrunde</th>
+                  <th className="px-3 py-3 text-right">Regular Season</th>
                   <th className="px-3 py-3 text-right">Bilanz</th>
                   <th className="px-3 py-3 text-right">Punkte</th>
                   <th className="hidden py-3 pl-3 pr-4 text-right sm:table-cell sm:pr-5">Endplatz</th>
@@ -59,7 +59,7 @@ export default function ManagerTabs({ manager, results, playoffs, matchups, seco
                       <td className="py-1.5 pl-4 sm:pl-5">
                         <Link href={`/history/${s.season_year}`} className="inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline">
                           <span className="measured">{s.season_year}</span>
-                          {po?.final_rank === 1 && <Trophy size={15} aria-label="Meister" className="text-gold" />}
+                          {po?.final_rank === 1 && <Trophy size={15} aria-label="Champion" className="text-gold" />}
                         </Link>
                       </td>
                       <td className="measured px-3 py-1.5 text-right">{s.reg_rank}.</td>

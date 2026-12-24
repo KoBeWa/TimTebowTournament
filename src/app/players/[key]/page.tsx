@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { loadPlayer } from "@/lib/players";
 import { PlayerCutout } from "@/components/PlayerAvatar";
 import ManagerName from "@/components/ui/ManagerName";
@@ -30,14 +31,7 @@ const span = (a: number | null, b: number | null) => (a === b ? `${a}` : `${a} b
 export default async function PlayerPage({ params }: Props) {
   const { summary, managers, events, games } = await load((await params).key);
 
-  if (!summary) {
-    return (
-      <div className="cell flex flex-col items-start gap-3 p-5">
-        <p>Diesen Spieler gibt es nicht.</p>
-        <Link href="/players" className="btn">Zu allen Spielern</Link>
-      </div>
-    );
-  }
+  if (!summary) notFound();
 
   const owners = [...managers].sort((a, b) => (b.starter_points ?? 0) - (a.starter_points ?? 0) || b.weeks_rostered - a.weeks_rostered);
   const maxPoints = Math.max(1, ...owners.map((m) => m.starter_points ?? 0));
@@ -54,7 +48,7 @@ export default async function PlayerPage({ params }: Props) {
 
         <header className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-[var(--radius-card)]"
           style={top ? { background: MANAGER_COLORS[top], color: MANAGER_INK[top] } : { background: "var(--color-paper-3)" }}>
-          <div className="grid grid-cols-[1fr_8.5rem] items-end sm:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_26rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-end sm:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_26rem]">
             <div className="min-w-0 py-5 pl-4 sm:p-8">
               <h1 className="display-title text-3xl [hyphens:auto] sm:text-5xl lg:text-6xl">{summary.player_name}</h1>
               <p className="mt-3 flex flex-wrap gap-x-4 font-semibold">
@@ -74,7 +68,7 @@ export default async function PlayerPage({ params }: Props) {
                 </p>
               )}
             </div>
-            <PlayerCutout p={summary} eager className="h-44 sm:h-72 lg:h-80" textClass="mb-6 text-6xl" />
+            <PlayerCutout p={summary} eager className="h-44 sm:h-72 lg:h-80" textClass="mb-6 pr-3 text-3xl sm:text-6xl" />
           </div>
         </header>
 

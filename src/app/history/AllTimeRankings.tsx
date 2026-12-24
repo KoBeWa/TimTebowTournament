@@ -58,7 +58,7 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
     <section>
       <h2 className="section-title">Die ewige Tabelle</h2>
       <p className="mb-4 mt-2 max-w-[62ch] text-muted">
-        Links vom Strich die Niederlagen, rechts die Siege. Sortiert nach der Bilanz {tab === "total" ? "aller Spiele" : tab === "regular" ? "der Regular Season" : "in den Playoffs mit Platzierungsspielen"}.
+        <span className="max-sm:hidden">Links vom Strich die Niederlagen, rechts die Siege. </span>Sortiert nach der Bilanz {tab === "total" ? "aller Spiele" : tab === "regular" ? "der Regular Season" : "in den Playoffs mit Platzierungsspielen"}.
       </p>
       <Tabs tabs={TABS} value={tab} onChange={setTab} label="Zeitraum" />
       <div className="cell mt-4 overflow-x-auto">
@@ -66,7 +66,7 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
           <thead>
             <tr>
               <th scope="col" className={`${TH} ${STICKY} text-left`}>Manager</th>
-              <th scope="col" className={`${TH} w-[34%] min-w-[9rem]`}>
+              <th scope="col" className={`${TH} w-[34%] min-w-[9rem] max-sm:hidden`}>
                 <span className="flex justify-between"><span>Niederlagen</span><span>Siege</span></span>
               </th>
               <th scope="col" className={`${TH} text-right`}>Bilanz</th>
@@ -89,7 +89,7 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
               )}
               {tab === "playoffs" && (
                 <>
-                  <th scope="col" className={`${TH} text-right`} title="Nur Spiele um die Meisterschaft">Titelrunde</th>
+                  <th scope="col" className={`${TH} text-right`} title="Nur Spiele um den Titel">Titelrunde</th>
                   <th scope="col" className={`${TH} text-right`}>Teilnahmen</th>
                   <th scope="col" className={`${TH} text-right`} title="Gold 8, Silber 5, Bronze 2">Medaillenwert</th>
                   <th scope="col" className={`${TH} text-left`}>Trophäen</th>
@@ -106,7 +106,7 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
                     <ManagerName id={row.manager_id} size={24} className="min-h-9 font-bold text-ink" />
                   </span>
                 </th>
-                <td className="px-3 py-2.5">
+                <td className="px-3 py-2.5 max-sm:hidden">
                   <span aria-hidden className="grid h-5 grid-cols-2">
                     <span className="flex justify-end border-r-2 border-ink"><span className="bg-rule-2" style={{ width: `${(row[tab].l / most) * 100}%` }} /></span>
                     <span className="flex"><span style={{ width: `${(row[tab].w / most) * 100}%`, background: MANAGER_COLORS[row.manager_id] }} /></span>
@@ -151,6 +151,9 @@ export default function AllTimeRankings({ rows }: { rows: AllTimeRow[] }) {
           </tbody>
         </table>
       </div>
+      <p className="mt-3 max-w-[62ch] text-sm text-muted">
+        All Play: die Bilanz, wenn du jede Woche gegen alle gespielt hättest. Elo: Stärkewert, der nach jedem Spiel steigt oder fällt. Alle starten bei 1500.
+      </p>
     </section>
   );
 }

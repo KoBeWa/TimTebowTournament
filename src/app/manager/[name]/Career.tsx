@@ -35,7 +35,7 @@ export default function Career({ id, seasons }: { id: string; seasons: CareerSea
             return (
               <li key={s.year} className="relative min-w-0 flex-1">
                 <Link href={`/history/${s.year}`} className="group absolute inset-0 hover:bg-surface-2/50"
-                  aria-label={`${s.year}: Platz ${s.place}${champ ? ", Meister" : ""}${s.final ? "" : " nach der Hauptrunde"}`}>
+                  aria-label={`${s.year}: Platz ${s.place}${champ ? ", Champion" : ""}${s.final ? "" : " nach der Regular Season"}`}>
                   <span className="absolute left-1/2 w-[min(100%,3.5rem)] -translate-x-1/2 -translate-y-1/2" style={{ top: `${y(s.place)}%` }}>
                     {champ && (
                       <svg viewBox="0 0 20 20" className="absolute -top-[55%] left-1/2 w-[55%] -translate-x-1/2 text-gold" aria-hidden>

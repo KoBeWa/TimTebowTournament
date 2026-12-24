@@ -97,8 +97,8 @@ export function PreviewCard({ p }: { p: PreviewGame }) {
     <article className={CARD}>
       {p.title && <h2 className="section-title">{p.title}</h2>}
       <div className="mt-3 space-y-2">
-        <TeamRow id={p.manager_a} value={`${pos} %`} lead={pos >= 50} sub={`${fmtNum(p.proj_a)} erwartete Punkte`} />
-        <TeamRow id={p.manager_b} value={`${100 - pos} %`} lead={pos <= 50} sub={`${fmtNum(p.proj_b)} erwartete Punkte`} />
+        <TeamRow id={p.manager_a} value={`${pos} %`} lead={pos >= 50} sub={`Projektion ${fmtNum(p.proj_a)}`} />
+        <TeamRow id={p.manager_b} value={`${100 - pos} %`} lead={pos <= 50} sub={`Projektion ${fmtNum(p.proj_b)}`} />
         <FieldStrip a={p.manager_a} b={p.manager_b} pos={pos} label={label} className="h-9" />
       </div>
       <Link href={`/h2h?a=${p.manager_a}&b=${p.manager_b}`} className="more mt-1 self-start">Alle Duelle der beiden</Link>

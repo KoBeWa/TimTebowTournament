@@ -36,8 +36,8 @@ export function NextGameHero({ fixture, heading, titles, record, link }: {
       <div className="px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
         <h1 className="display-title text-3xl sm:text-4xl">{heading}</h1>
         <div className="mt-6 grid grid-cols-2 items-center gap-3 sm:mt-8">
-          <Team id={a} titles={titles[a] ?? 0} sub={`${fmtNum(projA)} erwartete Punkte`} />
-          <Team id={b} titles={titles[b] ?? 0} sub={`${fmtNum(projB)} erwartete Punkte`} right />
+          <Team id={a} titles={titles[a] ?? 0} sub={`Projektion ${fmtNum(projA)}`} />
+          <Team id={b} titles={titles[b] ?? 0} sub={`Projektion ${fmtNum(projB)}`} right />
         </div>
       </div>
       <Field a={a} b={b} pos={pos} className="aspect-[1200/533] sm:aspect-[1200/400]"

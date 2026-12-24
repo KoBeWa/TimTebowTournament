@@ -11,7 +11,17 @@ import type { Review } from "./data";
 // keep useSearchParams in step without another request to the server.
 export default function Story({ reviews }: { reviews: Record<string, Review> }) {
   const params = useSearchParams();
-  const review = reviews[params.get("m") ?? ""];
+  // only the managers, not what every object carries ("toString", "constructor")
+  const m = params.get("m") ?? "";
+  const review = Object.hasOwn(reviews, m) ? reviews[m] : undefined;
+  // after closing, the focus goes back to that manager's helmet
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (review) { last.current = review.id; return; }
+    if (!last.current) return;
+    document.querySelector<HTMLElement>(`a[href="/rueckblick?m=${last.current}"]`)?.focus();
+    last.current = null;
+  }, [review]);
   if (!review) return <Chooser />;
   const k = Math.min(CARDS.length, Math.max(1, Math.floor(Number(params.get("k"))) || 1));
   return <Player review={review} index={k - 1} />;

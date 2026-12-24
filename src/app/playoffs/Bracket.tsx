@@ -58,7 +58,7 @@ function Card({ m, season, seeds, lead, label }: {
             {t.id ? (
               <span className="flex min-w-0 items-center gap-2">
                 <ManagerName id={t.id} size={lead ? 40 : 28} className={`min-h-11 ${lead ? "text-xl font-bold sm:text-2xl" : ""} ${played && !t.won ? "text-muted" : "font-bold"}`} />
-                <span className="text-xs tabular-nums text-muted" title={`Platz ${seeds.get(t.id)} nach der Hauptrunde`}>{seeds.get(t.id)}.</span>
+                <span className="text-xs tabular-nums text-muted" title={`Platz ${seeds.get(t.id)} nach der Regular Season`}>{seeds.get(t.id)}.</span>
               </span>
             ) : <span className="text-sm text-muted">{t.hold}</span>}
             {t.score != null ? (
@@ -92,7 +92,7 @@ export default function Bracket({ state }: { state: SeasonState }) {
         <h2 id="bracket-head" className="section-title">{heading}</h2>
         <p className="mt-2 max-w-[62ch] text-muted">
           {state.champion ? "Die Saison ist gespielt." : semisPlayed ? "Die Halbfinals sind gespielt." : "Die Halbfinals stehen an, die Chance in Prozent ist die Siegchance."}
-          {" "}Die kleine Zahl neben dem Namen ist der Platz nach der Hauptrunde.
+          {" "}Die kleine Zahl neben dem Namen ist der Platz nach der Regular Season.
         </p>
       </div>
       {/* From lg: semi-finals on the left, joined by a chalk bracket to the final */}

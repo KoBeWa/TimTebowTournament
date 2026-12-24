@@ -86,19 +86,21 @@ export default async function PlayoffsPage() {
 
   return (
     <div className="space-y-14 sm:space-y-20">
+      {/* the wrapper keeps the header's own margin from replacing the section spacing */}
       <div>
         <PageHeader title="Playoff-Chancen" description={over
-          ? `Die Hauptrunde ${CURRENT_SEASON} ist nach Woche ${week} vorbei. ${and(odds.filter((o) => o.playoff_pct >= 0.5).map((o) => o.manager_id))} haben die Playoffs erreicht.`
+          ? `Die Regular Season ${CURRENT_SEASON} ist nach Woche ${week} vorbei. ${and(odds.filter((o) => o.playoff_pct >= 0.5).map((o) => o.manager_id))} haben die Playoffs erreicht.`
           : `Stand nach Woche ${week}, berechnet aus ${sims} simulierten Saisonverläufen.`}>
           <Link href="/playoffs/live" className="btn">Live-Prognose</Link>
         </PageHeader>
-        {state ? <Bracket state={state} /> : race}
       </div>
+
+      {state ? <Bracket state={state} /> : race}
 
       {over && race}
 
       <section aria-labelledby="table-head">
-        <h2 id="table-head" className="section-title mb-4">{over ? `Tabelle nach der Hauptrunde` : "Alle Zahlen"}</h2>
+        <h2 id="table-head" className="section-title mb-4">{over ? "Tabelle nach der Regular Season" : "Alle Zahlen"}</h2>
         <OddsTable rows={odds} previous={previous} over={over} />
       </section>
 
@@ -106,7 +108,7 @@ export default async function PlayoffsPage() {
         <section aria-labelledby="trend-head">
           <h2 id="trend-head" className="section-title">Verlauf als Kurven</h2>
           <p className="mt-2 mb-5 max-w-[62ch] text-muted">
-            Path to Playoffs, Szenarien und Restprogramm gibt es wieder, sobald Spiele der Hauptrunde offen sind.
+            Der Weg in die Playoffs, die Szenarien und das Restprogramm kommen zurück, sobald wieder Spiele der Regular Season offen sind.
           </p>
           <OddsTrend trend={history} season={CURRENT_SEASON} />
         </section>

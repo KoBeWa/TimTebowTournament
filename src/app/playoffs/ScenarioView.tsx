@@ -149,7 +149,7 @@ export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
       {!sc || sc.games === 0 ? (
         <div className="border-t-2 border-ink pt-4 text-muted">
           {row.games_left === 0
-            ? `Für ${id} stehen keine Hauptrunden-Spiele mehr an.`
+            ? `Für ${id} stehen keine Spiele der Regular Season mehr an.`
             : "Die Szenarien erscheinen mit der nächsten wöchentlichen Berechnung."}
         </div>
       ) : sc.exact ? (

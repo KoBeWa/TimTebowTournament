@@ -41,19 +41,20 @@ async function getDraft(season: number) {
   return { picks, running: season === CURRENT_SEASON && !finalRes.data?.length };
 }
 
+// Phones give the name the room: smaller type for name and grade
 function Headline({ title, p, tone }: { title: string; p: BoardPick; tone: "text-ok" | "text-bad" }) {
   const body = (
     <>
       <PlayerAvatar p={p} size={64} />
       <span className="min-w-0 flex-1">
-        <span className="display-title block text-2xl">{p.player_name}</span>
+        <span className="display-title block break-words text-lg sm:text-2xl">{p.player_name}</span>
         <span className="mt-1 block text-sm text-muted">{p.position}, Pick {pickLabel(p.round, p.overall_pick)}</span>
       </span>
-      <span className={`score shrink-0 text-3xl sm:text-4xl ${tone}`}>{sign(p.grade4 ?? 0)}</span>
+      <span className={`score shrink-0 text-2xl sm:text-4xl ${tone}`}>{sign(p.grade4 ?? 0)}</span>
     </>
   );
   return (
-    <section className="border-t-2 border-ink pt-3">
+    <section className="min-w-0 border-t-2 border-ink pt-3">
       <h2 className="mb-3 flex items-center justify-between gap-3 text-sm text-muted">
         <span>{title}</span>
         <ManagerName id={p.manager_id} className="font-bold text-ink" />
@@ -89,7 +90,7 @@ export default async function DraftDetailPage({ params }: { params: Promise<{ se
       </PageHeader>
 
       {best && worst && (
-        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
           <Headline title="Bester Pick" p={best} tone="text-ok" />
           <Headline title="Schlechtester Pick" p={worst} tone="text-bad" />
         </div>

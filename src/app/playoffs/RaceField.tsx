@@ -58,7 +58,7 @@ export default function RaceField({ lanes, label }: { lanes: Lane[]; label: stri
               <li key={l.id} className="flex h-16 items-stretch border-b border-rule">
                 <div className="flex w-[var(--label)] shrink-0 items-center gap-3 pl-3 sm:pl-5">
                   <div className="min-w-0 sm:flex-1">
-                    <Link href={`/manager/${l.id}`} className="block truncate text-sm font-bold leading-tight underline-offset-4 hover:underline sm:text-lg">{l.id}</Link>
+                    <Link href={`/manager/${l.id}`} className="relative block truncate text-sm font-bold leading-tight underline-offset-4 hover:underline sm:text-lg pointer-coarse:-my-[13px] pointer-coarse:py-[13px]">{l.id}</Link>
                     {l.sub && <span className="block text-xs tabular-nums text-muted max-sm:hidden">{l.sub}</span>}
                     <span className="score mt-0.5 block whitespace-nowrap text-lg sm:hidden">{fmtPct(l.pct)}</span>
                   </div>

@@ -21,7 +21,7 @@ export interface PickRow {
   grade4: number;
 }
 export interface OwnerRanking { id: string; avgGrade: number; picks: number; positive: number }
-export interface DraftSummary { season_year: number; manager_id: string; avg: number; draftNo: number }
+export interface DraftSummary { season_year: number; manager_id: string; avg: number }
 
 type TabKey = "overview" | "picks" | "positions" | "all";
 const TABS: { key: TabKey; label: string }[] = [
@@ -66,7 +66,7 @@ function DraftList({ title, list, tone }: { title: string; list: DraftSummary[];
               <Helmet id={d.manager_id} size={32} />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{d.manager_id}</span>
-                <span className="block text-sm text-muted">Draft {d.draftNo}, Saison {d.season_year}</span>
+                <span className="block text-sm text-muted">Draft {d.season_year}</span>
               </span>
               <span className={`score shrink-0 text-2xl ${tone === "positive" ? "text-ok" : "text-bad"}`}>{sign(d.avg)}</span>
             </Link>

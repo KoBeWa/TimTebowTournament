@@ -38,6 +38,12 @@ const MATCHUP_RECORDS = new Set([
   "highest_playoff_combined", "lowest_playoff_combined",
 ]);
 
+// "Seit Woche 15 der Saison 2026, also seit einer Woche."
+function heldSince({ from_year, from_week, weeks_held }: TimelineEntry) {
+  const from = from_week > 0 ? `Woche ${from_week} der Saison ${from_year}` : `der Saison ${from_year}`;
+  return `Seit ${from}, also seit ${weeks_held === 1 ? "einer Woche" : `${weeks_held} Wochen`}.`;
+}
+
 // ============================================================
 // PAGE COMPONENT
 // ============================================================
@@ -132,14 +138,14 @@ export default async function RecordDetailPage({
           <section aria-label="Aktueller Rekordhalter" className="turf -mx-4 flex flex-wrap items-center gap-x-10 gap-y-5 px-4 py-6 sm:mx-0 sm:px-8">
             <div className="flex min-w-0 items-center gap-4">
               <Helmet id={currentHolder.manager_id} size={96} className="h-auto w-16 [--helmet-mask:var(--color-chalk)] sm:w-24" />
-              <div>
-                <p className="text-sm text-muted">Hält den Rekord</p>
+              <p>
                 <Link href={`/manager/${currentHolder.manager_id}`} className="display-title block text-4xl underline-offset-8 hover:underline sm:text-5xl">{currentHolder.manager_id}</Link>
-              </div>
+                <span className="mt-1 block text-sm text-muted">hält den Rekord.</span>
+              </p>
             </div>
             <p className="score text-6xl sm:ml-auto sm:text-7xl">{fmtVal(Number(currentHolder.record_value))}</p>
             <p className="w-full text-muted">
-              {fmtPeriod(currentHolder).replace("seit", "Seit")}, das sind {currentHolder.weeks_held} {currentHolder.weeks_held === 1 ? "Woche" : "Wochen"}.
+              {heldSince(currentHolder)}
               {original && original !== recordLabel && ` Im Regelwerk: ${original}.`}
             </p>
           </section>

@@ -64,7 +64,10 @@ export default function PositionStats({ data }: { data: PositionData[] }) {
 
   const current = data.find((d) => d.position === pos);
   if (!current) return null;
-  const max = Math.max(...current.ownerRankings.map((o) => Math.abs(o.avgGrade)), 0.01);
+  // the scale always holds the zero line, which sits where the values put it
+  const low = Math.min(0, ...current.ownerRankings.map((o) => o.avgGrade));
+  const span = Math.max(0, ...current.ownerRankings.map((o) => o.avgGrade)) - low || 1;
+  const zero = (-low / span) * 100;
 
   return (
     <div className="space-y-12">
@@ -72,22 +75,22 @@ export default function PositionStats({ data }: { data: PositionData[] }) {
 
       <section>
         <h2 className="section-title">Wer draftet die besten {POS_LABEL[pos] ?? pos}?</h2>
-        <p className="mt-2 text-muted">Ø Note je Manager. Die Balken gehen von der Null aus nach rechts (besser als erwartet) oder links.</p>
+        <p className="mt-2 text-muted">Ø Note je Manager. Die Balken gehen von der Null aus nach rechts (besser als erwartet) oder links (schlechter).</p>
         <ol className="mt-4 border-t-2 border-ink">
           {current.ownerRankings.map((o) => (
             <li key={o.id} className="flex min-h-14 items-center gap-2 border-b border-rule">
-              <ManagerName id={o.id} className="w-[5.75rem] shrink-0 font-bold sm:w-32" />
+              <ManagerName id={o.id} className="w-28 shrink-0 font-bold sm:w-32" />
               <span aria-hidden className="relative h-6 flex-1">
-                <span className="absolute inset-y-[-0.5rem] left-1/2 w-0.5 bg-ink" />
+                <span className="absolute inset-y-[-0.5rem] w-0.5 -translate-x-1/2 bg-ink" style={{ left: `${zero}%` }} />
                 <span className="absolute inset-y-0" style={{
                   background: MANAGER_COLORS[o.id],
-                  width: `${(Math.abs(o.avgGrade) / max) * 50}%`,
-                  ...(o.avgGrade >= 0 ? { left: "50%" } : { right: "50%" }),
+                  width: `${(Math.abs(o.avgGrade) / span) * 100}%`,
+                  left: `${zero + (Math.min(0, o.avgGrade) / span) * 100}%`,
                 }} />
               </span>
-              <span className="w-24 shrink-0 text-right sm:w-32">
+              <span className="w-16 shrink-0 text-right sm:w-32">
                 <span className={`score block text-lg ${o.avgGrade >= 0 ? "text-ok" : "text-bad"}`}>{sign(o.avgGrade)}</span>
-                <span className="block text-xs tabular-nums text-muted">{o.picks} Picks<span className="max-sm:hidden">, </span><span className="max-sm:block">{o.positive} positiv</span></span>
+                <span className="block text-xs tabular-nums text-muted">{o.picks} Picks<span className="max-sm:hidden">, {o.positive} positiv</span></span>
               </span>
             </li>
           ))}

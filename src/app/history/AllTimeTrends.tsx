@@ -14,7 +14,7 @@ const METRICS: { key: MetricKey; label: string; hint: string; format: (v: number
   { key: "winPct", label: "Siegquote", hint: "Anteil gewonnener Spiele bis zu dieser Woche", format: (v) => fmtPctPoints(v) },
   { key: "points", label: "Punkte", hint: "Punkte insgesamt", format: (v) => fmtInt(v) },
   { key: "elo", label: "Elo", hint: "Elo-Rating nach jedem Spiel", format: (v) => `${v}` },
-  { key: "titles", label: "Titel", hint: "Meisterschaften insgesamt", format: (v) => `${v}` },
+  { key: "titles", label: "Titel", hint: "Titel insgesamt", format: (v) => `${v}` },
   { key: "rank", label: "Platz", hint: "Platz in der ewigen Tabelle (Siege, dann Punkte)", format: (v) => `${v}.` },
 ];
 

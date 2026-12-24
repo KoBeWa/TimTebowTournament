@@ -8,6 +8,7 @@ import Stars from "@/components/manager/Stars";
 import ManagerName from "@/components/ui/ManagerName";
 import { FieldStrip } from "@/components/field/Field";
 import { loadManagerPlayers, playerHref } from "@/lib/players";
+import { getSeasonState } from "@/lib/season";
 import { fmtNum, fmtPct } from "@/lib/format";
 import PlayerPhoto from "../PlayerPhoto";
 import Career from "./Career";
@@ -99,7 +100,7 @@ export default async function ManagerPage({ params }: { params: Promise<{ name: 
   const { name } = await params;
   if (!MANAGERS.includes(name as (typeof MANAGERS)[number])) notFound();
 
-  const [data, players] = await Promise.all([getManagerData(name), getPlayerRows(name)]);
+  const [data, players, season] = await Promise.all([getManagerData(name), getPlayerRows(name), getSeasonState()]);
   const loyal = await getLoyal(name, players);
 
   const championships = data.playoffs.filter((p) => p.final_rank === 1).length;
@@ -109,7 +110,11 @@ export default async function ManagerPage({ params }: { params: Promise<{ name: 
   const totalPF = data.results.reduce((s, r) => s + Number(r.points_for || 0), 0);
   const numSeasons = data.results.length;
   const winPct = totalWins / (totalWins + totalLosses + totalTies);
-  const playoffApps = data.playoffs.filter((p) => p.seed <= 4).length;
+  // The running season has no playoff rows yet; its places count as soon as the regular season is over
+  const rank = season.standings.find((s) => s.manager_id === name)?.reg_rank;
+  const inRunningPlayoffs = season.week >= season.regWeeks && rank !== undefined && rank <= season.playoffTeams
+    && !data.playoffs.some((p) => p.season_year === season.year);
+  const playoffApps = data.playoffs.filter((p) => p.seed <= 4).length + (inRunningPlayoffs ? 1 : 0);
 
   const allScores = data.matchups.map((m) => m.myScore);
   const bestScore = Math.max(...allScores, 0);
@@ -141,18 +146,18 @@ export default async function ManagerPage({ params }: { params: Promise<{ name: 
   return (
     <div className="space-y-14 sm:space-y-20">
       <header className="-mx-4 -mt-7 px-4 pb-7 pt-6 sm:mx-0 sm:mt-0 sm:px-8 sm:pb-9 sm:pt-8" style={onColor}>
-        <div className="flex items-center gap-4 sm:gap-8">
-          <Helmet id={name} mono size={200} className="h-auto w-28 sm:w-48 lg:w-56" />
+        <div className="flex items-center gap-3 sm:gap-8">
+          <Helmet id={name} mono size={200} className="h-auto w-20 shrink-0 sm:w-48 lg:w-56" />
           <div className="min-w-0">
             <div className="flex min-h-5"><Stars n={championships} size={20} /></div>
-            <h1 className="display-title text-4xl sm:text-6xl lg:text-[7rem]">{name}</h1>
+            <h1 className="display-title whitespace-nowrap text-3xl sm:text-6xl lg:text-[7rem]">{name}</h1>
             <p className="mt-2 text-sm sm:text-base">
-              {championships === 0 ? `Seit ${firstYear} dabei, noch ohne Titel` : `Meister ${new Intl.ListFormat("de").format(titleYears.map(String))}`}
+              {championships === 0 ? `Seit ${firstYear} dabei, noch ohne Titel` : `Champion ${new Intl.ListFormat("de").format(titleYears.map(String))}`}
             </p>
           </div>
         </div>
         <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t-2 border-current pt-5 sm:grid-cols-4">
-          {[["Bilanz Hauptrunde", record], ["Titel", String(championships)], ["Siegquote", fmtPct(winPct)], ["Playoffs erreicht", String(playoffApps)]].map(([label, value]) => (
+          {[["Bilanz Regular Season", record], ["Titel", String(championships)], ["Siegquote", fmtPct(winPct)], ["Playoffs erreicht", String(playoffApps)]].map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse">
               <dt className="mt-1 text-sm">{label}</dt>
               <dd className="score text-4xl sm:text-5xl lg:text-6xl">{value}</dd>
@@ -170,7 +175,7 @@ export default async function ManagerPage({ params }: { params: Promise<{ name: 
         <h2 className="section-title">Die Karriere</h2>
         <p className="mt-2 max-w-[62ch] text-muted">
           Der Platz am Ende jeder Saison. Über der orangen Linie sind die ersten vier, ein Stern steht für den Titel.
-          {career.some((c) => !c.final) && ` Das gestrichelte Trikot ${CURRENT_SEASON} zeigt den Platz nach der Hauptrunde.`}
+          {career.some((c) => !c.final) && ` Das gestrichelte Trikot ${CURRENT_SEASON} zeigt den Platz nach der Regular Season.`}
         </p>
         <div className="mt-6"><Career id={name} seasons={career} /></div>
       </section>

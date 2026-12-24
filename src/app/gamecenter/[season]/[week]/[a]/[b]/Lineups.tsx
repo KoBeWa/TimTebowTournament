@@ -133,7 +133,7 @@ function Bench({ id, players }: { id: string; players: LineupPlayer[] }) {
       <div className="border-b-2 border-ink pb-2">
         <ManagerName id={id} size={26} className="font-bold" />
         <p className="text-sm text-muted">
-          {missed === 0 ? "Niemand auf der Bank war besser als ein Starter." : missed === 1 ? "Einer hätte spielen müssen." : `${missed} hätten spielen müssen.`}
+          {missed === 0 ? "Niemand auf der Bank war besser als ein Starter." : missed === 1 ? "Einer hätte starten sollen." : `${missed} hätten starten sollen.`}
         </p>
       </div>
       <ul>

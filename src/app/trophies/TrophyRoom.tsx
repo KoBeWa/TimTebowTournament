@@ -19,7 +19,7 @@ type Sort = "titles" | "badges" | "junk";
 const TABS = [
   { key: "vitrine", label: "Vitrine" },
   { key: "schrott", label: "Schrottregal" },
-  { key: "records", label: "Records" },
+  { key: "records", label: "Rekorde je Manager" },
   { key: "browse", label: "Alle Rekorde" },
 ] as const;
 
@@ -140,14 +140,14 @@ function RecordCount({ records }: { records: RecordHolder[] }) {
     <section>
       <div className="grid grid-cols-[6.5rem_1fr_3rem] items-end gap-x-3 border-b-2 border-ink pb-2 text-xs text-muted sm:grid-cols-[10rem_1fr_5rem]">
         <span>Manager</span>
-        <span className="grid grid-cols-2"><span className="pr-2 text-right">Negative Records</span><span className="pl-2">Positive Records</span></span>
+        <span className="grid grid-cols-2"><span className="pr-2 text-right">Schlechte Rekorde</span><span className="pl-2">Gute Rekorde</span></span>
         <span className="text-right">Gesamt</span>
       </div>
       <ul>
         {rows.map((r) => (
           <li key={r.manager} className="border-b border-rule">
             <Link href={`/trophies/records?holder=${r.manager}`} className="grid min-h-14 grid-cols-[6.5rem_1fr_3rem] items-center gap-x-3 hover:bg-surface-2 sm:grid-cols-[10rem_1fr_5rem]"
-              aria-label={`${r.manager}: ${r.positive} positive und ${r.negative} negative Records, zur Liste`}>
+              aria-label={`${r.manager}: ${r.positive} gute und ${r.negative} schlechte Rekorde, zur Liste`}>
               <span className="flex items-center gap-2 font-semibold"><Helmet id={r.manager} size={24} />{r.manager}</span>
               <span className="grid grid-cols-2 items-center">
                 <span className="flex items-center justify-end gap-2 border-r-2 border-ink py-2">
@@ -180,7 +180,7 @@ export default function TrophyRoom({ achievements, records }: { achievements: Ac
     <div>
       <PageHeader title="Trophy Room" description={
         tab === "schrott" ? "Was niemand in seiner Vitrine haben will: letzte Plätze, Klatschen und verpatzte Drafts."
-          : "Pokale für die Meister, Medaillen für Platz 2 und 3. Wer hat was im Regal?"} />
+          : "Pokale für die Champions, Medaillen für Platz 2 und 3. Wer hat was im Regal?"} />
 
       <Tabs tabs={TABS} value={tab} label="Bereich"
         onChange={(k) => { if (k === "browse") router.push("/trophies/records"); else setTab(k); }} />
@@ -190,7 +190,7 @@ export default function TrophyRoom({ achievements, records }: { achievements: Ac
           <>
             <Tabs size="sm" tabs={SORTS} value={sort} onChange={setSort} label="Reihenfolge" />
             <Cabinet rows={[...rows].sort(SORTERS[sort])} />
-            <p className="max-w-[62ch] text-sm text-muted">Ein Tipp auf einen Namen öffnet sein Regal mit allen Abzeichen, was sie bedeuten und wann sie kamen.</p>
+            <p className="max-w-[62ch] text-sm text-muted">Ein Tipp auf einen Namen öffnet sein Regal mit allen Badges, was sie bedeuten und wann sie kamen.</p>
           </>
         )}
         {tab === "schrott" && <JunkShelf rows={[...rows].sort(SORTERS.junk)} />}

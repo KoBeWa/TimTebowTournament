@@ -61,12 +61,15 @@ export default async function HomeView({ state }: { state: SeasonState }) {
   const reigning = finals.at(-1);
   const race = raceLines(state.games, regWeeks);
   const top = lastGames.flatMap((g) => [{ id: g.manager_a, s: g.score_a }, { id: g.manager_b, s: g.score_b }]).sort((x, y) => y.s - x.s)[0];
+  const average = lastGames.reduce((sum, g) => sum + g.score_a + g.score_b, 0) / (lastGames.length * 2 || 1);
+  const margin = (g: (typeof lastGames)[number]) => Math.abs(g.score_a - g.score_b);
+  const closest = [...lastGames].sort((x, y) => margin(x) - margin(y))[0];
 
   return (
     <div className="space-y-14 sm:space-y-20">
       {lead ? (
         <NextGameHero fixture={lead} titles={titles} record={duel} link={`/h2h?a=${lead.a}&b=${lead.b}`}
-          heading={isFinal ? `Finale ${CURRENT_SEASON}` : lead.title ? `${lead.title} ${CURRENT_SEASON}` : `Topspiel der Woche ${lead.week}`} />
+          heading={isFinal ? `Finale ${CURRENT_SEASON}, Woche ${lead.week}` : lead.title ? `${lead.title} ${CURRENT_SEASON}` : `Topspiel der Woche ${lead.week}`} />
       ) : reigning && <ChampionHero final={reigning} titles={titles[reigning.winner] ?? 0} />}
 
       {others.length > 0 && (
@@ -81,7 +84,11 @@ export default async function HomeView({ state }: { state: SeasonState }) {
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
             <div>
               <h2 className="section-title">So lief Woche {week}</h2>
-              {top && <p className="mt-2 text-muted">{top.id} war mit {fmtNum(top.s)} Punkten am stärksten.</p>}
+              {top && (
+                <p className="mt-2 max-w-[62ch] text-muted">
+                  {top.id} war mit {fmtNum(top.s)} Punkten am stärksten, der Schnitt der Liga lag bei {fmtNum(average)}. Am engsten war {closest.manager_a} gegen {closest.manager_b} mit {fmtNum(margin(closest))} Punkten Abstand.
+                </p>
+              )}
             </div>
             <Link href="/gamecenter" className="more">Aufstellungen im Gamecenter</Link>
           </div>
@@ -131,7 +138,7 @@ export default async function HomeView({ state }: { state: SeasonState }) {
       {records.length > 0 && (
         <section>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <h2 className="section-title">Rekorde, die diese Saison gefallen sind</h2>
+            <h2 className="section-title">Neue Rekorde {CURRENT_SEASON}</h2>
             <Link href="/trophies/records" className="more">Alle Rekorde</Link>
           </div>
           <ul className="mt-5 grid gap-x-10 border-t-2 border-ink md:grid-cols-2">

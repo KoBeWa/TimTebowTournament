@@ -46,7 +46,7 @@ export default function PathToPlayoffs({ odds, games }: { odds: OddsRow[]; games
 
       {M === 0 || row.odds_if_win == null || row.odds_if_loss == null ? (
         <p className="max-w-[62ch] border-t-2 border-ink pt-4 text-muted">
-          Für {id} stehen keine Hauptrunden-Spiele mehr an. Die Chance liegt bei {fmtPct(row.playoff_pct)}.
+          Für {id} stehen keine Spiele der Regular Season mehr an. Die Chance liegt bei {fmtPct(row.playoff_pct)}.
         </p>
       ) : (
         <>

@@ -6,6 +6,18 @@ import type { RankingRow } from "./metrics";
 
 export const metadata: Metadata = { title: "Rankings" };
 
+// Every graded pick, so the draft value is the mean over all picks as on /drafts
+async function getPickGrades() {
+  const rows: { manager_id: string; grade4: number }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("draft_picks").select("manager_id, grade4").not("grade4", "is", null)
+      .order("season_year").order("overall_pick").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) return rows;
+  }
+}
+
 // Supabase returns at most 1000 rows per request
 async function getAchievementOwners() {
   const rows: { manager_id: string }[] = [];
@@ -21,7 +33,7 @@ async function getRankings(): Promise<RankingRow[]> {
   const [
     { data: base },
     { data: leagueRec },
-    { data: draft },
+    draft,
     { data: coach },
     { data: manager },
     { data: ptsShare },
@@ -30,7 +42,7 @@ async function getRankings(): Promise<RankingRow[]> {
   ] = await Promise.all([
     supabase.from("v_alltime_standings").select("manager_id, avg_pf_per_season"),
     supabase.from("v_league_records").select("manager_id, avg_sos, total_luck, top_score_pct"),
-    supabase.from("v_league_rating").select("manager_id, avg_grade4"),
+    getPickGrades(),
     supabase.from("v_league_rating").select("manager_id, coach_score"),
     supabase.from("v_lineup_efficiency").select("manager_id, lineup_efficiency"),
     supabase.from("v_points_share").select("manager_id, points_share_pct"),
@@ -41,8 +53,8 @@ async function getRankings(): Promise<RankingRow[]> {
   // Aggregate per manager
   const avgDraft: Record<string, number[]> = {};
   const avgCoach: Record<string, number[]> = {};
-  for (const r of draft ?? []) {
-    (avgDraft[r.manager_id] ??= []).push(Number(r.avg_grade4));
+  for (const r of draft) {
+    (avgDraft[r.manager_id] ??= []).push(Number(r.grade4));
   }
   for (const r of coach ?? []) {
     (avgCoach[r.manager_id] ??= []).push(Number(r.coach_score));

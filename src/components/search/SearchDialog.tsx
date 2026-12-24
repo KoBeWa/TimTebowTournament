@@ -92,13 +92,14 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
     if (el && !el.open) { el.showModal(); inputRef.current?.focus(); }
   }, []);
 
+  // read while rendering: showModal and the input focus run before any effect
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
-    return () => { root.style.overflow = overflow; before?.focus?.({ preventScroll: true }); };
-  }, []);
+    return () => { root.style.overflow = overflow; opener?.focus?.({ preventScroll: true }); };
+  }, [opener]);
 
   useEffect(() => {
     if (!q) return;

@@ -50,7 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Playoff-Chancen", href: "/playoffs", icon: "odds", desc: "Chancen und Path to Playoffs" },
       { label: "Live-Prognose", href: "/playoffs/live", icon: "live", desc: "Playoff-Chancen während des Spieltags" },
       { label: `Tabelle ${CURRENT_SEASON}`, href: `/history/${CURRENT_SEASON}`, icon: "table", desc: "Standings und Playoffs" },
-      { label: "Rückblick", href: "/rueckblick", icon: "review", desc: "Deine Saison in acht Karten" },
+      { label: "Rückblick", href: "/rueckblick", icon: "review", desc: "Deine Saison in neun Karten" },
       { label: "Playoff-Challenge", href: "/playoff-challenge", icon: "challenge", desc: "NFL-Playoffs mit eigenem Team" },
     ],
   },

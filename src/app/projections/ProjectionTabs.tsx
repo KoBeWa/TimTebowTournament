@@ -150,8 +150,8 @@ function ManagerView({ rows }: { rows: ProjRow[] }) {
 type GameKind = "upsets" | "over" | "under";
 const KINDS: { key: GameKind; label: string; note: string }[] = [
   { key: "upsets", label: "Überraschungen", note: "Der Sieger galt laut Projektion als Außenseiter. Die große Zahl ist sein Rückstand in der Projektion." },
-  { key: "over", label: "Über der Projektion", note: "Die meisten Punkte über dem Erwartungswert." },
-  { key: "under", label: "Unter der Projektion", note: "Die meisten Punkte unter dem Erwartungswert." },
+  { key: "over", label: "Über der Projektion", note: "Die meisten Punkte über der Projektion." },
+  { key: "under", label: "Unter der Projektion", note: "Die meisten Punkte unter der Projektion." },
 ];
 
 function Side({ id, score, proj, won }: { id: string; score: number; proj: number; won: boolean }) {

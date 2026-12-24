@@ -41,34 +41,65 @@ const unit: Record<SortKey, string> = {
 const years = (p: PlayerListRow) =>
   !p.first_season ? "" : p.first_season === p.last_season ? `${p.first_season}` : `${p.first_season} bis ${p.last_season}`;
 
-// A trading card: the player cut out on the colour of the manager who had him longest
-function Card({ p, rank, sort }: { p: PlayerListRow; rank: number; sort: SortKey }) {
-  const color = p.top_manager ? MANAGER_COLORS[p.top_manager] : undefined;
+// The photo stands on the colour of the manager who had him longest
+function block(p: PlayerListRow) {
+  return p.top_manager
+    ? { background: MANAGER_COLORS[p.top_manager], color: MANAGER_INK[p.top_manager] }
+    : { background: "var(--color-paper-3)" };
+}
+
+function Owner({ p, size = 18 }: { p: PlayerListRow; size?: number }) {
+  if (!p.top_manager) return null;
+  return (
+    <span className="flex items-center gap-1.5">
+      <Helmet id={p.top_manager} size={size} />
+      <span className="font-semibold text-ink">{p.top_manager}</span>
+      <span className="tabular-nums">{p.top_manager_weeks} Wochen</span>
+    </span>
+  );
+}
+
+// Number one: the big card
+function Lead({ p, sort }: { p: PlayerListRow; sort: SortKey }) {
   return (
     <li className="min-w-0">
-      <Link href={playerHref(p.player_key)} className="group block h-full rounded-[var(--radius-card)] border border-rule bg-paper-2 hover:border-ink">
-        <div className="relative overflow-hidden rounded-t-[3px]" style={color ? { background: color, color: MANAGER_INK[p.top_manager!] } : { background: "var(--color-paper-3)" }}>
-          <span className="score absolute left-3 top-3 text-2xl" aria-label={`Platz ${rank}`}>{rank}</span>
-          <PlayerCutout p={p} eager className="h-32 px-3 pt-3 sm:h-52" textClass="text-5xl sm:text-6xl" />
+      <Link href={playerHref(p.player_key)} className="group flex h-full flex-col rounded-[var(--radius-card)] border border-rule bg-paper-2 hover:border-ink">
+        <div className="relative min-h-44 flex-1 overflow-hidden rounded-t-[3px] sm:min-h-64" style={block(p)}>
+          <span className="score absolute left-4 top-3 text-5xl" aria-label="Platz 1">1</span>
+          <PlayerCutout p={p} eager className="absolute inset-0 px-3 pt-3" textClass="text-6xl sm:text-8xl" />
         </div>
-        <div className="p-3 sm:p-4">
-          <p className="display-title min-h-[2.1em] text-lg text-ink underline-offset-4 group-hover:underline sm:text-2xl">{p.player_name}</p>
-          <p className="score mt-2 text-3xl text-ink sm:text-4xl">{figure(p, sort)}</p>
-          <p className="mt-1 text-sm text-muted">{unit[sort]}</p>
-          <dl className="mt-3 space-y-1 border-t border-rule pt-3 text-sm text-muted">
-            <div className="flex justify-between gap-2">
-              <dt>{p.position ?? "–"}</dt>
-              <dd className="tabular-nums">{p.starts} Starts</dd>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <dt className="max-sm:sr-only">Meist bei</dt>
-              <dd className="flex min-w-0 items-center gap-1.5 font-semibold text-ink">
-                {p.top_manager ? <><Helmet id={p.top_manager} size={18} /><span className="truncate">{p.top_manager}</span></> : "–"}
-              </dd>
-              <dd className="shrink-0 tabular-nums sm:hidden">{p.top_manager_weeks} W</dd>
-            </div>
-          </dl>
+        <div className="p-4 sm:p-5">
+          <p className="display-title text-3xl text-ink underline-offset-4 group-hover:underline sm:text-4xl">{p.player_name}</p>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-muted">
+            <span className="score text-5xl text-ink">{figure(p, sort)}</span>{unit[sort]}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule pt-3 text-sm text-muted">
+            <span>{p.position ?? "–"}</span><span className="tabular-nums">{p.starts} Starts</span><Owner p={p} />
+          </div>
         </div>
+      </Link>
+    </li>
+  );
+}
+
+// Numbers two to four: one row each, the same height whatever the name does
+function Runner({ p, rank, sort }: { p: PlayerListRow; rank: number; sort: SortKey }) {
+  return (
+    <li className="flex min-w-0">
+      <Link href={playerHref(p.player_key)} className="group flex w-full items-stretch rounded-[var(--radius-card)] border border-rule bg-paper-2 hover:border-ink">
+        <span className="relative flex w-24 shrink-0 items-end overflow-hidden rounded-l-[3px] sm:w-36" style={block(p)}>
+          <span className="score absolute left-2 top-1.5 text-2xl" aria-label={`Platz ${rank}`}>{rank}</span>
+          <PlayerCutout p={p} eager className="h-24 w-full pt-2 sm:h-32" textClass="pl-3 text-2xl sm:text-4xl" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4">
+          <span className="display-title text-lg text-ink underline-offset-4 group-hover:underline sm:text-2xl">{p.player_name}</span>
+          <span className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+            <span className="score text-2xl text-ink sm:text-3xl">{figure(p, sort)}</span>{unit[sort]}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+            <span>{p.position ?? "–"}</span><Owner p={p} size={16} />
+          </span>
+        </span>
       </Link>
     </li>
   );
@@ -152,8 +183,15 @@ export default function PlayersBrowser({ players }: { players: PlayerListRow[] }
               {manager !== "all" ? `${manager}s Beste` : "Die Besten"}{pos !== "all" ? ` auf ${pos}` : ""}
             </h2>
             <p className="mt-2 text-sm text-muted">Sortiert nach: {sortLabel}. Die Farbe zeigt, wer ihn am längsten hatte.</p>
-            <ol className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {best.map((p, i) => <Card key={p.player_key} p={p} rank={i + 1} sort={cardSort} />)}
+            <ol className="mt-5 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+              {best[0] && <Lead p={best[0]} sort={cardSort} />}
+              {best.length > 1 && (
+                <li className="min-w-0">
+                  <ol start={2} className="grid h-full auto-rows-fr grid-cols-1 gap-3 sm:gap-4">
+                    {best.slice(1).map((p, i) => <Runner key={p.player_key} p={p} rank={i + 2} sort={cardSort} />)}
+                  </ol>
+                </li>
+              )}
             </ol>
           </section>
 
@@ -169,7 +207,7 @@ export default function PlayersBrowser({ players }: { players: PlayerListRow[] }
                       <th key={s.key} title={s.title} aria-sort={sort === s.key ? (s.key === "player_name" ? "ascending" : "descending") : undefined}
                         className={s.key === "player_name" ? "text-left" : "px-3 text-right"}>
                         <button type="button" onClick={() => setS(s.key)}
-                          className={`inline-flex min-h-11 items-center ${sort === s.key ? "font-bold text-ink underline decoration-accent decoration-4 underline-offset-8" : "hover:text-ink"}`}>
+                          className={`inline-flex min-h-11 min-w-11 items-center ${s.key === "player_name" ? "" : "justify-end"} ${sort === s.key ? "font-bold text-ink underline decoration-accent decoration-4 underline-offset-8" : "hover:text-ink"}`}>
                           {s.head}
                         </button>
                       </th>

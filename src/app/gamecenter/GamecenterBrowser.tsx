@@ -68,8 +68,7 @@ export default function GamecenterBrowser({ initial }: { initial: WeekView }) {
   return (
     <div className="space-y-10 sm:space-y-12">
       <section className="turf -mx-4 -mt-7 px-4 pb-5 pt-6 sm:mx-0 sm:mt-0 sm:px-8 sm:pt-8">
-        <p className="text-base font-semibold text-muted">Gamecenter</p>
-        <h1 className="display-title mt-1 text-4xl sm:text-5xl" aria-live="polite">{weekName(week, weeks.regWeeks)}{week > weeks.regWeeks ? "" : ","} {weeks.season}</h1>
+        <h1 className="display-title text-4xl sm:text-5xl" aria-live="polite">{weekName(week, weeks.regWeeks)}{week > weeks.regWeeks ? "" : ","} {weeks.season}</h1>
         <p className="mt-3 min-h-12 max-w-[62ch] text-base text-muted sm:min-h-6">{headline(view)}</p>
         <div className="mt-5">
           <Tabs tabs={YEARS} value={want.season} onChange={(s) => choose(s, null)} label="Saison" />

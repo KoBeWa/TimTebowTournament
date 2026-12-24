@@ -31,10 +31,17 @@ function UrlPair({ fallback, onPair }: { fallback: Pair; onPair: (p: Pair) => vo
   const params = useSearchParams();
   const a = params.get("a"), b = params.get("b");
   useEffect(() => {
-    if (!isManager(a) && !isManager(b)) return onPair(fallback);
-    const first = isManager(a) ? a : fallback.find((m) => m !== b)!;
-    const second = isManager(b) && b !== first ? b : [...fallback].reverse().find((m) => m !== first)!;
-    onPair([first, second]);
+    let pair = fallback;
+    if (isManager(a) || isManager(b)) {
+      const first = isManager(a) ? a : fallback.find((m) => m !== b)!;
+      const second = isManager(b) && b !== first ? b : [...fallback].reverse().find((m) => m !== first)!;
+      pair = [first, second];
+    }
+    onPair(pair);
+    // an address that names something else than what is shown is corrected
+    if ((a !== null || b !== null) && (a !== pair[0] || b !== pair[1])) {
+      window.history.replaceState(null, "", `?a=${pair[0]}&b=${pair[1]}`);
+    }
   }, [a, b, fallback, onPair]);
   return null;
 }
@@ -117,7 +124,7 @@ export default function HeadToHead({ initial, titles }: { initial: InitialH2H; t
     <div className={`flex min-w-0 flex-col gap-1 ${right ? "items-end text-right" : "items-start"}`}>
       <Helmet id={id} flip={right} size={96} className="h-auto w-16 sm:w-24" />
       <span className="h-4"><Stars n={titles[id] ?? 0} size={14} /></span>
-      <span className="display-title text-2xl sm:text-5xl">{id}</span>
+      <span className="display-title whitespace-nowrap text-lg sm:text-5xl">{id}</span>
     </div>
   );
 
@@ -141,11 +148,11 @@ export default function HeadToHead({ initial, titles }: { initial: InitialH2H; t
       <div aria-busy={pending && !error} className={`space-y-12 transition-opacity ${pending ? "opacity-50" : ""}`}>
         <section aria-label={`${a} gegen ${b}`}>
           <div className="turf">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 px-3 pb-4 pt-5 sm:gap-6 sm:px-8">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 px-3 pb-4 pt-5 sm:gap-6 sm:px-8">
               {side(a)}
               <div className="pb-1 text-center">
-                <div className="score whitespace-nowrap text-4xl sm:text-6xl">{matchups.length ? text(all) : "0-0"}</div>
-                <div className="mt-2 text-sm text-muted">{fmtInt(matchups.length)} Duelle</div>
+                <div className="score whitespace-nowrap text-3xl sm:text-6xl">{matchups.length ? text(all) : "0-0"}</div>
+                <div className="mt-2 whitespace-nowrap text-sm text-muted">{fmtInt(matchups.length)} Duelle</div>
               </div>
               {side(b, true)}
             </div>
@@ -161,7 +168,7 @@ export default function HeadToHead({ initial, titles }: { initial: InitialH2H; t
           </div>
           {matchups.length > 0 && (
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-              <div className="border-t-2 border-ink pt-2"><dt className="text-sm text-muted">Reguläre Saison</dt><dd className="score mt-1 text-2xl">{text(reg)}</dd></div>
+              <div className="border-t-2 border-ink pt-2"><dt className="text-sm text-muted">Regular Season</dt><dd className="score mt-1 text-2xl">{text(reg)}</dd></div>
               <div className="border-t-2 border-ink pt-2"><dt className="text-sm text-muted">Playoffs</dt><dd className="score mt-1 text-2xl">{text(po)}</dd></div>
               <div className="col-span-2 border-t-2 border-ink pt-2 sm:col-span-1">
                 <dt className="text-sm text-muted">Die letzten fünf, neuestes zuerst</dt>

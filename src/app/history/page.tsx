@@ -82,7 +82,7 @@ export default async function HistoryPage() {
     <div className="space-y-14 sm:space-y-20">
       <section>
         <PageHeader title="History" description="Jeder Titel seit 2015, die ewige Tabelle und jede Saison zum Nachschlagen." />
-        <h2 className="sr-only">Meisterbanner</h2>
+        <h2 className="sr-only">Championbanner</h2>
         <Rafters finals={finals} open={open} />
       </section>
 

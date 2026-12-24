@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { CURRENT_SEASON } from "@/lib/constants";
 import { groupLineups, type RoundLineups } from "@/lib/playoffChallenge";
 import { AuthPanel, RecoveryForm } from "./AuthPanel";
 import type { ChallengeData } from "./ChallengeApp";
@@ -15,6 +17,7 @@ type Entry = { id: string; name: string };
 
 export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry: (id: string | null) => void }) {
   const { season, serverNow } = data;
+  const past = season < CURRENT_SEASON;
   const router = useRouter();
 
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -78,7 +81,7 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
     return (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <Landing data={data} now={now} />
-        {!seasonOver(data) && <AuthPanel />}
+        {!past && !seasonOver(data) && <AuthPanel />}
       </div>
     );
   }
@@ -90,7 +93,7 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
       {!recovery && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <span>Eingeloggt als <span className="text-ink">{session.user.email}</span></span>
-          <button type="button" className="btn" onClick={signOut}>Abmelden</button>
+          <button type="button" className="btn" onClick={signOut}>Ausloggen</button>
         </div>
       )}
 
@@ -103,7 +106,9 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
 
       {!loadError && entry === undefined && <LineupSkeleton />}
 
-      {entry === null && <JoinForm season={season} onJoined={() => void loadOwn()} />}
+      {entry === null && (past
+        ? <p className="cell p-5">In den Playoffs {season} hattest du kein Team. <Link href="/playoff-challenge" className="more">Zur aktuellen Challenge</Link></p>
+        : <JoinForm season={season} onJoined={() => void loadOwn()} />)}
 
       {entry && (
         <LineupEditor data={data} entry={entry} saved={saved} version={version} now={now} busy={loading}

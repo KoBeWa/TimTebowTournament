@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { LEAGUE_FOUNDED, SEASONS } from "@/lib/constants";
+import { SEASONS } from "@/lib/constants";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import { type DraftPick } from "./DraftBrowser";
@@ -81,10 +81,6 @@ async function getAllData() {
 
 function avg(arr: number[]) {
   return arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
-}
-
-function draftNumber(yr: number) {
-  return yr - LEAGUE_FOUNDED + 1;
 }
 
 export default async function DraftsPage() {
@@ -187,8 +183,8 @@ export default async function DraftsPage() {
         top10={top10}
         worst10={worst10}
         ownerRankings={ownerRankings}
-        bestDrafts={bestDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg, draftNo: draftNumber(d.season_year) }))}
-        worstDrafts={worstDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg, draftNo: draftNumber(d.season_year) }))}
+        bestDrafts={bestDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}
+        worstDrafts={worstDrafts.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}
         positionData={positionData}
         picks={picksWithGrade as DraftPick[]}
         drafts={draftList.map((d) => ({ season_year: d.season_year, manager_id: d.manager_id, avg: d.avg }))}

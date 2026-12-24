@@ -20,7 +20,7 @@ function Activity({ data, onSeason }: { data: ChartPoint[]; onSeason: (season: n
                 <span className="block bg-cool group-hover:bg-accent" style={{ height: `${(d.transactions / max) * 85}%` }} />
               </span>
               <span className={`mt-1.5 block text-center tabular-nums text-muted ${dense ? "text-2xs sm:text-sm" : "text-xs sm:text-sm"}`}>{d.label}</span>
-              <span className={`mt-1 block text-center font-bold tabular-nums ${dense ? "text-2xs sm:text-sm" : "text-sm"} ${d.trades ? "text-signal" : "text-muted"}`}>{d.trades}</span>
+              <span className={`mt-1 block text-center font-bold tabular-nums ${dense ? "text-2xs sm:text-sm" : "text-sm"} ${d.trades ? "text-ink" : "text-muted"}`}>{d.trades}</span>
             </>
           );
           const name = `${d.name}: ${d.transactions} Transaktionen, davon ${d.trades} Trades`;
@@ -34,7 +34,7 @@ function Activity({ data, onSeason }: { data: ChartPoint[]; onSeason: (season: n
         })}
       </ol>
       <p className="mt-3 text-sm text-muted">
-        Säulen zeigen alle Transaktionen, die untere Zahlenreihe die <span className="font-semibold text-signal">Trades</span> darin.
+        Säulen zeigen alle Transaktionen, die untere Zahlenreihe die <span className="font-bold text-ink">Trades</span> darin.
       </p>
     </div>
   );

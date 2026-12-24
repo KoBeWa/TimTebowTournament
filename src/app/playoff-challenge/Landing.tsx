@@ -38,7 +38,7 @@ export default function Landing({ data, now }: { data: ChallengeData; now: numbe
         <div className="px-4 pt-6 sm:px-8 sm:pt-8">
           <h2 className="display-title text-3xl sm:text-4xl">Wer bleibt, zählt doppelt</h2>
           <p className="mt-3 max-w-[54ch] text-base">
-            Stell in jeder Playoff-Runde acht NFL-Spieler auf. Wer einen Spieler Runde für Runde behält, bekommt seine Punkte immer wieder verdoppelt. Ab Anpfiff ist er gesperrt.
+            Stell in jeder Playoff-Runde acht NFL-Spieler auf. Behältst du einen Spieler, verdoppeln sich seine Punkte jede Runde. Jeder Spieler ist ab seinem Anpfiff gesperrt.
           </p>
           <Ladder className="mt-6" />
         </div>
@@ -65,7 +65,7 @@ export default function Landing({ data, now }: { data: ChallengeData; now: numbe
         )}
         {(noGames || over) && (
           <p className="border-t border-rule px-4 py-4 text-sm sm:px-8">
-            {noGames ? "Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt." : "Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar."}
+            {noGames ? "Die Spielpaarungen stehen nach Woche 18 fest. Registrieren kannst du dich schon jetzt." : data.entries.length ? "Die Playoffs sind vorbei. Die Rangliste bleibt sichtbar." : "Die Playoffs sind vorbei."}
           </p>
         )}
       </section>

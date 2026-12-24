@@ -20,7 +20,7 @@ export default function Tabs<T extends string | number>({ tabs, value, onChange,
     strip.scrollLeft = btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2;
   }, [value]);
 
-  const pad = size === "sm" ? "min-h-9 px-2.5 text-sm" : "min-h-11 px-3.5 text-base";
+  const pad = size === "sm" ? "min-h-9 px-2.5 text-sm pointer-coarse:min-h-11" : "min-h-11 px-3 text-base sm:px-3.5";
   return (
     <div role="tablist" aria-label={label}
       className="no-scrollbar relative inline-flex max-w-full overflow-x-auto shadow-[inset_0_-1px_0_var(--color-rule-2)]"

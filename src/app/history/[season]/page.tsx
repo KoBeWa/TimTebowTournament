@@ -112,7 +112,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ season:
             <h2 className="section-title">Playoffs</h2>
             {!champion && (
               <p className="mt-2 max-w-[60ch] text-sm text-muted">
-                {playoffsStarted ? `Das Finale läuft in Woche ${info.reg_season_weeks + 2}.` : "So wären die Paarungen nach heutigem Stand."}
+                {playoffsStarted ? `Das Finale steigt in Woche ${info.reg_season_weeks + 2}.` : "So wären die Paarungen nach heutigem Stand."}
               </p>
             )}
             <div className="mt-4">

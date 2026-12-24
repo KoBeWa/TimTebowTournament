@@ -40,7 +40,7 @@ export default function StickerHelmet({ name, stickers, active }: { name: string
   const anyActive = stickers.some((s) => s.group === active);
   return (
     <svg viewBox="0 0 640 600" className="h-auto w-full max-w-[34rem]" role="img"
-      aria-label={`Helm von ${name} mit ${stickers.length} Stickern, einer für jedes Abzeichen`}>
+      aria-label={`Helm von ${name} mit ${stickers.length} Stickern, einer für jedes Badge`}>
       <g fill="none" stroke="var(--color-chalk)" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round">
         <path d="M410 375h185c16 0 24 10 22 26l-15 104c-3 19-14 29-32 29H460" />
         <path d="M430 455h176M525 375l-12 159" />

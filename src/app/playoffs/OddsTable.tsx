@@ -67,7 +67,7 @@ export default function OddsTable({ rows, previous, over }: { rows: OddsRow[]; p
                   {over ? (
                     <td className="px-3 py-3">
                       {r.playoff_pct >= 0.5 ? <span className="font-bold text-ok">In den Playoffs</span>
-                        : r.manager_id === lastId ? <span className="text-bad">Letzter der Hauptrunde</span>
+                        : r.manager_id === lastId ? <span className="text-bad">Letzter der Regular Season</span>
                         : <span className="text-muted">Trostrunde</span>}
                     </td>
                   ) : (

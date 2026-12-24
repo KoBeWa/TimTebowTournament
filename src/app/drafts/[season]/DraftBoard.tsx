@@ -163,6 +163,7 @@ export default function DraftBoard({ picks, season }: { picks: BoardPick[]; seas
       <p className="mt-2 max-w-[62ch] text-muted">
         Die Note sagt, wie weit ein Pick über oder unter dem lag, was man an seiner Stelle erwarten durfte. Grün ab +5, rot ab −5, dazwischen im Rahmen. Antippen zeigt die Details.
       </p>
+      <p className="mt-2 max-w-[62ch] text-sm text-muted">VORP: Punkte mehr als ein frei verfügbarer Ersatz auf der Position.</p>
       <div className="my-4">
         <span className="md:hidden"><Tabs size="sm" label="Ansicht" tabs={VIEWS} value={view ?? "round"} onChange={setView} /></span>
         <span className="hidden md:inline"><Tabs label="Ansicht" tabs={VIEWS} value={view ?? "board"} onChange={setView} /></span>

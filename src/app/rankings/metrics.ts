@@ -29,7 +29,7 @@ export type Metric = {
 
 export const METRICS: Metric[] = [
   { key: "avg_pf_season", label: "Punkte je Saison", hint: "Punkte in der Regular Season, im Schnitt je Saison.", ends: ["wenig", "viel"], quality: true, format: (v) => fmtNum(v) },
-  { key: "avg_draft", label: "Draft", hint: "Wie gut die Picks im Schnitt waren.", ends: ["schwach", "stark"], quality: true, format: (v) => fmtSigned(v, 2) },
+  { key: "avg_draft", label: "Draft", hint: "Die Note im Schnitt über alle Picks, wie bei den Drafts.", ends: ["schwach", "stark"], quality: true, format: (v) => fmtSigned(v, 2) },
   { key: "avg_manager_pct", label: "Manager-Score", hint: "So viel von den möglichen Punkten stand wirklich in der Aufstellung.", ends: ["schwach", "stark"], quality: true, format: (v) => fmtPctPoints(v, 2) },
   { key: "avg_coach", label: "Coach", hint: "Aufstellung zu 60 % und Waiver zu 40 %, je Saison von 0 bis 100.", ends: ["schwach", "stark"], quality: true, format: (v) => fmtNum(v) },
   { key: "avg_points_share", label: "Punkteanteil", hint: "Anteil an allen Punkten der Liga, im Schnitt je Saison.", ends: ["klein", "groß"], quality: true, format: (v) => fmtPctPoints(v, 2) },
