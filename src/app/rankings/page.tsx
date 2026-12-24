@@ -1,6 +1,20 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import PageHeader from "@/components/ui/PageHeader";
-import RankingsTable, { type RankingRow } from "./RankingsTable";
+import Scouting from "./Scouting";
+import type { RankingRow } from "./metrics";
+
+export const metadata: Metadata = { title: "Rankings" };
+
+// Supabase returns at most 1000 rows per request
+async function getAchievementOwners() {
+  const rows: { manager_id: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase.from("achievements").select("manager_id").order("id").range(from, from + 999);
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) return rows;
+  }
+}
 
 async function getRankings(): Promise<RankingRow[]> {
   // Manual aggregation via separate queries
@@ -12,7 +26,7 @@ async function getRankings(): Promise<RankingRow[]> {
     { data: manager },
     { data: ptsShare },
     { data: records },
-    { data: achievements },
+    achievements,
   ] = await Promise.all([
     supabase.from("v_alltime_standings").select("manager_id, avg_pf_per_season"),
     supabase.from("v_league_records").select("manager_id, avg_sos, total_luck, top_score_pct"),
@@ -21,7 +35,7 @@ async function getRankings(): Promise<RankingRow[]> {
     supabase.from("v_lineup_efficiency").select("manager_id, lineup_efficiency"),
     supabase.from("v_points_share").select("manager_id, points_share_pct"),
     supabase.from("record_timeline").select("manager_id, is_current").eq("is_current", true),
-    supabase.from("achievements").select("manager_id"),
+    getAchievementOwners(),
   ]);
 
   // Aggregate per manager
@@ -50,7 +64,7 @@ async function getRankings(): Promise<RankingRow[]> {
   }
 
   const achCount: Record<string, number> = {};
-  for (const r of achievements ?? []) {
+  for (const r of achievements) {
     achCount[r.manager_id] = (achCount[r.manager_id] ?? 0) + 1;
   }
 
@@ -71,7 +85,7 @@ async function getRankings(): Promise<RankingRow[]> {
     current_records: recordCount[r.manager_id] ?? 0,
     achievements: achCount[r.manager_id] ?? 0,
     avg_points_share: avg(avgPtsShare[r.manager_id] ?? [0]),
-    avg_season_score: Number(r.avg_pf_per_season),
+    avg_pf_season: Number(r.avg_pf_per_season),
   }));
 }
 
@@ -79,9 +93,9 @@ export default async function RankingsPage() {
   const rows = await getRankings();
 
   return (
-    <div className="space-y-8">
-      <PageHeader title="Rankings" description="Alle Manager im Vergleich über alle Seasons. Klick auf eine Spaltenüberschrift sortiert die Tabelle." />
-      <RankingsTable rows={rows} />
+    <div>
+      <PageHeader title="Rankings" description="Der Scouting-Bericht: Wer in der Liga was am besten kann, über alle Saisons." />
+      <Scouting rows={rows} />
     </div>
   );
 }

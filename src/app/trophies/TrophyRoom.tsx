@@ -1,221 +1,201 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { loadTrophyData, type Achievement, type RecordHolder } from "@/lib/trophies";
-import { MANAGERS } from "@/lib/constants";
-import { isBlunder, isNegativeRecord } from "@/lib/classifications";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import type { Achievement, RecordHolder } from "@/lib/trophies";
+import { MANAGERS } from "@/lib/constants";
+import { isBlunder, isNegativeRecord, achievementLabel } from "@/lib/classifications";
 import PageHeader from "@/components/ui/PageHeader";
 import Tabs from "@/components/ui/Tabs";
-import ManagerName from "@/components/ui/ManagerName";
+import Helmet from "@/components/manager/Helmet";
+import Stars from "@/components/manager/Stars";
+import { ChampionCup, Icon, PlaceMedal } from "./icons";
 
-type Tab = "achievements" | "records";
+type Tab = "vitrine" | "schrott" | "records";
+type Sort = "titles" | "badges" | "junk";
 
-// The third entry leaves for the records browser so the three pages feel like one place
+// The last entry leaves for the records browser so the pages feel like one place
 const TABS = [
-  { key: "achievements", label: "Achievements" },
+  { key: "vitrine", label: "Vitrine" },
+  { key: "schrott", label: "Schrottregal" },
   { key: "records", label: "Records" },
-  { key: "browse", label: <span className="inline-flex items-center gap-1">Alle Records <ChevronRight size={12} /></span> },
+  { key: "browse", label: "Alle Rekorde" },
 ] as const;
 
-export default function TrophyRoom({ initial }: { initial: { achievements: Achievement[]; records: RecordHolder[] } }) {
-  const router = useRouter();
-  const [tab, setTab] = useState<Tab>("achievements");
-  const [achievements, setAchievements] = useState<Achievement[]>(initial.achievements);
-  const [records, setRecords] = useState<RecordHolder[]>(initial.records);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+const SORTS = [
+  { key: "titles", label: "Nach Titeln" },
+  { key: "badges", label: "Nach Achievements" },
+  { key: "junk", label: "Nach Blunders" },
+] as const;
 
-  const [attempt, setAttempt] = useState(0);
-  // The server already sent both tables; the browser only loads them again on a retry
-  const skipFirst = useRef(true);
+const years = (list: Achievement[], key: string) => list.filter((a) => a.achievement_key === key).map((a) => a.season_year).sort();
+const kinds = (list: Achievement[]) => new Set(list.map((a) => a.achievement_key)).size;
 
-  useEffect(() => {
-    if (skipFirst.current) {
-      skipFirst.current = false;
-      return;
-    }
-    let cancelled = false;
-    loadTrophyData()
-      .then((d) => {
-        if (cancelled) return;
-        setFailed(false);
-        setAchievements(d.achievements);
-        setRecords(d.records);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setFailed(true);
-        setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [attempt]);
-
-  function retry() {
-    setLoading(true);
-    setAttempt((n) => n + 1);
-  }
-
-  if (loading) {
-    return (
-      <div className="space-y-8" aria-busy="true">
-        <PageHeader title="Trophy Room" description="Records, Achievements und der ewige Ruhm." />
-        <div className="h-11 w-72 max-w-full animate-pulse motion-reduce:animate-none rounded-[var(--radius-pill)] bg-surface-3" />
-        <div className="cell space-y-3 p-4 sm:p-5">
-          {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="h-8 animate-pulse motion-reduce:animate-none rounded-lg bg-surface-3" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (failed) {
-    return (
-      <div className="space-y-8">
-        <PageHeader title="Trophy Room" description="Records, Achievements und der ewige Ruhm." />
-        <div className="cell flex flex-col items-start gap-3 p-5">
-          <p className="text-sm text-ink">Das Trophy Room konnte nicht geladen werden.</p>
-          <button type="button" className="btn" onClick={retry}>Erneut versuchen</button>
-        </div>
-      </div>
-    );
-  }
-
-  // === ACHIEVEMENTS TAB DATA ===
-  const achByManager: Record<string, { positive: Achievement[]; blunders: Achievement[] }> = {};
-  for (const m of MANAGERS) achByManager[m] = { positive: [], blunders: [] };
-  for (const a of achievements) {
-    if (!achByManager[a.manager_id]) achByManager[a.manager_id] = { positive: [], blunders: [] };
-    if (isBlunder(a.achievement_key)) {
-      achByManager[a.manager_id].blunders.push(a);
-    } else {
-      achByManager[a.manager_id].positive.push(a);
-    }
-  }
-
-  const achSummary = MANAGERS.map((m) => {
-    const pos = achByManager[m]?.positive ?? [];
-    const blu = achByManager[m]?.blunders ?? [];
+function summarise(achievements: Achievement[]) {
+  return MANAGERS.map((manager) => {
+    const own = achievements.filter((a) => a.manager_id === manager);
+    const good = own.filter((a) => !isBlunder(a.achievement_key));
+    const bad = own.filter((a) => isBlunder(a.achievement_key));
+    const top = Object.entries(bad.reduce<Record<string, number>>((m, a) => ({ ...m, [a.achievement_key]: (m[a.achievement_key] ?? 0) + 1 }), {}))
+      .filter(([k]) => k !== "the_worst")
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
     return {
-      manager: m,
-      achievementTypes: new Set(pos.map(a => a.achievement_key)).size,
-      achievementTotal: pos.length,
-      blunderTypes:     new Set(blu.map(a => a.achievement_key)).size,
-      blunderTotal:     blu.length,
-      total:            pos.length + blu.length,
+      manager, good: good.length, goodKinds: kinds(good), bad: bad.length, badKinds: kinds(bad), total: own.length, top,
+      gold: years(own, "champion"), silver: years(own, "runner_up"), bronze: years(own, "third_place"), last: years(own, "the_worst"),
     };
-  }).sort((a, b) => b.achievementTotal - a.achievementTotal);
+  });
+}
+type Row = ReturnType<typeof summarise>[number];
 
-  // === RECORDS TAB DATA ===
-  const recByManager: Record<string, { positive: RecordHolder[]; negative: RecordHolder[] }> = {};
-  for (const m of MANAGERS) recByManager[m] = { positive: [], negative: [] };
-  for (const r of records) {
-    if (!recByManager[r.manager_id]) recByManager[r.manager_id] = { positive: [], negative: [] };
-    if (isNegativeRecord(r.record_key)) {
-      recByManager[r.manager_id].negative.push(r);
-    } else {
-      recByManager[r.manager_id].positive.push(r);
-    }
-  }
+const SORTERS: Record<Sort, (a: Row, b: Row) => number> = {
+  titles: (a, b) => b.gold.length - a.gold.length || b.silver.length - a.silver.length || b.bronze.length - a.bronze.length || b.good - a.good,
+  badges: (a, b) => b.good - a.good,
+  junk: (a, b) => b.bad - a.bad,
+};
 
-  function uniqueByKey(arr: RecordHolder[]) {
-    return Array.from(new Map(arr.map((r) => [r.record_key, r])).values());
-  }
+function ShelfName({ row }: { row: Row }) {
+  return (
+    <Link href={`/trophies/${row.manager}`} className="group flex min-h-11 items-center gap-3">
+      <Helmet id={row.manager} size={40} className="[--helmet-mask:var(--color-ink)]" />
+      <span className="min-w-0">
+        <span className="section-title block underline-offset-4 group-hover:underline">{row.manager}</span>
+        <span className="flex h-3.5"><Stars n={row.gold.length} size={12} /></span>
+      </span>
+    </Link>
+  );
+}
 
-  const recSummary = MANAGERS.map((m) => {
-    const pos = uniqueByKey(recByManager[m]?.positive ?? []);
-    const neg = uniqueByKey(recByManager[m]?.negative ?? []);
-    const all = uniqueByKey([...(recByManager[m]?.positive ?? []), ...(recByManager[m]?.negative ?? [])]);
-    return { manager: m, positive: pos.length, negative: neg.length, total: all.length };
+// The glass cabinet: one shelf per manager, everything that was won standing on it
+function Cabinet({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="turf -mx-4 px-4 py-2 [--bronze-metal:color-mix(in_oklab,var(--color-bronze)_45%,#ffb27a)] [--detail:var(--color-turf)] [--silver-metal:var(--color-chalk-2)] sm:mx-0 sm:px-8 sm:py-4">
+      {rows.map((r) => (
+        <li key={r.manager} className="grid gap-x-8 gap-y-2 py-4 lg:grid-cols-[11rem_1fr_17rem] lg:items-end">
+          <div className="lg:pb-1"><ShelfName row={r} /></div>
+          <div className="flex min-h-[4.75rem] flex-wrap items-end gap-x-2 gap-y-2 border-b-[5px] border-chalk px-1">
+            {r.gold.map((y) => <ChampionCup key={y} year={y} size={48} />)}
+            {r.silver.map((y) => <PlaceMedal key={`s${y}`} place={2} year={y} />)}
+            {r.bronze.map((y) => <PlaceMedal key={`b${y}`} place={3} year={y} />)}
+            {r.gold.length + r.silver.length + r.bronze.length === 0 && <p className="pb-3 text-sm text-muted">Noch nichts im Regal.</p>}
+          </div>
+          <dl className="grid grid-cols-3 gap-x-4 text-sm lg:pb-0.5">
+            {([["Achievements", r.good, `in ${r.goodKinds} Arten`], ["Blunders", r.bad, `in ${r.badKinds} Arten`], ["Gesamt", r.total, "Badges"]] as const).map(([label, n, sub]) => (
+              <div key={label}>
+                <dt className="text-xs text-muted">{label}</dt>
+                <dd className="score text-2xl">{n}</dd>
+                <dd className="text-xs text-muted">{sub}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The other cabinet: a can for every last place, then the favourite mishaps
+function JunkShelf({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="grid gap-x-10 border-t-2 border-ink md:grid-cols-2">
+      {rows.map((r) => (
+        <li key={r.manager} className="border-b border-rule py-4">
+          <div className="flex items-center justify-between gap-4">
+            <ShelfName row={r} />
+            <p className="text-right text-sm text-muted">
+              <span className="score block text-2xl text-ink">{r.bad}</span>Blunders in {r.badKinds} Arten
+            </p>
+          </div>
+          <div className="mt-2 flex min-h-14 flex-wrap items-end gap-3 border-b-[5px] border-rule-2 px-1">
+            {r.last.map((y) => (
+              <span key={y} className="flex flex-col items-center" role="img" aria-label={`Letzter Platz ${y}`}>
+                <Icon name="trash" size={30} className="text-bad [--detail:var(--color-paper)]" />
+                <span aria-hidden className="text-xs tabular-nums text-muted">{y}</span>
+              </span>
+            ))}
+            {r.last.length === 0 && <p className="pb-2 text-sm text-muted">Nie Letzter gewesen.</p>}
+          </div>
+          <ul className="mt-2 text-sm">
+            {r.top.map(([key, n]) => (
+              <li key={key} className="flex justify-between gap-4 py-0.5"><span>{achievementLabel(key)}</span><span className="tabular-nums text-muted">{n}-mal</span></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Who holds how many records: the good ones to the right of the line, the bad ones to the left
+function RecordCount({ records }: { records: RecordHolder[] }) {
+  const rows = MANAGERS.map((manager) => {
+    const own = new Set(records.filter((r) => r.manager_id === manager).map((r) => r.record_key));
+    const negative = [...own].filter(isNegativeRecord).length;
+    return { manager, positive: own.size - negative, negative, total: own.size };
   }).sort((a, b) => b.positive - a.positive);
-
-  const uniqueRecords = Array.from(
-    new Map(records.map((r) => [r.record_key, r])).values()
-  ).sort((a, b) => a.record_label.localeCompare(b.record_label));
-
-  const th = "px-3 py-2.5 text-right text-xs font-medium text-muted";
+  const max = Math.max(1, ...rows.flatMap((r) => [r.positive, r.negative]));
+  const total = new Set(records.map((r) => r.record_key)).size;
 
   return (
-    <div className="space-y-8">
-      <PageHeader title="Trophy Room" description="Records, Achievements und der ewige Ruhm." />
+    <section>
+      <div className="grid grid-cols-[6.5rem_1fr_3rem] items-end gap-x-3 border-b-2 border-ink pb-2 text-xs text-muted sm:grid-cols-[10rem_1fr_5rem]">
+        <span>Manager</span>
+        <span className="grid grid-cols-2"><span className="pr-2 text-right">Negative Records</span><span className="pl-2">Positive Records</span></span>
+        <span className="text-right">Gesamt</span>
+      </div>
+      <ul>
+        {rows.map((r) => (
+          <li key={r.manager} className="border-b border-rule">
+            <Link href={`/trophies/records?holder=${r.manager}`} className="grid min-h-14 grid-cols-[6.5rem_1fr_3rem] items-center gap-x-3 hover:bg-surface-2 sm:grid-cols-[10rem_1fr_5rem]"
+              aria-label={`${r.manager}: ${r.positive} positive und ${r.negative} negative Records, zur Liste`}>
+              <span className="flex items-center gap-2 font-semibold"><Helmet id={r.manager} size={24} />{r.manager}</span>
+              <span className="grid grid-cols-2 items-center">
+                <span className="flex items-center justify-end gap-2 border-r-2 border-ink py-2">
+                  <span className="text-sm tabular-nums text-bad">{r.negative}</span>
+                  <span className="h-4 bg-bad" style={{ width: `${(r.negative / max) * 72}%` }} />
+                </span>
+                <span className="flex items-center gap-2 py-2">
+                  <span className="h-4 bg-ok" style={{ width: `${(r.positive / max) * 72}%` }} />
+                  <span className="text-sm tabular-nums text-ok">{r.positive}</span>
+                </span>
+              </span>
+              <span className="score text-right text-xl">{r.total}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-muted">Ein Tipp auf einen Manager zeigt seine Rekorde.</p>
+      <Link href="/trophies/records" className="more">Alle {total} Rekorde durchsuchen</Link>
+    </section>
+  );
+}
+
+export default function TrophyRoom({ achievements, records }: { achievements: Achievement[]; records: RecordHolder[] }) {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("vitrine");
+  const [sort, setSort] = useState<Sort>("titles");
+  const rows = summarise(achievements);
+
+  return (
+    <div>
+      <PageHeader title="Trophy Room" description={
+        tab === "schrott" ? "Was niemand in seiner Vitrine haben will: letzte Plätze, Klatschen und verpatzte Drafts."
+          : "Pokale für die Meister, Medaillen für Platz 2 und 3. Wer hat was im Regal?"} />
 
       <Tabs tabs={TABS} value={tab} label="Bereich"
         onChange={(k) => { if (k === "browse") router.push("/trophies/records"); else setTab(k); }} />
 
-      {tab === "achievements" && (
-        <div className="cell relative overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr>
-                <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-muted sm:pl-5">Manager</th>
-                <th className={th}>Achievement-Arten</th>
-                <th className={`${th} hidden sm:table-cell`}>Achievements</th>
-                <th className={th}>Blunder-Arten</th>
-                <th className={`${th} hidden sm:table-cell`}>Blunders</th>
-                <th className={th}>Badges gesamt</th>
-                <th className="w-12 py-3 pr-2 sm:pr-3"><span className="sr-only">Trophäen</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {achSummary.map((row) => (
-                <tr key={row.manager} className="border-t border-rule ">
-                  <td className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">
-                    <ManagerName id={row.manager} />
-                  </td>
-                  <td className="measured px-3 py-2.5 text-right text-ink">{row.achievementTypes}</td>
-                  <td className="hidden measured px-3 py-2.5 text-right text-ink sm:table-cell">{row.achievementTotal}</td>
-                  <td className="measured px-3 py-2.5 text-right text-ink">{row.blunderTypes}</td>
-                  <td className="hidden measured px-3 py-2.5 text-right text-ink sm:table-cell">{row.blunderTotal}</td>
-                  <td className="measured px-3 py-2.5 text-right text-ink">{row.total}</td>
-                  <td className="py-0 pr-2 text-right sm:pr-3">
-                    <Link href={`/trophies/${encodeURIComponent(row.manager)}`} aria-label={`Trophäen von ${row.manager}`}
-                      className="inline-flex h-11 w-11 items-center justify-center text-muted hover:text-signal focus-visible:text-signal focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]"><ChevronRight size={16} /></Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {tab === "records" && (
-        <div className="space-y-8">
-          <div className="cell overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr>
-                  <th className="py-2.5 pl-4 pr-3 text-left text-xs font-medium text-muted sm:pl-5">Manager</th>
-                  <th className={th}>Positive Records</th>
-                  <th className={th}>Negative Records</th>
-                  <th className={`${th} pr-4 sm:pr-5`}>Records gesamt</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recSummary.map((row) => (
-                  <tr key={row.manager} className="border-t border-rule">
-                    <td className="py-2.5 pl-4 pr-3 font-medium sm:pl-5"><ManagerName id={row.manager} /></td>
-                    <td className="measured px-3 py-2.5 text-right text-ink">{row.positive}</td>
-                    <td className="measured px-3 py-2.5 text-right text-bad">{row.negative}</td>
-                    <td className="measured py-2.5 pl-3 pr-4 text-right text-ink sm:pr-5">{row.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <Link href="/trophies/records" className="cell-hover group flex items-center justify-between p-5">
-            <div>
-              <div className="font-medium text-ink transition-colors group-hover:text-signal">Alle Records durchsuchen</div>
-              <div className="mt-0.5 text-sm text-muted"><span className="measured">{uniqueRecords.length}</span> Records in 8 Kategorien</div>
-            </div>
-            <ChevronRight size={18} className="text-muted transition-colors group-hover:text-signal" />
-          </Link>
-        </div>
-      )}
+      <div className="mt-6 space-y-5">
+        {tab === "vitrine" && (
+          <>
+            <Tabs size="sm" tabs={SORTS} value={sort} onChange={setSort} label="Reihenfolge" />
+            <Cabinet rows={[...rows].sort(SORTERS[sort])} />
+            <p className="max-w-[62ch] text-sm text-muted">Ein Tipp auf einen Namen öffnet sein Regal mit allen Abzeichen, was sie bedeuten und wann sie kamen.</p>
+          </>
+        )}
+        {tab === "schrott" && <JunkShelf rows={[...rows].sort(SORTERS.junk)} />}
+        {tab === "records" && <RecordCount records={records} />}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,32 @@
+/* The story: a full screen card per step, each painted in one of four colours */
+.rb-dialog { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; }
+.rb-dialog::backdrop { background: var(--color-turf-deep); }
+
+.rb-card {
+  --color-ink: currentColor;
+  --color-muted: currentColor;
+  --color-rule: currentColor;
+  --color-focus: currentColor;
+  --helmet-mask: currentColor;
+}
+.rb-own { background: var(--own); color: var(--own-ink); }
+.rb-turf { background: var(--color-turf); color: var(--color-chalk); }
+.rb-chalk { background: var(--color-chalk); color: var(--color-accent-ink); }
+.rb-orange { background: var(--color-accent); color: var(--color-accent-ink); }
+
+.rb-step { animation: rb-in var(--dur-short) var(--ease-out); }
+@keyframes rb-in { from { opacity: 0; transform: translateX(1.5rem); } }
+@media (prefers-reduced-motion: reduce) { .rb-step { animation: none; } }
+
+/* Huge figures and headlines follow the screen, its width and its height */
+.rb-mega { font-size: clamp(4.5rem, min(31vw, 21dvh), 15rem); }
+.rb-big { font-size: clamp(2.75rem, min(15vw, 11dvh), 7.5rem); }
+.rb-head { font-size: clamp(2rem, min(9.5vw, 6.5dvh), 4.5rem); }
+/* short screens (small phones with the browser bars showing): the whole card a size smaller */
+@media (max-height: 700px) and (max-width: 1023px) {
+  .rb-step { zoom: 0.82; padding-block: 0.5rem; }
+}
+/* large screens: read from further away */
+@media (min-width: 1280px) and (min-height: 1000px) {
+  .rb-step { zoom: 1.18; }
+}

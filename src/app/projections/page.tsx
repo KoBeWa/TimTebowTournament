@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import PageHeader from "@/components/ui/PageHeader";
 import ProjectionTabs, { type ProjRow } from "./ProjectionTabs";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = { title: "Projektionen" };
 
 async function load(): Promise<ProjRow[]> {
   const rows: ProjRow[] = [];
@@ -25,10 +28,10 @@ async function load(): Promise<ProjRow[]> {
 export default async function ProjectionsPage() {
   const rows = await load();
   return (
-    <div className="space-y-8">
+    <div>
       <PageHeader title="Projektionen" description="Wer seine Projektion schlägt, wie oft der Favorit gewinnt und welche Spiele am meisten überraschen." />
       {rows.length === 0
-        ? <div className="cell p-6 text-sm text-ink-2">Es gibt noch keine vollständigen Projektionen.</div>
+        ? <p className="border-t-2 border-ink pt-3 text-muted">Es gibt noch keine vollständigen Projektionen.</p>
         : <ProjectionTabs rows={rows} />}
     </div>
   );

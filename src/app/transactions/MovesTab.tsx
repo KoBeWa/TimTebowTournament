@@ -1,57 +1,57 @@
 "use client";
 
+import { useState } from "react";
 import ManagerName from "@/components/ui/ManagerName";
-import { type VTxRow, fmt, TH } from "./shared";
+import Tabs from "@/components/ui/Tabs";
+import { fmt, PlayerChip, splitNames, valTone, type Faces, type VTxRow } from "./shared";
+import { rankMoves } from "./moves";
 
-function WaiverTable({ rows, best }: { rows: VTxRow[]; best: boolean }) {
+function MoveList({ rows, best, faces }: { rows: VTxRow[]; best: boolean; faces: Faces }) {
+  if (!rows.length) return <p className="py-4 text-muted">Für diese Auswahl gibt es keine Moves.</p>;
   return (
-    <div className="cell overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left">
-            <th className={`${TH} pl-4 pr-2 sm:pl-5`}>#</th>
-            <th className={`${TH} px-2`}>Add / Drop</th>
-            <th className={`${TH} px-2`}>Owner</th>
-            <th className={`${TH} pl-2 pr-4 text-right sm:pr-5`}>Wert</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={`${r.transaction_id}-${r.team_name}-${i}`} className="border-t border-rule">
-              <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
-              <td className="px-2 py-2.5">
-                <div className="font-medium text-ink">{r.add_players ?? "–"}</div>
-                {r.drop_players && <div className="text-xs text-muted">− {r.drop_players}</div>}
-                <div className="text-xs text-faint">{r.season_year}, Woche {r.transaction_week}</div>
-              </td>
-              <td className="px-2 py-2.5 text-ink"><ManagerName id={r.team_name} /></td>
-              <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${best ? "text-ok" : "text-bad"}`}>
-                {fmt(best ? (r.scored_value ?? 0) : r.gain_value)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ol className="border-t-2 border-ink">
+      {rows.map((r, i) => {
+        const value = best ? r.scored_value ?? 0 : r.gain_value;
+        return (
+          <li key={`${r.transaction_id}-${r.team_name}`} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-3 border-b border-rule py-3">
+            <span className="score pt-3 text-xl text-muted">{i + 1}</span>
+            <div className="min-w-0">
+              <div className="font-bold">
+                {splitNames(r.add_players).map((n) => <PlayerChip key={n} name={n} faces={faces} size={36} />)}
+              </div>
+              <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                <ManagerName id={r.team_name} size={18} className="min-h-11 font-semibold text-ink" />
+                <span className="tabular-nums">{r.season_year}, Woche {r.transaction_week}</span>
+              </p>
+              {r.drop_players && <p className="text-sm text-muted">Dafür ging {r.drop_players}</p>}
+            </div>
+            <span className={`score pt-3 text-2xl ${valTone(value)}`}>{fmt(value)}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-export default function MovesTab({ filt }: { filt: VTxRow[] }) {
-  const meaningful = filt.filter(r => r.transaction_type !== "trade" && r.is_meaningful && r.scored_value != null);
-  const top10   = [...meaningful].sort((a, b) => (b.scored_value ?? 0) - (a.scored_value ?? 0)).slice(0, 10);
-  const withAdd = filt.filter(r => r.transaction_type !== "trade" && r.add_players != null);
-  const worst10 = [...withAdd].sort((a, b) => a.gain_value - b.gain_value).slice(0, 10);
-
+export default function MovesTab({ filt, faces }: { filt: VTxRow[]; faces: Faces }) {
+  const [side, setSide] = useState<"best" | "worst">("best");
+  const { best, worst } = rankMoves(filt);
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-      <section>
-        <h2 className="section-title mb-3 text-ink">Beste 10 Waiver-Moves</h2>
-        <WaiverTable rows={top10} best />
-      </section>
-      <section>
-        <h2 className="section-title mb-3 text-ink">Schlechteste 10 Waiver-Moves</h2>
-        <WaiverTable rows={worst10} best={false} />
-      </section>
+    <div>
+      <div className="mb-4 lg:hidden">
+        <Tabs size="sm" label="Beste oder schlechteste" value={side} onChange={setSide}
+          tabs={[{ key: "best", label: "Die besten" }, { key: "worst", label: "Die schlechtesten" }]} />
+      </div>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <section className={side === "best" ? "" : "max-lg:hidden"}>
+          <h2 className="section-title mb-4">Beste 10 Waiver-Moves</h2>
+          <MoveList rows={best} best faces={faces} />
+        </section>
+        <section className={side === "worst" ? "" : "max-lg:hidden"}>
+          <h2 className="section-title mb-4">Schlechteste 10 Waiver-Moves</h2>
+          <MoveList rows={worst} best={false} faces={faces} />
+        </section>
+      </div>
     </div>
   );
 }

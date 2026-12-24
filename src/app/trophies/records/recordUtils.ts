@@ -21,7 +21,7 @@ export function fmtVal(v: number) {
 }
 
 export function fmtPoint(year: number, week: number) {
-  return week > 0 ? `${year} W${week}` : String(year);
+  return week > 0 ? `${year} Woche ${week}` : String(year);
 }
 
 // "seit 2017 W3" for the current holder, otherwise "2017 W3 bis 2019 W11"
@@ -72,6 +72,9 @@ export function higherWins(
   }
   return true;
 }
+
+// Line colour of a manager: pulled toward the text colour, so it stays readable by day and by night
+export const lineColor = (color: string) => `color-mix(in oklab, ${color} 80%, var(--color-ink))`;
 
 export function recordDescription(key: string, label: string, higher: boolean): string {
   return RECORD_DESCRIPTIONS[key]

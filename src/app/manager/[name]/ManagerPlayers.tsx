@@ -132,9 +132,9 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
 
   const fmt = (n: number | null) => (n == null ? "–" : fmtNum(n));
 
-  const thBase = "py-2.5 px-3 text-xs font-medium text-muted whitespace-nowrap";
+  const thBase = "py-2.5 px-2 sm:px-3 text-xs font-medium text-muted whitespace-nowrap";
   // Columns kept on phones; the rest only from lg
-  const PHONE = new Set<SortKey>(["name", "position", "weeks", "starts", "points"]);
+  const PHONE = new Set<SortKey>(["name", "weeks", "starts", "points"]);
   const vis = (k: SortKey) => (PHONE.has(k) ? "" : "hidden lg:table-cell");
 
   return (
@@ -157,7 +157,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative flex-1 min-w-[12rem]">
           <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Spieler suchen…" aria-label="Spieler suchen"
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Spieler suchen" aria-label="Spieler suchen"
             className="w-full bg-paper-3 border border-rule rounded-[var(--radius-pill)] pl-9 pr-3 py-2 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none" />
         </label>
         {team && (
@@ -194,7 +194,7 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
               <tr>
                 {COLUMNS.map((c, i) => (
                   <th key={c.key} title={c.title}
-                    className={`${thBase} ${vis(c.key)} ${i === 0 ? "pl-4 sm:pl-5" : ""} ${i === COLUMNS.length - 1 ? "pr-4 sm:pr-5" : ""} ${c.align === "left" ? "text-left" : "text-right"}`}>
+                    className={`${thBase} ${vis(c.key)} ${i === 0 ? "pl-3 sm:pl-5" : ""} ${i === COLUMNS.length - 1 ? "pr-4 sm:pr-5" : ""} ${c.align === "left" ? "text-left" : "text-right"}`}>
                     <button onClick={() => sortBy(c.key)} className={`inline-flex min-h-11 items-center ${sort.key === c.key ? "text-signal" : "hover:text-ink"}`}>
                       {c.label}
                       {sort.key === c.key && (sort.desc ? <ArrowDown size={12} aria-hidden className="ml-1" /> : <ArrowUp size={12} aria-hidden className="ml-1" />)}
@@ -206,20 +206,23 @@ export default function ManagerPlayers({ manager, initialRows }: { manager: stri
             <tbody>
               {shown.slice(0, limit).map((r) => (
                 <tr key={r.key} className="border-t border-rule hover:bg-surface-2">
-                  <td className="py-2.5 pl-4 pr-3 sm:pl-5">
+                  <td className="py-2.5 pl-3 pr-2 sm:pl-5 sm:pr-3">
                     <Link href={playerHref(r.key)} className="group flex items-center gap-2.5">
                       <PlayerAvatar p={{ headshot: r.headshot, player_name: r.name, position: r.position }} size={28} />
-                      <span className="whitespace-nowrap font-medium text-ink group-hover:text-signal">{r.name}</span>
+                      <span className="font-medium text-ink group-hover:text-signal sm:whitespace-nowrap">
+                        {r.name}
+                        <span className="block text-xs font-normal text-muted lg:hidden">{r.position ?? "ohne Position"}</span>
+                      </span>
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-muted">{r.position ?? "–"}</td>
+                  <td className="hidden px-3 py-2.5 text-muted lg:table-cell">{r.position ?? "–"}</td>
                   <td className="hidden px-3 py-2.5 text-muted lg:table-cell">{r.team ?? "–"}</td>
                   <td className="hidden whitespace-nowrap px-3 py-2.5 measured text-muted lg:table-cell">
                     {r.first == null ? "–" : r.first === r.last ? r.first : `${r.first}–${r.last}`}
                   </td>
-                  <td className="px-3 py-2.5 text-right measured">{r.weeks}</td>
-                  <td className="px-3 py-2.5 text-right measured">{r.starts}</td>
-                  <td className="px-3 py-2.5 text-right measured text-ink">{fmtNum(r.points)}</td>
+                  <td className="px-2 sm:px-3 py-2.5 text-right measured">{r.weeks}</td>
+                  <td className="px-2 sm:px-3 py-2.5 text-right measured">{r.starts}</td>
+                  <td className="px-2 sm:px-3 py-2.5 text-right measured text-ink">{fmtNum(r.points)}</td>
                   <td className="hidden px-3 py-2.5 text-right measured lg:table-cell">{fmt(r.avg)}</td>
                   <td className="hidden px-3 py-2.5 text-right measured lg:table-cell">{fmt(r.best)}</td>
                   <td className="hidden px-3 py-2.5 text-right measured lg:table-cell">{r.drafted || "–"}</td>

@@ -8,7 +8,12 @@ import "./globals.css";
 const anybody = localFont({
   src: "./fonts/anybody-latin-variable.woff2",
   weight: "100 900",
-  declarations: [{ prop: "font-stretch", value: "50% 150%" }],
+  // Its + − × are drawn very small: leave those three to Archivo, the next font in the stack
+  declarations: [
+    { prop: "font-stretch", value: "50% 150%" },
+    { prop: "unicode-range", value: "U+0000-002A, U+002C-00D6, U+00D8-2211, U+2213-FFFF" },
+  ],
+  adjustFontFallback: false,
   variable: "--font-anybody",
   display: "swap",
 });

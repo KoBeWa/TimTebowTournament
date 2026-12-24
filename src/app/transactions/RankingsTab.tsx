@@ -1,33 +1,43 @@
 "use client";
 
-import { useMemo } from "react";
-import { MANAGERS } from "@/lib/constants";
+import { useMemo, useState } from "react";
+import { MANAGERS, MANAGER_COLORS } from "@/lib/constants";
 import StatTile from "@/components/ui/StatTile";
 import ManagerName from "@/components/ui/ManagerName";
-import { type VTxRow, fmt, valTone, TH } from "./shared";
+import Tabs from "@/components/ui/Tabs";
+import { type VTxRow, fmt, valTone } from "./shared";
 
-function RankingTable({ rows, label }: { rows: { team: string; value: number }[]; label: string }) {
+type Kind = "totalAvg" | "waiverAvg" | "tradeAvg";
+const KINDS: { key: Kind; label: string; title: string }[] = [
+  { key: "totalAvg", label: "Gesamt", title: "Manager-Ranking" },
+  { key: "waiverAvg", label: "Waiver", title: "Waiver-Ranking" },
+  { key: "tradeAvg", label: "Trades", title: "Trade-Ranking" },
+];
+
+// Bars to the right of the zero line are gained value, to the left lost value
+function Ranking({ rows }: { rows: { team: string; value: number }[] }) {
+  const max = Math.max(0, ...rows.map((r) => r.value));
+  const min = Math.min(0, ...rows.map((r) => r.value));
+  const span = max - min || 1;
+  const zero = (-min / span) * 100;
   return (
-    <div className="cell overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left">
-            <th className={`${TH} pl-4 pr-2 sm:pl-5`}>#</th>
-            <th className={`${TH} px-2`}>Owner</th>
-            <th className={`${TH} pl-2 pr-4 text-right sm:pr-5`}>{label}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.team} className="border-t border-rule">
-              <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
-              <td className="px-2 py-2.5 font-semibold text-ink"><ManagerName id={r.team} /></td>
-              <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${valTone(r.value)}`}>{fmt(r.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ol className="border-t-2 border-ink">
+      {rows.map((r, i) => (
+        <li key={r.team} className="grid grid-cols-[1.25rem_6.5rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-rule py-1.5 sm:grid-cols-[2rem_10rem_minmax(0,1fr)_7rem] sm:gap-x-4">
+          <span className="score text-xl text-muted">{i + 1}</span>
+          <ManagerName id={r.team} size={22} className="min-h-11 font-bold" />
+          <span aria-hidden className="relative block h-6">
+            <span className="absolute inset-y-0" style={{
+              left: `${r.value >= 0 ? zero : zero - (-r.value / span) * 100}%`,
+              width: `${(Math.abs(r.value) / span) * 100}%`,
+              background: MANAGER_COLORS[r.team],
+            }} />
+            <span className="absolute -inset-y-2 w-0.5 bg-ink" style={{ left: `${zero}%` }} />
+          </span>
+          <span className={`score text-right text-xl sm:text-2xl ${valTone(r.value)}`}>{fmt(r.value)}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -38,6 +48,7 @@ export default function RankingsTab({ vtx, filt, seasonFiltered }: {
   filt: VTxRow[];
   seasonFiltered: boolean;
 }) {
+  const [kind, setKind] = useState<Kind>("totalAvg");
   // Team rankings, averaged per season unless a single season is selected
   const teamRankings = useMemo(() => MANAGERS.map(team => {
     const tv = seasonFiltered ? filt.filter(r => r.team_name === team) : vtx.filter(r => r.team_name === team);
@@ -47,9 +58,6 @@ export default function RankingsTab({ vtx, filt, seasonFiltered }: {
     const tradeVal   = tv.filter(r => r.transaction_type === "trade").reduce((s, r) => s + r.net_value, 0);
     return { team, waiverAvg: waiverVal / numSeasons, tradeAvg: tradeVal / numSeasons, totalAvg: (waiverVal + tradeVal) / numSeasons };
   }), [filt, vtx, seasonFiltered]);
-
-  const rankingLabel = seasonFiltered ? "Total" : "Ø pro Saison";
-  const scope = seasonFiltered ? "Diese Saison" : "Durchschnitt pro Saison, alle Zeiten";
 
   // Best and worst owner seasons
   const seasonRecords = useMemo(() => {
@@ -72,41 +80,35 @@ export default function RankingsTab({ vtx, filt, seasonFiltered }: {
     };
   }, [filt, vtx, seasonFiltered]);
 
-  const tables = [
-    { title: "Waiver-Ranking", key: "waiverAvg" as const },
-    { title: "Trade-Ranking", key: "tradeAvg" as const },
-    { title: "Manager-Ranking", key: "totalAvg" as const },
-  ];
   const records: { label: string; data: SeasonRecord; tone: "positive" | "negative" }[] = [
-    { label: "Beste Waiver-Saison",        data: seasonRecords.bestWaiver,  tone: "positive" },
-    { label: "Schlechteste Waiver-Saison", data: seasonRecords.worstWaiver, tone: "negative" },
-    { label: "Beste Trade-Saison",         data: seasonRecords.bestTrade,   tone: "positive" },
-    { label: "Schlechteste Trade-Saison",  data: seasonRecords.worstTrade,  tone: "negative" },
+    { label: "Top Waiver-Jahr",        data: seasonRecords.bestWaiver,  tone: "positive" },
+    { label: "Flop Waiver-Jahr",   data: seasonRecords.worstWaiver, tone: "negative" },
+    { label: "Top Trade-Jahr",         data: seasonRecords.bestTrade,   tone: "positive" },
+    { label: "Flop Trade-Jahr",    data: seasonRecords.worstTrade,  tone: "negative" },
   ];
+  const current = KINDS.find((k) => k.key === kind)!;
 
   return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {tables.map(t => (
-          <section key={t.key}>
-            <h2 className="section-title text-ink">{t.title}</h2>
-            <p className="mb-3 text-sm text-muted">{scope}</p>
-            <RankingTable
-              rows={[...teamRankings].sort((a, b) => b[t.key] - a[t.key]).map(r => ({ team: r.team, value: r[t.key] }))}
-              label={rankingLabel}
-            />
-          </section>
-        ))}
-      </div>
+    <div className="space-y-12">
+      <section>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div>
+            <h2 className="section-title">{current.title}</h2>
+            <p className="mt-2 text-muted">{seasonFiltered ? "Gewonnener Wert in dieser Saison" : "Gewonnener Wert im Schnitt pro Saison"}</p>
+          </div>
+          <Tabs size="sm" label="Ranking" value={kind} onChange={setKind} tabs={KINDS} />
+        </div>
+        <Ranking rows={[...teamRankings].sort((a, b) => b[kind] - a[kind]).map(r => ({ team: r.team, value: r[kind] }))} />
+      </section>
 
       <section>
-        <h2 className="section-title mb-3 text-ink">Saison-Rekorde</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <h2 className="section-title mb-5">Saison-Rekorde</h2>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
           {records.map(({ label, data, tone }) => (
             <StatTile key={label} label={label}
               value={data ? fmt(data.total) : "–"}
               tone={data ? tone : undefined}
-              hint={data ? <><ManagerName id={data.team} />{!seasonFiltered && <span className="mt-0.5 block">{data.season}</span>}</> : undefined} />
+              hint={data ? <span className="flex flex-wrap items-center gap-x-3"><ManagerName id={data.team} className="min-h-11 font-semibold text-ink" />{!seasonFiltered && data.season}</span> : undefined} />
           ))}
         </div>
       </section>

@@ -3,11 +3,11 @@ import { ROUNDS, type PcGame, type Slot } from "@/lib/playoffChallenge";
 export const SLOT_LABELS: Record<Slot, string> = { QB: "QB", RB1: "RB 1", RB2: "RB 2", WR1: "WR 1", WR2: "WR 2", TE: "TE", K: "K", DEF: "DEF" };
 export const ROUND_SHORT: Record<number, string> = { 1: "WC", 2: "DIV", 3: "CONF", 4: "SB" };
 
-// Small bordered chip with the multiplier a player carries. Not amber: amber marks the selection.
+// The multiplier a player carries; filled from ×4 on. Not orange: orange marks the selection.
 export function MultChip({ mult }: { mult: number }) {
   if (mult <= 1) return null;
   return (
-    <span className={`measured shrink-0 rounded-[4px] border border-rule-2 px-1.5 text-xs leading-5 ${mult >= 4 ? "text-ink" : "text-muted"}`}>
+    <span className={`score shrink-0 rounded-[var(--radius-pill)] px-1.5 py-0.5 text-sm ${mult >= 4 ? "bg-ink text-paper" : "border border-rule-2 text-ink"}`}>
       <span className="sr-only">Multiplikator </span>×{mult}
     </span>
   );
@@ -46,3 +46,9 @@ export const GENERIC_ERROR = "Das hat nicht geklappt. Bitte versuche es noch ein
 export const friendlyError = (msg: string | undefined | null) => (!msg || ENGLISH.test(msg) ? GENERIC_ERROR : msg);
 
 export const roundsWithGames = (games: readonly PcGame[]) => ROUNDS.filter((r) => games.some((g) => g.round === r));
+
+// "Patrick Mahomes II" -> "Mahomes", "Amon-Ra St. Brown" -> "St. Brown"
+export function lastName(name: string) {
+  const parts = name.split(" ").filter((w) => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w));
+  return parts.length > 1 ? parts.slice(1).join(" ") : name;
+}

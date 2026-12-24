@@ -75,22 +75,22 @@ export function AuthPanel() {
   }
 
   return (
-    <div className="cell w-full space-y-4 p-5">
+    <div className="cell-accent w-full min-w-0 space-y-4 p-5 lg:sticky lg:top-20">
       {mode === "forgot"
-        ? <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Passwort vergessen</h2>
+        ? <h2 className="section-title">Passwort vergessen</h2>
         : <Tabs tabs={MODES} value={mode} onChange={switchMode} label="Zugang" />}
       <form onSubmit={submit} className="space-y-3">
         <div className="space-y-1">
           <label htmlFor="pc-email" className="text-sm text-muted">E-Mail</label>
           <input id="pc-email" type="email" name="email" autoComplete="email" required value={email}
-            onChange={(e) => setEmail(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+            onChange={(e) => setEmail(e.target.value)} className="w-full" />
         </div>
         {mode !== "forgot" && (
           <div className="space-y-1">
             <label htmlFor="pc-password" className="text-sm text-muted">Passwort</label>
             <input id="pc-password" type="password" name="password" required minLength={6}
               autoComplete={mode === "login" ? "current-password" : "new-password"} value={password}
-              onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+              onChange={(e) => setPassword(e.target.value)} className="w-full" />
           </div>
         )}
         {mode === "register" && !signedUp && <p className="text-sm text-muted">Den Teamnamen wählst du nach der Anmeldung.</p>}
@@ -131,12 +131,12 @@ export function RecoveryForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="cell w-full max-w-md space-y-3 p-5">
-      <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Neues Passwort setzen</h2>
+    <form onSubmit={submit} className="cell-accent w-full max-w-md space-y-3 p-5">
+      <h2 className="section-title">Neues Passwort setzen</h2>
       <div className="space-y-1">
         <label htmlFor="pc-newpw" className="text-sm text-muted">Neues Passwort</label>
         <input id="pc-newpw" type="password" name="new-password" autoComplete="new-password" required minLength={6} value={password}
-          onChange={(e) => setPassword(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+          onChange={(e) => setPassword(e.target.value)} className="w-full" />
       </div>
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Passwort speichern"}</button>

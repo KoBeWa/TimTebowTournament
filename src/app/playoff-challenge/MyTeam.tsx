@@ -76,7 +76,7 @@ export default function MyTeam({ data, onEntry }: { data: ChallengeData; onEntry
 
   if (!session) {
     return (
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <Landing data={data} now={now} />
         {!seasonOver(data) && <AuthPanel />}
       </div>
@@ -136,12 +136,12 @@ function JoinForm({ season, onJoined }: { season: number; onJoined: () => void }
     if (error) setError(friendlyError(error.message)); else onJoined();
   }
   return (
-    <form onSubmit={submit} className="cell max-w-md space-y-3 p-5">
-      <h2 className="text-lg font-medium tracking-[-0.01em] text-ink">Wie heißt dein Team?</h2>
+    <form onSubmit={submit} className="cell-accent max-w-md space-y-3 p-5">
+      <h2 className="section-title">Wie heißt dein Team?</h2>
       <div className="space-y-1">
         <label htmlFor="pc-teamname" className="text-sm text-muted">Teamname (2 bis 30 Zeichen)</label>
         <input id="pc-teamname" name="teamname" type="text" required minLength={2} maxLength={30} autoComplete="off" value={name}
-          onChange={(e) => setName(e.target.value)} className="w-full rounded-[var(--radius-pill)] border bg-paper-3 px-3 text-sm text-ink" />
+          onChange={(e) => setName(e.target.value)} className="w-full" />
       </div>
       {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary">{busy ? "Einen Moment" : "Teilnehmen"}</button>

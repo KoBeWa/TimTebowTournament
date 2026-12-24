@@ -1,4 +1,3 @@
-import ManagerName from "@/components/ui/ManagerName";
 import { fmtNum, fmtSigned } from "@/lib/format";
 import { fmtPct, type ExactGame, type ExactPaths, type ExactRow } from "@/lib/playoffs";
 
@@ -83,11 +82,11 @@ function Row({ me, e, row, live }: { me: string; e: ExactPaths; row: ExactRow; l
           return (
             <div key={`${c.g.a}-${c.g.b}`} className="text-sm font-medium text-ink">
               {gameText(me, c.g, c.w)}
-              {l != null && <span className={`ml-2 text-xs font-normal ${l ? "text-ok" : "text-faint"}`}>{l ? "führt" : "liegt hinten"}</span>}
+              {l != null && <span className={`ml-2 text-xs font-normal ${l ? "text-ok" : "text-muted"}`}>{l ? "führt" : "liegt hinten"}</span>}
             </div>
           );
         }) : <div className="text-sm font-medium text-ink">Egal, wie die Spiele ausgehen</div>}
-        <div className="text-xs text-faint">
+        <div className="text-xs text-muted">
           passiert in <span className="measured">{fmtPct(row.share)}</span> der Simulationen
         </div>
       </div>
@@ -119,8 +118,8 @@ export default function ExactPathsView({ me, exact, live: liveIn }: { me: string
       <ul className="cell divide-y divide-rule">
         {exact.rows.map((r, k) => <Row key={k} me={me} e={exact} row={r} live={live} />)}
       </ul>
-      <p className="text-xs text-faint">
-        Gerechnet wird mit Siegen zuerst, dann den Punkten der Saison. Nicht genannte Spiele ändern für <ManagerName id={me} plain /> nichts.
+      <p className="text-xs text-muted">
+        Gerechnet wird mit Siegen zuerst, dann den Punkten der Saison. Nicht genannte Spiele ändern für {me} nichts.
         Ein Rückstand von <span className="measured">{fmtNum(exact.reach, 0)}</span> Punkten oder mehr gilt als nicht aufholbar.
       </p>
     </div>

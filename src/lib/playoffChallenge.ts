@@ -93,8 +93,8 @@ export const opponentOf = (g: PcGame, team: string) => (g.home === team ? g.away
 /** Competition ranking: equal points share a place */
 export function rankEntries<T extends { total: number }>(items: readonly T[]): (T & { place: number })[] {
   const sorted = [...items].sort((a, b) => b.total - a.total);
-  return sorted.map((it, i) => ({ ...it, place: i > 0 && sorted[i - 1].total === it.total ? 0 : i + 1 }))
-    .map((it, i, arr) => ({ ...it, place: it.place || arr[i - 1].place }));
+  // Same total, same place: count everyone who is ahead
+  return sorted.map((it) => ({ ...it, place: sorted.findIndex((o) => o.total === it.total) + 1 }));
 }
 
 export const formatPts = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 });

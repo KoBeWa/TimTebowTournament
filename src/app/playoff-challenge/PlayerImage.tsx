@@ -21,12 +21,12 @@ export default function PlayerImage({ player, size = 40, dim = false }: { player
       // eslint-disable-next-line @next/next/no-img-element -- small remote headshots, sized by the caller
       <img src={isDef ? teamLogoUrl(player.team) : headshotUrl(player.player_id)} alt="" width={size} height={size}
         loading="lazy" onError={() => setFailed(true)}
-        className={`shrink-0 rounded-[6px] bg-paper-3 ${isDef ? "object-contain p-1" : "object-cover object-top"} ${dim ? "opacity-60" : ""}`}
+        className={`shrink-0 rounded-[var(--radius-card)] bg-paper-3 ${isDef ? "object-contain p-1" : "object-cover object-top"} ${dim ? "opacity-60" : ""}`}
         style={box} />
     );
   }
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-rule bg-paper-3 text-xs font-medium text-muted"
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[var(--radius-card)] border border-rule bg-paper-3 text-xs font-medium text-muted"
       style={box}>
       {initialsOf(player)}
     </span>
@@ -36,7 +36,7 @@ export default function PlayerImage({ player, size = 40, dim = false }: { player
 // An empty tile with an icon or a short text (empty slot, hidden player)
 export function TileBox({ size = 40, children }: { size?: number; children?: React.ReactNode }) {
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[6px] border border-dashed border-rule-2 bg-paper-3 text-muted"
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[var(--radius-card)] border border-dashed border-rule-2 bg-paper-3 text-muted"
       style={{ width: size, height: size }}>
       {children}
     </span>
@@ -50,5 +50,23 @@ export function TeamLogo({ team, size = 16 }: { team: string; size?: number }) {
     // eslint-disable-next-line @next/next/no-img-element -- tiny remote team logo
     <img src={teamLogoUrl(team)} alt="" width={size} height={size} loading="lazy" onError={() => setFailed(true)}
       className="shrink-0 object-contain" style={{ width: size, height: size }} />
+  );
+}
+
+// The same picture as a cut-out that stands on the field; a chalk circle with initials when it is missing
+export function Cutout({ player, className = "h-16" }: { player: ImagePlayer; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const isDef = player.position === "DEF";
+  if (failed) {
+    return (
+      <span aria-hidden className={`flex aspect-square items-center justify-center rounded-full border-2 border-chalk bg-turf-deep text-sm font-bold text-chalk ${className}`}>
+        {initialsOf(player)}
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- transparent remote cut-outs, sized by the caller
+    <img src={isDef ? teamLogoUrl(player.team) : headshotUrl(player.player_id)} alt="" onError={() => setFailed(true)}
+      className={`w-auto max-w-full object-contain object-bottom ${isDef ? "p-1" : ""} ${className}`} />
   );
 }

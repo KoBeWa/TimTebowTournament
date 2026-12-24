@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import Tabs from "@/components/ui/Tabs";
 import StatTile from "@/components/ui/StatTile";
 import ManagerName from "@/components/ui/ManagerName";
-import SvgTooltip from "./SvgTooltip";
-import { type VTxRow, type FaTxRow, fmt, valTone, TH } from "./shared";
+import PlayerAvatar from "@/components/PlayerAvatar";
+import { facePlayer, type Faces, type VTxRow, type FaTxRow, Players, fmt, valTone } from "./shared";
 import { fmtNum, fmtPctPoints } from "@/lib/format";
 
-type TeamPoint = { team: string; value: number; posValue: number; hitRate: number; count: number };
+type TeamPoint = { team: string; posValue: number; hitRate: number; count: number };
 type Mode = "value" | "hitrate";
 
 const MODE_TABS: { key: Mode; label: string }[] = [
@@ -16,116 +16,60 @@ const MODE_TABS: { key: Mode; label: string }[] = [
   { key: "hitrate", label: "Trefferquote" },
 ];
 
-// NFL team chart: bars = adds, line = positive value or hit rate
-function TeamChart({ data, mode }: { data: TeamPoint[]; mode: Mode }) {
-  const [tip, setTip] = useState<{ x: number; y: number; lines: string[] } | null>(null);
-  const W = 900, H = 220;
-  const PAD = { l: 50, r: 50, t: 20, b: 50 };
-  const plotW = W - PAD.l - PAD.r;
-  const plotH = H - PAD.t - PAD.b;
-  const n = Math.max(data.length, 1);
-  const slotW = plotW / n;
-
-  const lineVals = mode === "hitrate" ? data.map(d => d.hitRate) : data.map(d => d.posValue);
-  const maxCount = Math.max(...data.map(d => d.count), 1);
-  const maxVal   = Math.max(...lineVals, 0.1);
-  const valRange = maxVal || 1;
-
-  const lx   = (i: number) => PAD.l + (i + 0.5) * slotW;
-  const ly   = (v: number) => PAD.t + plotH * (1 - v / valRange);
-  const barH = (c: number) => (c / maxCount) * plotH;
-  const barY = (c: number) => PAD.t + plotH - barH(c);
-
-  const linePoints = lineVals.map((v, i) => `${lx(i)},${ly(v)}`).join(" ");
-
+// NFL teams, most picked up first; the bar shows positive value or hit rate
+function TeamBars({ data, mode }: { data: TeamPoint[]; mode: Mode }) {
+  const [all, setAll] = useState(false);
+  const val = (d: TeamPoint) => (mode === "hitrate" ? d.hitRate : d.posValue);
+  const max = Math.max(0.1, ...data.map(val));
+  const shown = all ? data : data.slice(0, 10);
+  const cols = "grid grid-cols-[3rem_minmax(0,1fr)_4.5rem_3rem] items-center gap-x-3";
   return (
     <div>
-      <svg role="img" aria-label="Diagramm der Aktivität pro NFL-Team" width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: "visible" }}
-        onMouseLeave={() => setTip(null)}>
-        {[0, 0.25, 0.5, 0.75, 1].map(p => (
-          <line key={p} x1={PAD.l} x2={W - PAD.r}
-            y1={PAD.t + plotH * p} y2={PAD.t + plotH * p}
-            style={{ stroke: "var(--color-rule)" }} strokeWidth="1" />
-        ))}
-        {data.map((d, i) => (
-          <rect key={`bar-${i}`}
-            x={PAD.l + i * slotW + slotW * 0.25} y={barY(d.count)}
-            width={slotW * 0.5} height={barH(d.count)}
-            className="fill-accent" opacity={0.15} style={{ cursor: "pointer" }}
-            onMouseEnter={() => setTip({ x: lx(i), y: barY(d.count) + barH(d.count) / 2, lines: [d.team, `Adds: ${d.count}`] })} />
-        ))}
-        {data.length > 1 && <polyline points={linePoints} fill="none" className="stroke-accent" strokeWidth="1.5" />}
-        {lineVals.map((v, i) => (
-          <circle key={`dot-hit-${i}`} cx={lx(i)} cy={ly(v)} r="6" fill="transparent" style={{ cursor: "pointer" }}
-            onMouseEnter={() => setTip({
-              x: lx(i), y: ly(v),
-              lines: [data[i].team,
-                mode === "hitrate" ? `Trefferquote: ${fmtPctPoints(v)}` : `Pos. Wert: ${fmtNum(v)}`,
-                `Adds: ${data[i].count}`],
-            })} />
-        ))}
-        {lineVals.map((v, i) => (
-          <circle key={`dot-${i}`} cx={lx(i)} cy={ly(v)} r="2.5" className="fill-accent" pointerEvents="none" />
-        ))}
-        {/* X labels, rotated 45° */}
-        {data.map((d, i) => (
-          <text key={`xl-${i}`}
-            x={lx(i)} y={H - PAD.b + 12}
-            textAnchor="end"
-            transform={`rotate(-45, ${lx(i)}, ${H - PAD.b + 12})`}
-            style={{ fontSize: "11px", fill: "var(--color-faint)", fontFamily: "var(--font-outlier)" }}>
-            {d.team}
-          </text>
-        ))}
-        {[maxVal, maxVal / 2, 0].map((v, i) => (
-          <text key={`lv-${i}`} x={PAD.l - 4} y={ly(v) + 4} textAnchor="end"
-            style={{ fontSize: "11px", fill: "var(--color-faint)", fontFamily: "var(--font-outlier)" }}>
-            {mode === "hitrate" ? fmtPctPoints(v, 0) : fmtNum(v, 0)}
-          </text>
-        ))}
-        {[maxCount, Math.round(maxCount / 2), 0].map((v, i) => (
-          <text key={`rc-${i}`} x={W - PAD.r + 4} y={PAD.t + (i / 2) * plotH + 4} textAnchor="start"
-            style={{ fontSize: "11px", fill: "var(--color-faint)", fontFamily: "var(--font-outlier)" }}>{v}</text>
-        ))}
-        {tip && <SvgTooltip x={tip.x} y={tip.y} lines={tip.lines} W={W} H={H} />}
-      </svg>
-      <div className="mt-2 flex gap-6 text-xs text-muted">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-0.5 w-4 bg-accent" />
-          {mode === "hitrate" ? "Trefferquote in % (links)" : "Positiver Wert (links)"}
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-3 bg-accent/35" />
-          Alle Transaktionen (rechts)
-        </div>
+      <div aria-hidden className={`${cols} border-b-2 border-ink pb-2 text-sm text-muted`}>
+        <span>Team</span><span /><span className="text-right">{mode === "hitrate" ? "Quote" : "Wert"}</span><span className="text-right">Adds</span>
       </div>
+      <ol>
+        {shown.map((d) => (
+          <li key={d.team} className={`${cols} border-b border-rule py-2`}>
+            <span className="font-bold">{d.team}</span>
+            <span aria-hidden className="h-3"><span className="block h-full bg-cool" style={{ width: `${(val(d) / max) * 100}%` }} /></span>
+            <span className="text-right font-semibold tabular-nums">{mode === "hitrate" ? fmtPctPoints(d.hitRate, 0) : fmtNum(d.posValue, 0)}</span>
+            <span className="text-right tabular-nums text-muted">{d.count}</span>
+          </li>
+        ))}
+      </ol>
+      {data.length > 10 && (
+        <button type="button" className="btn mt-4 w-full sm:w-auto" onClick={() => setAll(!all)}>
+          {all ? "Weniger zeigen" : `Alle ${data.length} Teams zeigen`}
+        </button>
+      )}
     </div>
   );
 }
 
-function TradeSide({ side }: { side: VTxRow | null }) {
-  if (!side) return <span className="text-faint">keine</span>;
+function TradeSide({ side, faces }: { side: VTxRow | null; faces: Faces }) {
+  if (!side) return <p className="text-muted">keine zweite Seite verzeichnet</p>;
   return (
     <div className="min-w-0">
-      <div className="mb-0.5 font-medium text-ink"><ManagerName id={side.team_name} /></div>
-      {side.add_players && (
-        <div className="text-xs text-ink"><span className="mr-1 font-medium text-ok">+</span>{side.add_players}</div>
-      )}
-      {side.drop_players && (
-        <div className="text-xs text-muted"><span className="mr-1 font-medium">−</span>{side.drop_players}</div>
-      )}
-      <div className={`mt-1 font-semibold measured ${valTone(side.net_value)}`}>{fmt(side.net_value)}</div>
+      <div className="flex items-center justify-between gap-3">
+        <ManagerName id={side.team_name} size={24} className="min-h-11 text-lg font-bold" />
+        <span className={`score text-2xl ${valTone(side.net_value)}`}>{fmt(side.net_value)}</span>
+      </div>
+      <Players names={side.add_players} faces={faces} sign="+" />
+      <Players names={side.drop_players} faces={faces} sign="−" />
     </div>
   );
 }
 
-export default function PlayersTeamsTab({ vtx, filt, filtFatx, isFiltered }: {
+export default function PlayersTeamsTab({ vtx, filt, filtFatx, isFiltered, faces }: {
   vtx: VTxRow[];
   filt: VTxRow[];
   filtFatx: FaTxRow[];
   isFiltered: boolean;
+  faces: Faces;
 }) {
   const [mode, setMode] = useState<Mode>("value");
+  const [limit, setLimit] = useState(5);
 
   const stats = useMemo(() => {
     const gains = filtFatx.filter(r => r.item_direction === "gain" && r.position !== "DEF" && r.position !== "DST");
@@ -183,60 +127,53 @@ export default function PlayersTeamsTab({ vtx, filt, filtFatx, isFiltered }: {
   }, [filt, vtx]);
 
   const { mostTransactedPlayer: tp, mostValuePlayer: vp, mostTransactedTeam: tt, mostValueTeam: vt, chartTeams } = stats;
+  const face = (name: string) => <span className="flex items-center gap-2 text-ink"><PlayerAvatar p={facePlayer(name, faces)} size={40} />{name}</span>;
 
   return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Meistbewegter Spieler" value={tp?.name ?? "–"} hint={tp ? `${tp.count}x hinzugefügt` : undefined} />
-        <StatTile label="Wertvollster Spieler" value={vp?.name ?? "–"}
-          hint={vp ? <span className={valTone(vp.value)}>{fmt(vp.value)}</span> : undefined} />
-        <StatTile label="Meistbewegtes Team" value={tt?.team ?? "–"} hint={tt ? `${tt.count}x Spieler hinzugefügt` : undefined} />
+    <div className="space-y-12">
+      <section>
+        <h2 className="section-title mb-5">{isFiltered ? "Die größten Trades" : "Top-Trades aller Zeiten"}</h2>
+        {tradePairs.length === 0 ? (
+          <p className="text-muted">Für diese Auswahl gibt es keine Trades. Wähle oben eine andere Saison oder einen anderen Manager.</p>
+        ) : (
+          <>
+            <ol className="border-t-2 border-ink">
+              {tradePairs.slice(0, limit).map(({ key, side1, side2 }) => (
+                <li key={key} className="border-b border-rule py-4">
+                  <p className="text-sm tabular-nums text-muted">{side1.season_year}, Woche {side1.transaction_week}</p>
+                  <div className="mt-1 grid gap-x-12 gap-y-4 md:grid-cols-2">
+                    <TradeSide side={side1} faces={faces} />
+                    <TradeSide side={side2} faces={faces} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {tradePairs.length > limit && (
+              <button type="button" className="btn mt-4 w-full sm:w-auto" onClick={() => setLimit(15)}>
+                Mehr zeigen ({tradePairs.length - limit} weitere)
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
+      <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+        <StatTile label="Oft geholt" value={tp ? `${tp.count}×` : "–"} hint={tp ? face(tp.name) : undefined} />
+        <StatTile label="Wertvollster Spieler" value={vp ? <span className={valTone(vp.value)}>{fmt(vp.value)}</span> : "–"} hint={vp ? face(vp.name) : undefined} />
+        <StatTile label="Oft geholtes Team" value={tt?.team ?? "–"} hint={tt ? `${tt.count} mal Spieler geholt` : undefined} />
         <StatTile label="Wertvollstes Team" value={vt?.team ?? "–"}
           hint={vt ? <span className={valTone(vt.posValue)}>{fmt(vt.posValue)}</span> : undefined} />
       </div>
 
       {chartTeams.length > 0 && (
-        <section>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="section-title text-ink">Aktivität pro NFL-Team</h2>
-            <Tabs tabs={MODE_TABS} value={mode} onChange={setMode} size="sm" label="Diagramm-Ansicht" />
+        <section className="max-w-3xl">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="section-title">Von welchen NFL-Teams geholt wird</h2>
+            <Tabs tabs={MODE_TABS} value={mode} onChange={setMode} size="sm" label="Was die Balken zeigen" />
           </div>
-          <div className="cell p-4 sm:p-5">
-            <TeamChart data={chartTeams} mode={mode} />
-          </div>
+          <TeamBars data={chartTeams} mode={mode} />
         </section>
       )}
-
-      <section>
-        <h2 className="section-title mb-3 text-ink">{isFiltered ? "Trades" : "Top-Trades aller Zeiten"}</h2>
-        {tradePairs.length === 0 ? (
-          <div className="cell py-8 text-center text-sm text-muted">Für diese Auswahl gibt es keine Trades. Wähle oben einen anderen Zeitraum oder Owner.</div>
-        ) : (
-          <div className="cell overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left">
-                  <th className={`${TH} pl-4 pr-2 sm:pl-5`}>Saison</th>
-                  <th className={`${TH} px-2`}>Seite 1</th>
-                  <th className={`${TH} pl-2 pr-4 sm:pr-5`}>Seite 2</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tradePairs.map(({ key, side1, side2 }) => (
-                  <tr key={key} className="border-t border-rule align-top">
-                    <td className="measured whitespace-nowrap py-3 pl-4 pr-2 text-muted sm:pl-5">
-                      {side1.season_year}
-                      <div className="text-xs text-faint font-sans">Woche {side1.transaction_week}</div>
-                    </td>
-                    <td className="px-2 py-3"><TradeSide side={side1} /></td>
-                    <td className="py-3 pl-2 pr-4 sm:pr-5"><TradeSide side={side2} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
     </div>
   );
 }

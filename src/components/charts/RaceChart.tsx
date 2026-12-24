@@ -36,21 +36,21 @@ export default function RaceChart({ lines, cut, weeks }: { lines: RaceLine[]; cu
             ))}
           </svg>
         </div>
-        <ol className="w-32 shrink-0 sm:w-44">
+        <ol className="w-[7.5rem] shrink-0 sm:w-44">
           {sorted.map((l) => (
             <li key={l.id}>
               <button type="button" aria-pressed={picked === l.id} onClick={() => setPicked(picked === l.id ? null : l.id)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(l.id)} onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
-                className={`flex h-11 w-full items-center gap-2 pl-2 text-left text-sm transition-opacity ${picked && picked !== l.id ? "opacity-45" : ""}`}>
-                <Helmet id={l.id} size={24} />
-                <span className="min-w-0 flex-1 truncate font-semibold">{l.id}</span>
-                <span className="tabular-nums text-muted">{l.value}</span>
+                className={`flex h-11 w-full items-center gap-1.5 pl-1.5 text-left text-sm transition-opacity ${picked && picked !== l.id ? "opacity-45" : ""}`}>
+                <Helmet id={l.id} size={20} />
+                <span className="min-w-0 flex-1 font-semibold">{l.id}</span>
+                <span className="tabular-nums text-muted max-sm:text-xs">{l.value}</span>
               </button>
             </li>
           ))}
         </ol>
       </div>
-      <div aria-hidden className="mr-32 mt-1.5 flex justify-between text-xs tabular-nums text-muted sm:mr-44">
+      <div aria-hidden className="mr-[7.5rem] mt-1.5 flex justify-between text-xs tabular-nums text-muted sm:mr-44">
         {weeks.map((w, i) => <span key={w} className={`w-0 text-center ${i % 2 && last > 7 ? "max-sm:invisible" : ""}`}><span className="inline-block -translate-x-1/2">{w}</span></span>)}
       </div>
     </div>

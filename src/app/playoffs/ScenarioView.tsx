@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import ManagerName from "@/components/ui/ManagerName";
 import ExactPathsView from "./ExactPathsView";
+import ManagerPicker from "./ManagerPicker";
 import { closestToHalf, fmtPct, type OddsRow, type RivalGrid, type RivalLimit, type ScenarioRow } from "@/lib/playoffs";
 
 // "Ritz höchstens 1 von 3 Spielen gewinnt", in the plainest words that fit
@@ -43,8 +44,8 @@ function PathRow({ row, n }: { row: ScenarioRow; n: number }) {
   const status =
     row.status === "in" ? <span className="text-ok">Sicher drin</span>
     : row.status === "out" ? <span className="text-bad">Raus</span>
-    : row.status === "rare" ? <span className="text-faint">Kaum möglich</span>
-    : <span className="measured text-ink">{fmtPct(row.pct ?? 0)}</span>;
+    : row.status === "rare" ? <span className="text-muted">Kaum möglich</span>
+    : <span className="score text-xl">{fmtPct(row.pct ?? 0)}</span>;
 
   const lines: React.ReactNode[] = [];
   if (row.status === "in") lines.push("Egal, wie die anderen spielen.");
@@ -68,7 +69,7 @@ function PathRow({ row, n }: { row: ScenarioRow; n: number }) {
     <li className="grid gap-x-6 gap-y-1 px-4 py-3.5 sm:grid-cols-[13rem_7rem_1fr] sm:items-baseline sm:px-5">
       <div>
         <div className="text-sm font-medium text-ink">{winsLabel(row.wins, n)}</div>
-        <div className="mt-0.5 text-xs text-faint">
+        <div className="mt-0.5 text-xs text-muted">
           passiert in <span className="measured">{fmtPct(row.share)}</span> der Simulationen
         </div>
       </div>
@@ -133,7 +134,6 @@ function Grid({ me, n, g }: { me: string; n: number; g: RivalGrid }) {
 }
 
 export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
-  const selectId = useId();
   const sorted = [...odds].sort((a, b) => a.manager_id.localeCompare(b.manager_id, "de"));
   const [id, setId] = useState(() => closestToHalf(odds)?.manager_id ?? sorted[0].manager_id);
   const row = odds.find((o) => o.manager_id === id)!;
@@ -141,23 +141,20 @@ export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={selectId} className="text-sm text-muted">Manager</label>
-        <select id={selectId} value={id} onChange={(e) => setId(e.target.value)} className="min-w-40">
-          {sorted.map((o) => <option key={o.manager_id} value={o.manager_id}>{o.manager_id}</option>)}
-        </select>
-        <span className="text-sm text-muted">Aktuell <span className="measured font-medium text-ink">{fmtPct(row.playoff_pct)}</span></span>
+      <div>
+        <ManagerPicker ids={sorted.map((o) => o.manager_id)} value={id} onChange={setId} />
+        <p className="mt-4 text-muted">{id} steht bei <span className="score text-2xl text-ink">{fmtPct(row.playoff_pct)}</span></p>
       </div>
 
       {!sc || sc.games === 0 ? (
-        <div className="cell p-5 text-sm text-ink-2">
+        <div className="border-t-2 border-ink pt-4 text-muted">
           {row.games_left === 0
             ? `Für ${id} stehen keine Hauptrunden-Spiele mehr an.`
             : "Die Szenarien erscheinen mit der nächsten wöchentlichen Berechnung."}
         </div>
       ) : sc.exact ? (
         <section>
-          <h2 className="section-title mb-1">Wann {id} in die Playoffs kommt</h2>
+          <h2 className="section-title mb-2">Wann {id} in die Playoffs kommt</h2>
           <p className="mb-4 text-sm text-muted">
             Jede Kombination der restlichen Ergebnisse, genau durchgerechnet. Wo es am Ende an den Punkten hängt, steht der nötige Abstand dabei.
           </p>
@@ -166,7 +163,7 @@ export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
       ) : (
         <>
           <section>
-            <h2 className="section-title mb-1">Wege in die Playoffs</h2>
+            <h2 className="section-title mb-2">Wege in die Playoffs</h2>
             <p className="mb-4 text-sm text-muted">
               Für jede Zahl eigener Siege in den letzten {sc.games} Spielen: reicht es, und welche Ergebnisse der Konkurrenz es entscheiden.
             </p>
@@ -177,7 +174,7 @@ export default function ScenarioView({ odds }: { odds: OddsRow[] }) {
 
           {sc.rivals.length > 0 && (
             <section>
-              <h2 className="section-title mb-1">Das direkte Rennen</h2>
+              <h2 className="section-title mb-2">Das direkte Rennen</h2>
               <p className="mb-4 text-sm text-muted">
                 Die Konkurrenten, deren Ergebnisse für {id} am meisten zählen. Je blauer, desto sicherer.
               </p>

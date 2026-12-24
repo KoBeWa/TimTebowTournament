@@ -10,9 +10,9 @@ const TABS = [
 
 // Server-rendered content is passed in as nodes; this only switches between them
 export default function RecordTabs({ ranking, history }: { ranking: React.ReactNode; history: React.ReactNode }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("history");
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("ranking");
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <Tabs tabs={TABS} value={tab} onChange={setTab} label="Ansicht" />
       {tab === "ranking" ? ranking : history}
     </div>

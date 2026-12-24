@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { SEASONS, MANAGERS } from "@/lib/constants";
 import PageHeader from "@/components/ui/PageHeader";
 import Tabs from "@/components/ui/Tabs";
-import { type VTxRow, type FaTxRow, pct } from "./shared";
+import { type VTxRow, type FaTxRow, type Faces, pct } from "./shared";
+import { rankMoves } from "./moves";
+import MoveDuel from "./MoveDuel";
 import OverviewTab from "./OverviewTab";
 import RankingsTab from "./RankingsTab";
 import MovesTab from "./MovesTab";
@@ -14,13 +15,9 @@ import PositionsTab from "./PositionsTab";
 import PlayersTeamsTab from "./PlayersTeamsTab";
 import LogTab from "./LogTab";
 
-export type { VTxRow, FaTxRow };
-
 type TabKey = "overview" | "rankings" | "moves" | "positions" | "players" | "log";
 
-const SELECT = "rounded-[var(--radius-pill)] border border-rule bg-paper-3 px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]";
-
-export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fatx: FaTxRow[] }) {
+export default function TransactionDashboard({ vtx, fatx, faces }: { vtx: VTxRow[]; fatx: FaTxRow[]; faces: Faces }) {
   const [season, setSeason] = useState<number | "all">("all");
   const [owner, setOwner]   = useState<string>("all");
   const [tab, setTab]       = useState<TabKey>("overview");
@@ -31,14 +28,14 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
   const seasonFiltered = season !== "all";
   const isFiltered     = ownerFiltered || seasonFiltered;
 
-  // Rankings and season records only make sense across owners
+  // Rankings only make sense across managers
   const tabs: { key: TabKey; label: string }[] = [
     { key: "overview", label: "Übersicht" },
     ...(ownerFiltered ? [] : [{ key: "rankings" as const, label: "Rankings" }]),
-    { key: "moves", label: "Beste & schlechteste Moves" },
+    { key: "moves", label: "Beste und schlechteste" },
     { key: "positions", label: "Positionen" },
-    { key: "players", label: "Spieler & Teams" },
-    ...(isFiltered ? [{ key: "log" as const, label: "Transaktionsliste" }] : []),
+    { key: "players", label: "Spieler und Teams" },
+    { key: "log", label: "Liste" },
   ];
   // Fall back to the overview when the selected tab is not available for the current filter
   const activeTab: TabKey = tabs.some(t => t.key === tab) ? tab : "overview";
@@ -53,6 +50,8 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
     (season === "all" || r.season_year === season) &&
     (owner === "all" || r.team_name === owner)
   ), [fatx, season, owner]);
+
+  const lead = useMemo(() => rankMoves(filt, 1), [filt]);
 
   // Header counts
   const waiverRows   = filt.filter(r => r.transaction_type !== "trade");
@@ -78,77 +77,70 @@ export default function TransactionDashboard({ vtx, fatx }: { vtx: VTxRow[]; fat
   // Chart data
   const chartData = useMemo(() => {
     const base = ownerFiltered ? vtx.filter(r => r.team_name === owner) : vtx;
+    const count = (rows: VTxRow[]) => {
+      const waiver = rows.filter(r => r.transaction_type !== "trade").length;
+      const sides  = rows.filter(r => r.transaction_type === "trade").length;
+      const trades = ownerFiltered ? sides : Math.round(sides / 2);
+      return { transactions: waiver + trades, trades };
+    };
     if (seasonFiltered) {
       const rows = base.filter(r => r.season_year === season);
       const maxWeek = Math.max(...rows.map(r => r.transaction_week), 0);
-      return Array.from({ length: maxWeek }, (_, i) => {
-        const wk = i + 1;
-        const wkR = rows.filter(r => r.transaction_week === wk);
-        const waiver = wkR.filter(r => r.transaction_type !== "trade").length;
-        const trR    = wkR.filter(r => r.transaction_type === "trade").length;
-        const trades = ownerFiltered ? trR : Math.round(trR / 2);
-        return { label: `W${wk}`, transactions: waiver + trades, trades };
-      });
+      return Array.from({ length: maxWeek }, (_, i) => ({
+        label: String(i + 1), name: `Woche ${i + 1}`, ...count(rows.filter(r => r.transaction_week === i + 1)),
+      }));
     }
-    return SEASONS.map(yr => {
-      const yrR    = base.filter(r => r.season_year === yr);
-      const waiver = yrR.filter(r => r.transaction_type !== "trade").length;
-      const trR    = yrR.filter(r => r.transaction_type === "trade").length;
-      const trades = ownerFiltered ? trR : Math.round(trR / 2);
-      return { label: String(yr).slice(2), transactions: waiver + trades, trades };
-    });
+    return SEASONS.map(yr => ({
+      label: String(yr).slice(2), name: String(yr), season: yr, ...count(base.filter(r => r.season_year === yr)),
+    }));
   }, [vtx, owner, season, ownerFiltered, seasonFiltered]);
 
   return (
-    <div className="space-y-8">
-      <PageHeader title="Transactions" description="Waiver-Moves und Trades mit Wertanalyse" />
-
-      <div className="space-y-8">
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <label className="flex flex-col gap-1 text-xs text-muted">
+    <div className="space-y-10 sm:space-y-14">
+      <div>
+        <PageHeader title="Transactions" description="Jeder Waiver-Move und jeder Trade seit 2015, gemessen daran, was er gebracht hat.">
+          <label className="flex flex-col gap-1 text-sm text-muted">
             Saison
-            <select value={season} onChange={e => setSeason(e.target.value === "all" ? "all" : Number(e.target.value))}
-              className={SELECT}>
+            <select value={season} onChange={e => setSeason(e.target.value === "all" ? "all" : Number(e.target.value))}>
               <option value="all">Alle Saisons</option>
               {SEASONS.slice().reverse().map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-xs text-muted">
-            Owner
-            <select value={owner} onChange={e => setOwner(e.target.value)} className={SELECT}>
-              <option value="all">Alle Owner</option>
+          <label className="flex flex-col gap-1 text-sm text-muted">
+            Manager
+            <select value={owner} onChange={e => setOwner(e.target.value)}>
+              <option value="all">Alle Manager</option>
               {MANAGERS.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
           </label>
-          {isFiltered && (
-            <button type="button" className="btn disabled:opacity-55 disabled:cursor-not-allowed" onClick={resetFilters}>Filter zurücksetzen</button>
-          )}
-          {seasonFiltered && (
-            <Link href={`/transactions/${season}`} className="ml-auto inline-flex min-h-11 items-center gap-1 px-3 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]">
-              Ganze Saison {season} ansehen <ChevronRight size={15} aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs tabs={tabs} value={activeTab} onChange={setTab} label="Transaktions-Bereiche" />
-        </div>
-
-        {activeTab === "overview" && (
-          <OverviewTab
-            waiverCount={waiverRows.length}
-            tradeCount={uniqueTrades}
-            totalCount={totalTx}
-            ownerStats={ownerStats}
-            chartData={chartData}
-            chartTitle={seasonFiltered ? `Aktivität pro Woche, ${season}` : "Aktivität pro Saison"}
-          />
+          {isFiltered && <button type="button" className="btn self-end" onClick={resetFilters}>Filter zurücksetzen</button>}
+        </PageHeader>
+        {seasonFiltered && (
+          <Link href={`/transactions/${season}`} className="more -mt-4 mb-3">Saison {season} Woche für Woche</Link>
         )}
-        {activeTab === "rankings" && <RankingsTab vtx={vtx} filt={filt} seasonFiltered={seasonFiltered} />}
-        {activeTab === "moves" && <MovesTab filt={filt} />}
-        {activeTab === "positions" && <PositionsTab filtFatx={filtFatx} />}
-        {activeTab === "players" && <PlayersTeamsTab vtx={vtx} filt={filt} filtFatx={filtFatx} isFiltered={isFiltered} />}
-        {activeTab === "log" && <LogTab rows={filt} showOwner={!ownerFiltered} showSeason={!seasonFiltered} onReset={resetFilters} />}
+        <MoveDuel best={lead.best[0]} worst={lead.worst[0]} faces={faces} />
+      </div>
+
+      <div>
+        <Tabs tabs={tabs} value={activeTab} onChange={setTab} label="Transaktions-Bereiche" />
+        <div className="mt-8">
+          {activeTab === "overview" && (
+            <OverviewTab
+              waiverCount={waiverRows.length}
+              tradeCount={uniqueTrades}
+              totalCount={totalTx}
+              ownerStats={ownerStats}
+              chartData={chartData}
+              chartTitle={seasonFiltered ? `Wann ${season} gehandelt wurde` : "Wie viel pro Saison gehandelt wurde"}
+              onSeason={setSeason}
+            />
+          )}
+          {activeTab === "rankings" && <RankingsTab vtx={vtx} filt={filt} seasonFiltered={seasonFiltered} />}
+          {activeTab === "moves" && <MovesTab filt={filt} faces={faces} />}
+          {activeTab === "positions" && <PositionsTab filtFatx={filtFatx} faces={faces} />}
+          {activeTab === "players" && <PlayersTeamsTab vtx={vtx} filt={filt} filtFatx={filtFatx} isFiltered={isFiltered} faces={faces} />}
+          {activeTab === "log" && <LogTab key={`${season}-${owner}`} rows={filt} faces={faces} onReset={resetFilters} />}
+        </div>
       </div>
     </div>
   );

@@ -1,34 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, RefreshCw } from "lucide-react";
 import Tabs from "@/components/ui/Tabs";
 import ManagerName from "@/components/ui/ManagerName";
+import { FieldStrip } from "@/components/field/Field";
 import { fmtNum } from "@/lib/format";
 import { fmtPct } from "@/lib/playoffs";
 import type { LiveOdds, LiveTeam, StandingRow } from "@/lib/liveOdds";
 import ExactPathsView from "../ExactPathsView";
+import ManagerPicker from "../ManagerPicker";
+import RaceField, { Yards, type Lane } from "../RaceField";
 
 const REFRESH_MS = 60_000;
 type Payload = LiveOdds | { status: "off" } | { status: "error"; message: string };
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-
-function Delta({ now, before }: { now: number; before: number | null }) {
-  if (before == null) return null;
-  const d = (now - before) * 100;
-  if (Math.abs(d) < 0.05) return <span className="measured text-faint">±0</span>;
-  return <span className={`measured ${d > 0 ? "text-ok" : "text-bad"}`}>{d > 0 ? "+" : "−"}{fmtNum(Math.abs(d))}</span>;
-}
-
-// A slim bar for a chance; amber marks the playoff line (4 teams)
-function Bar({ value, strong }: { value: number; strong?: boolean }) {
-  return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper-3">
-      <div className={`h-full rounded-full ${strong ? "bg-accent" : "bg-ink-2"}`} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
-    </div>
-  );
-}
 
 function statusLine(d: LiveOdds) {
   if (d.status === "pre") return `Woche ${d.week} beginnt bald. Bis zum ersten Kick-off zählen nur die Projektionen.`;
@@ -49,41 +36,39 @@ function Table({ d }: { d: LiveOdds }) {
             <th className="px-3 py-3 text-right font-medium">Live</th>
             <th className="hidden px-3 py-3 text-left font-medium md:table-cell">Spiel der Woche</th>
             <th className="px-3 py-3 text-right font-medium">Playoffs jetzt</th>
-            <th className="hidden w-40 px-3 py-3 font-medium lg:table-cell"><span className="sr-only">Balken</span></th>
             <th className="hidden px-3 py-3 text-right font-medium sm:table-cell">Vor dem Spieltag</th>
-            <th className="py-3 pl-3 pr-4 text-right font-medium sm:pr-5">Δ Pp.</th>
+            <th className="py-3 pl-3 pr-4 text-right font-medium sm:pr-5">Heute</th>
           </tr>
         </thead>
         <tbody>
           {d.teams.map((t, i) => (
-            <tr key={t.manager} className={`border-t ${i === 4 ? "border-rule-2" : "border-rule"}`}>
+            <tr key={t.manager} className={`border-t ${i === 4 ? "border-t-2 border-accent" : "border-rule"}`}>
               <td className="measured py-3 pl-4 text-muted sm:pl-5">{i + 1}</td>
               <td className="px-3 py-3">
                 <ManagerName id={t.manager} className="font-medium text-ink" />
-                <div className="measured mt-0.5 text-xs text-faint">{t.wins}-{t.losses}{t.ties ? `-${t.ties}` : ""}</div>
+                <div className="measured mt-0.5 text-xs text-muted">{t.wins}-{t.losses}{t.ties ? `-${t.ties}` : ""}</div>
               </td>
               <td className="px-3 py-3 text-right">
                 <div className="measured text-ink">{fmtNum(t.live)}</div>
-                <div className="whitespace-nowrap text-xs text-faint">proj. <span className="measured">{fmtNum(t.projected)}</span></div>
+                <div className="whitespace-nowrap text-xs text-muted">proj. <span className="measured">{fmtNum(t.projected)}</span></div>
               </td>
               <td className="hidden px-3 py-3 md:table-cell">
                 {t.opponent && t.win_prob != null ? (
                   <>
                     <div className="text-ink-2">gegen {t.opponent}</div>
-                    <div className="text-xs text-faint">Siegchance <span className="measured">{fmtPct(t.win_prob)}</span></div>
+                    <div className="text-xs text-muted">Siegchance <span className="measured">{fmtPct(t.win_prob)}</span></div>
                   </>
-                ) : <span className="text-faint">spielfrei</span>}
+                ) : <span className="text-muted">spielfrei</span>}
               </td>
               <td className="measured px-3 py-3 text-right text-base font-medium text-ink">{fmtPct(t.playoff_pct)}</td>
-              <td className="hidden px-3 py-3 lg:table-cell"><Bar value={t.playoff_pct} strong={i < 4} /></td>
               <td className="measured hidden px-3 py-3 text-right text-muted sm:table-cell">{t.before_pct == null ? "–" : fmtPct(t.before_pct)}</td>
-              <td className="py-3 pl-3 pr-4 text-right sm:pr-5"><Delta now={t.playoff_pct} before={t.before_pct} /></td>
+              <td className="py-3 pl-3 pr-4 text-right tabular-nums sm:pr-5"><Yards delta={t.before_pct == null ? null : t.playoff_pct - t.before_pct} /></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="border-t border-rule px-4 py-2.5 text-xs text-faint sm:px-5">
-        Die Linie nach Platz 4 trennt die Playoff-Plätze. Δ Pp.: Veränderung gegenüber dem Stand vor dem Spieltag, in Prozentpunkten.
+      <p className="border-t border-rule px-4 py-2.5 text-xs text-muted sm:px-5">
+        Unter der orangen Linie ist Schluss mit den Playoffs. Heute: Veränderung gegenüber dem Stand vor dem Spieltag, in Prozentpunkten.
       </p>
     </div>
   );
@@ -125,7 +110,7 @@ function Standings({ d }: { d: LiveOdds }) {
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={r.manager} className={`border-t ${i === 4 ? "border-rule-2" : "border-rule"}`}>
+              <tr key={r.manager} className={`border-t ${i === 4 ? "border-t-2 border-accent" : "border-rule"}`}>
                 <td className="py-3 pl-4 sm:pl-5">
                   <span className="inline-flex items-center gap-2">
                     <span className={`measured ${i < 4 ? "text-ink" : "text-muted"}`}>{r.rank}</span>
@@ -147,7 +132,7 @@ function Standings({ d }: { d: LiveOdds }) {
             ))}
           </tbody>
         </table>
-        <p className="border-t border-rule px-4 py-2.5 text-xs text-faint sm:px-5">
+        <p className="border-t border-rule px-4 py-2.5 text-xs text-muted sm:px-5">
           {mode === "week"
             ? `Jedes Spiel endet mit dem projizierten Endstand: Live-Punkte plus die Projektion der Spieler, die noch spielen.`
             : `Zusätzlich gewinnt in jeder restlichen Woche das Team mit der höheren Projektion.`}{" "}
@@ -163,8 +148,8 @@ function Side({ t, align }: { t: LiveTeam; align: "left" | "right" }) {
   return (
     <div className={`min-w-0 ${right ? "text-right" : ""}`}>
       <div className={`flex ${right ? "justify-end" : ""}`}><ManagerName id={t.manager} className="font-medium text-ink" /></div>
-      <div className="measured mt-1 text-2xl text-ink">{fmtNum(t.live)}</div>
-      <div className="text-xs text-faint">
+      <div className="score mt-1 text-3xl">{fmtNum(t.live)}</div>
+      <div className="text-xs text-muted">
         proj. <span className="measured">{fmtNum(t.projected)}</span>, noch <span className="measured">{t.left}</span> von <span className="measured">{t.starters}</span> Spielern
       </div>
     </div>
@@ -197,19 +182,17 @@ function Games({ d }: { d: LiveOdds }) {
         <li key={a.manager} className="space-y-3 px-4 py-4 sm:px-5">
           <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4">
             <Side t={a} align="left" />
-            <div className="pt-7 text-xs text-faint">gegen</div>
+            <div className="pt-7 text-xs text-muted">gegen</div>
             <Side t={b} align="right" />
           </div>
           {a.win_prob != null && b.win_prob != null && (
             <div>
-              <div className="flex h-1.5 overflow-hidden rounded-full bg-paper-3" role="img"
-                aria-label={`Siegchance ${a.manager} ${fmtPct(a.win_prob)}, ${b.manager} ${fmtPct(b.win_prob)}`}>
-                <div className="h-full bg-ink-2" style={{ width: `${a.win_prob * 100}%` }} />
-              </div>
-              <div className="mt-1 flex justify-between text-xs text-muted">
-                <span className="measured">{fmtPct(a.win_prob)}</span>
+              <FieldStrip a={a.manager} b={b.manager} pos={a.win_prob * 100} className="h-9"
+                label={`Siegchance ${a.manager} ${fmtPct(a.win_prob)}, ${b.manager} ${fmtPct(b.win_prob)}`} />
+              <div className="mt-1 flex justify-between text-sm text-muted">
+                <span className="tabular-nums">{fmtPct(a.win_prob)}</span>
                 <span>Siegchance</span>
-                <span className="measured">{fmtPct(b.win_prob)}</span>
+                <span className="tabular-nums">{fmtPct(b.win_prob)}</span>
               </div>
             </div>
           )}
@@ -225,7 +208,6 @@ function Games({ d }: { d: LiveOdds }) {
 
 // Exact paths of one manager, each line read against the live points of this week
 function Paths({ d }: { d: LiveOdds }) {
-  const selectId = useId();
   // Open: the outcome differs between lines, or hangs on points
   const open = d.teams.filter((t) => {
     const rows = d.exact[t.manager]?.rows ?? [];
@@ -237,28 +219,22 @@ function Paths({ d }: { d: LiveOdds }) {
   const decided = d.teams.filter((t) => d.exact[t.manager] && !open.includes(t));
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={selectId} className="text-sm text-muted">Manager</label>
-        <select id={selectId} value={id} onChange={(e) => setId(e.target.value)} className="min-w-40">
-          {d.teams.map((t) => <option key={t.manager} value={t.manager}>{t.manager}</option>)}
-        </select>
-        {decided.length > 0 && (
-          <span className="text-sm text-muted">
-            Schon entschieden: {decided.map((t) => t.manager).join(", ")}
-          </span>
-        )}
-      </div>
+      <ManagerPicker ids={d.teams.map((t) => t.manager)} value={id} onChange={setId} />
+      {decided.length > 0 && <p className="text-sm text-muted">Schon entschieden: {decided.map((t) => t.manager).join(", ")}</p>}
       {exact ? <ExactPathsView me={id} exact={exact} live={live} /> : (
-        <div className="cell p-5 text-sm text-ink-2">Die genauen Wege gibt es, sobald nur noch wenige Spiele offen sind.</div>
+        <div className="border-t-2 border-ink pt-4 text-muted">Die genauen Wege gibt es, sobald nur noch wenige Spiele offen sind.</div>
       )}
     </div>
   );
 }
 
-export default function LiveOddsView() {
+type View = "games" | "numbers" | "table" | "paths";
+
+export default function LiveOddsView({ idle }: { idle: React.ReactNode }) {
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [view, setView] = useState<View>("games");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -309,59 +285,69 @@ export default function LiveOddsView() {
   }
 
   if (!live) {
+    if (!failed) return <>{idle}</>;
     return (
-      <div className="cell space-y-3 p-5 text-sm text-ink-2">
-        <p>{failed ? "Die Live-Daten konnten nicht geladen werden." : "Gerade läuft kein Spieltag der Hauptrunde. Die Live-Prognose startet mit der nächsten Woche."}</p>
-        {failed && <button type="button" className="btn" onClick={load}>Erneut versuchen</button>}
+      <div className="space-y-10">
+        <div role="alert" className="space-y-3 border-t-2 border-bad pt-4">
+          <p>Die Live-Daten konnten nicht geladen werden.</p>
+          <button type="button" className="btn" onClick={load} disabled={loading}>Erneut versuchen</button>
+        </div>
+        {idle}
       </div>
     );
   }
 
+  const lanes: Lane[] = live.teams.map((t) => ({
+    id: t.manager, pct: t.playoff_pct, ghost: t.before_pct,
+    delta: t.before_pct == null ? null : t.playoff_pct - t.before_pct,
+    sub: `${fmtNum(t.live)} Punkte, erwartet ${fmtNum(t.projected)}`,
+  }));
+  const tabs: { key: View; label: string }[] = [
+    { key: "games", label: "Die Spiele" },
+    { key: "numbers", label: "Zahlen" },
+    { key: "table", label: "Live-Tabelle" },
+    ...(Object.keys(live.exact).length ? [{ key: "paths" as const, label: "Wann wer reinkommt" }] : []),
+  ];
+  const intro: Record<View, string> = {
+    games: "Das Spiel, das das Playoff-Rennen am meisten bewegt, steht oben.",
+    numbers: "Alle Teams im Vergleich, gerechnet aus den aktuellen Punkten und den Projektionen der noch offenen Spieler.",
+    table: "So stünde die Tabelle, wenn alles nach Projektion ausgeht. Pfeile zeigen die Bewegung gegenüber jetzt.",
+    paths: "Jede Kombination der letzten Ergebnisse, genau durchgerechnet. Daneben, wer gerade führt und wie viele Punkte im Vergleich fehlen.",
+  };
+
   return (
-    <div className={`space-y-8 transition-opacity ${loading ? "opacity-70" : ""}`} aria-busy={loading}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-2">{statusLine(live)}</p>
-        <div className="flex items-center gap-3 text-sm text-muted">
-          {failed && <span className="text-bad">Aktualisierung fehlgeschlagen</span>}
-          <span>Stand <span className="measured">{time(live.updated_at)}</span></span>
-          <button type="button" className="btn" onClick={load} disabled={loading} aria-label="Jetzt aktualisieren">
-            <RefreshCw size={15} aria-hidden className={loading ? "motion-safe:animate-spin" : ""} />
-            Aktualisieren
-          </button>
+    <div className={`space-y-10 transition-opacity ${loading ? "opacity-70" : ""}`} aria-busy={loading}>
+      <div className="turf -mx-4 overflow-hidden sm:mx-0">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 py-5 sm:px-5">
+          <div>
+            <h2 className="display-title text-3xl sm:text-4xl">Woche {live.week}, {live.status === "pre" ? "gleich geht es los" : live.status === "live" ? "live" : "abgepfiffen"}</h2>
+            <p className="mt-3 max-w-[62ch] text-sm sm:text-base">{statusLine(live)}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+            {failed && <span role="alert" className="text-bad">Aktualisierung fehlgeschlagen</span>}
+            <span>Stand <span className="tabular-nums">{time(live.updated_at)}</span></span>
+            <button type="button" className="btn" onClick={load} disabled={loading}>
+              <RefreshCw size={15} aria-hidden className={loading ? "motion-safe:animate-spin" : ""} />
+              Aktualisieren
+            </button>
+          </div>
         </div>
+        <RaceField lanes={lanes} label={`Playoff-Chancen live, Woche ${live.week}`} />
+        <p className="px-4 py-3 text-sm text-muted sm:px-5">Der weiße Strich zeigt den Stand vor dem Spieltag.</p>
       </div>
 
       <section>
-        <h2 className="section-title mb-1">Playoff-Chancen live</h2>
-        <p className="mb-4 text-sm text-muted">Alle Teams im Vergleich, neu gerechnet aus den aktuellen Punkten und den Projektionen der noch offenen Spieler.</p>
-        <Table d={live} />
+        <Tabs tabs={tabs} value={view} onChange={setView} label="Ansicht" />
+        <p className="mb-5 mt-4 max-w-[62ch] text-muted">{intro[view]}</p>
+        {view === "games" && <Games d={live} />}
+        {view === "numbers" && <Table d={live} />}
+        {view === "table" && <Standings d={live} />}
+        {view === "paths" && <Paths d={live} />}
       </section>
 
-      {Object.keys(live.exact).length > 0 && (
-        <section>
-          <h2 className="section-title mb-1">Wann wer reinkommt</h2>
-          <p className="mb-4 text-sm text-muted">
-            Jede Kombination der letzten Ergebnisse, genau durchgerechnet. Daneben, wer gerade führt und wie viele Punkte im Vergleich fehlen.
-          </p>
-          <Paths d={live} />
-        </section>
-      )}
-
-      <section>
-        <h2 className="section-title mb-1">Live-Tabelle</h2>
-        <p className="mb-4 text-sm text-muted">So stünde die Tabelle, wenn alles nach Projektion ausgeht. Pfeile zeigen die Bewegung gegenüber jetzt.</p>
-        <Standings d={live} />
-      </section>
-
-      <section>
-        <h2 className="section-title mb-1">Die Spiele der Woche</h2>
-        <p className="mb-4 text-sm text-muted">Das Spiel, das das Playoff-Rennen am meisten bewegt, steht oben.</p>
-        <Games d={live} />
-      </section>
-
-      <details className="cell group">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-medium text-ink-2 hover:text-ink sm:px-5">So wird live gerechnet</summary>
-        <div className="space-y-2 px-4 pb-5 pt-1 text-sm text-muted sm:px-5">
+      <details className="border-y border-rule">
+        <summary className="flex min-h-11 cursor-pointer items-center py-3 text-sm font-bold">So wird live gerechnet</summary>
+        <div className="max-w-[62ch] space-y-2 pb-5 text-sm text-muted">
           <p>Jede Minute wird die Restsaison {fmtNum(live.sims, 0)}-mal durchgespielt. Für diese Woche zählen die Live-Punkte von Sleeper plus die Projektion jedes Starters, dessen Spiel noch nicht vorbei ist: die ganze Projektion vor dem Kick-off, die Hälfte während das Spiel läuft.</p>
           <p>Je weniger Punkte noch offen sind, desto kleiner wird die Streuung. Die späteren Wochen rechnen mit denselben Werten wie die wöchentliche Prognose.</p>
         </div>

@@ -22,7 +22,7 @@ export type ChallengeData = {
 
 const TABS = [
   { key: "team", label: "Mein Team" },
-  { key: "board", label: "Rangliste", },
+  { key: "board", label: "Rangliste" },
   { key: "rules", label: "Regeln" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];

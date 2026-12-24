@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { supabase } from "@/lib/supabase";
 import PageHeader from "@/components/ui/PageHeader";
 import { CURRENT_SEASON } from "@/lib/constants";
 import type { PcEntry, PcGame, PcLineupRow, PcPlayer, PcTeam, PointsMap } from "@/lib/playoffChallenge";
 import ChallengeApp from "./ChallengeApp";
 
+export const metadata: Metadata = { title: "Playoff-Challenge" };
 export const revalidate = 60;
 
 async function all<T>(table: string, columns: string, season: number, order: string): Promise<T[]> {
@@ -69,7 +71,7 @@ export default async function PlayoffChallengePage({ searchParams }: { searchPar
   return (
     <div className="space-y-6">
       <PageHeader title="Playoff-Challenge"
-        description="Acht Spieler pro Runde, doppelte Punkte für jeden, den du behältst." />
+        description={season === CURRENT_SEASON ? "Acht Spieler pro Runde, doppelte Punkte für jeden, den du behältst." : `Du siehst die Playoffs der Saison ${season}.`} />
       <ChallengeApp season={season} serverNow={now} games={games} teams={teams} players={players}
         entries={entries} publicRows={publicRows} points={points} pointsFailed={failed} />
     </div>

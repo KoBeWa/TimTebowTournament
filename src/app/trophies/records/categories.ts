@@ -342,3 +342,14 @@ export const RECORD_CATEGORY: Record<string, Category> = {
   lowest_seed_champion: "Milestones",
   worst_champion_record: "Milestones",
 };
+
+export const CATEGORY_NAMES: Record<Category, string> = {
+  "League": "Liga",
+  "Season Records": "Saison",
+  "Matchup": "Matchup",
+  "Draft & Transactions": "Draft und Moves",
+  "Roster": "Kader",
+  "Stats": "Statistik",
+  "Streaks & Droughts": "Serien",
+  "Milestones": "Meilensteine",
+};

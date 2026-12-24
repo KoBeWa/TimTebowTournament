@@ -31,7 +31,7 @@ export default function TeamChart({ counts, selected, onSelect }: {
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
         <h3 className="text-sm font-medium text-ink">Spieler pro NFL-Team</h3>
         <div className="text-xs text-muted">
-          {zero > 0 ? `${zero} Team${zero > 1 ? "s" : ""} ohne Spieler. ` : ""}Klick filtert die Liste
+          {zero > 0 ? `${zero} Team${zero > 1 ? "s" : ""} ohne Spieler. ` : ""}Ein Team wählen filtert die Liste
         </div>
       </div>
       {/* Detail line for the hovered or selected team */}
@@ -46,7 +46,7 @@ export default function TeamChart({ counts, selected, onSelect }: {
             )}
           </>
         ) : (
-          <span className="text-muted text-xs">Über eine Säule fahren für Details</span>
+          <span className="text-muted text-xs">Säule wählen für Details</span>
         )}
       </div>
 
@@ -100,7 +100,7 @@ function BarRow({ row, max, selected, hover, setHover, onSelect }: {
       <div className="flex gap-0.5 border-t border-rule pt-1">
         {row.map((c) => (
           <span key={c.team}
-            className={`min-w-0 flex-1 text-center text-[11px] ${selected === c.team ? "font-medium text-ink" : "text-muted"}`}>
+            className={`min-w-0 flex-1 text-center text-[11px] max-sm:text-[10px] max-sm:[font-stretch:70%] ${selected === c.team ? "font-medium text-ink" : "text-muted"}`}>
             {c.team}
           </span>
         ))}

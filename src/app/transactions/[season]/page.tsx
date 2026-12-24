@@ -1,75 +1,95 @@
-import { supabase } from "@/lib/supabase";
-import { SEASONS } from "@/lib/constants";
-import PageHeader from "@/components/ui/PageHeader";
-import ManagerName from "@/components/ui/ManagerName";
+import { cleanName } from "@/app/drafts/shared";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fmtNum } from "@/lib/format";
-
-type Pickup = { first_week: number; manager_id: string; player_name: string; position: string | null; pickup_score: number | string | null };
+import { supabase } from "@/lib/supabase";
+import { fetchAll, type PlayerInfo } from "@/lib/players";
+import { CURRENT_SEASON, SEASONS } from "@/lib/constants";
+import PageHeader from "@/components/ui/PageHeader";
+import SeasonLog, { type Pickup } from "./SeasonLog";
 
 export function generateStaticParams() {
   return SEASONS.map((season) => ({ season: String(season) }));
 }
 
-export default async function TransactionDetailPage({ params }: { params: Promise<{ season: string }> }) {
+type Props = { params: Promise<{ season: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: `Transactions ${(await params).season}` };
+}
+
+// "Kyle Pitts Sr." and "Kyle Pitts" are the same man
+const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z ]/g, "").replace(/ (jr|sr|ii|iii|iv)$/, "").trim();
+
+async function getPickups(season: number): Promise<Pickup[]> {
+  const [{ data, error }, players] = await Promise.all([
+    supabase
+      .from("fa_pickups")
+      .select("first_week, manager_id, player_name, position, pickup_score, points_after_pickup, avg_points")
+      .eq("season_year", season)
+      .order("first_week", { ascending: true })
+      .order("pickup_score", { ascending: false }),
+    fetchAll<PlayerInfo>((from, to) => supabase.from("mv_player_summary")
+      .select("player_key, player_name, position, headshot").order("player_key").range(from, to)),
+  ]);
+  if (error) throw new Error(error.message);
+
+  const byName = new Map<string, PlayerInfo>();
+  for (const p of players) {
+    byName.set(`${nameKey(p.player_name)}|${p.position}`, p);
+    byName.set(nameKey(p.player_name), p);
+  }
+  const num = (v: unknown) => (v == null ? null : Number(v));
+  return (data ?? []).map((r) => {
+    const p = byName.get(`${nameKey(r.player_name)}|${r.position}`) ?? byName.get(nameKey(r.player_name));
+    return {
+      week: Number(r.first_week),
+      manager: r.manager_id as string,
+      player_name: cleanName(r.player_name as string),
+      position: r.position as string | null,
+      score: num(r.pickup_score),
+      points: num(r.points_after_pickup),
+      avg: num(r.avg_points),
+      key: p?.player_key ?? null,
+      headshot: p?.headshot ?? null,
+    };
+  });
+}
+
+export default async function TransactionSeasonPage({ params }: Props) {
   const { season: seasonStr } = await params;
-  const season = parseInt(seasonStr);
-  if (isNaN(season)) notFound();
-
-  const { data } = await supabase
-    .from("fa_pickups")
-    .select("first_week, manager_id, player_name, position, pickup_score")
-    .eq("season_year", season)
-    .order("first_week", { ascending: true })
-    .order("pickup_score", { ascending: false });
-
-  const pickups = (data ?? []) as Pickup[];
-  const byWeek = pickups.reduce((acc, p) => {
-    if (!acc[p.first_week]) acc[p.first_week] = [];
-    acc[p.first_week].push(p);
-    return acc;
-  }, {} as Record<number, Pickup[]>);
-
-  const weeks = Object.keys(byWeek).map(Number).sort((a, b) => a - b);
+  const season = Number(seasonStr);
+  if (!SEASONS.includes(season)) notFound();
+  const pickups = await getPickups(season);
 
   return (
-    <div>
-      <PageHeader
-        title={`Transactions ${season}`}
-        description={`${pickups.length} Pickups`}
-        crumbs={[{ label: "Transactions", href: "/transactions" }]}
-      />
-      <div className="space-y-8">
-        {weeks.map((week) => (
-          <section key={week}>
-            <h2 className="section-title mb-3 text-ink">Woche {week}</h2>
-            <div className="cell overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs font-medium text-muted">
-                    <th className="py-2.5 pl-4 pr-3 font-medium sm:pl-5">Owner</th>
-                    <th className="py-2.5 pr-3 font-medium">Spieler</th>
-                    <th className="hidden py-2.5 pr-3 font-medium md:table-cell">Pos</th>
-                    <th className="py-2.5 pl-3 pr-4 text-right font-medium sm:pr-5">Score</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {byWeek[week].map((p: Pickup, i: number) => (
-                    <tr key={`${p.manager_id}-${p.player_name}-${i}`} className="border-t border-rule">
-                      <td className="py-2.5 pl-4 pr-3 font-medium text-ink sm:pl-5"><ManagerName id={p.manager_id} /></td>
-                      <td className="py-2.5 pr-3 text-ink">{p.player_name}</td>
-                      <td className="hidden py-2.5 pr-3 text-muted md:table-cell">{p.position}</td>
-                      <td className="py-2.5 pl-3 pr-4 text-right measured text-ink-2 sm:pr-5">
-                        {p.pickup_score != null ? fmtNum(Number(p.pickup_score)) : "–"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ))}
+    <div className="space-y-8 sm:space-y-10">
+      <div>
+        <PageHeader
+          title={`Transactions ${season}`}
+          description={pickups.length ? `${pickups.length} Pickups, Woche für Woche.` : undefined}
+          crumbs={[{ label: "allen Transactions", href: "/transactions" }]}
+        />
+        <nav aria-label="Saison wählen" className="no-scrollbar flex overflow-x-auto border-b border-rule-2">
+          {SEASONS.slice().reverse().map((s) => (
+            <Link key={s} href={`/transactions/${s}`} aria-current={s === season ? "page" : undefined}
+              className={`flex min-h-11 shrink-0 items-center px-3 tabular-nums no-underline ${
+                s === season ? "font-bold text-ink shadow-[inset_0_-4px_0_var(--color-accent)]" : "text-muted hover:text-ink"}`}>
+              {s}
+            </Link>
+          ))}
+        </nav>
       </div>
+
+      {pickups.length === 0 ? (
+        <div className="cell flex flex-col items-start gap-3 p-5">
+          <p>
+            Für {season} gibt es noch keine bewerteten Pickups.
+            {season === CURRENT_SEASON && " Die Moves der laufenden Saison stehen in der Übersicht."}
+          </p>
+          <Link href="/transactions" className="btn">Zur Übersicht aller Transactions</Link>
+        </div>
+      ) : <SeasonLog key={season} pickups={pickups} />}
     </div>
   );
 }

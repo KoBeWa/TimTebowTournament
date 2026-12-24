@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Tabs from "@/components/ui/Tabs";
 import ManagerName from "@/components/ui/ManagerName";
+import Helmet from "@/components/manager/Helmet";
+import { MANAGER_COLORS } from "@/lib/constants";
 import { sign } from "./shared";
 
 export interface PositionPickRow {
@@ -28,50 +31,31 @@ export interface PositionData {
   worst5: PositionPickRow[];
 }
 
-const POSITIONS = ["QB", "RB", "WR", "TE", "K", "DST"];
-const POSITION_TABS = POSITIONS.map((p) => ({ key: p, label: p }));
-
 const POS_LABEL: Record<string, string> = {
-  QB: "Quarterback", RB: "Running Back", WR: "Wide Receiver",
-  TE: "Tight End", K: "Kicker", DST: "Defense",
+  QB: "Quarterbacks", RB: "Running Backs", WR: "Wide Receiver",
+  TE: "Tight Ends", K: "Kicker", DST: "Defenses",
 };
 
-const TH = "py-2.5 text-xs font-medium text-muted";
-
-function PickTable({ title, rows, tone }: { title: string; rows: PositionPickRow[]; tone: "positive" | "negative" }) {
+function PickList({ title, rows, tone }: { title: string; rows: PositionPickRow[]; tone: "positive" | "negative" }) {
   return (
-    <div>
-      <h3 className="mb-2 text-base font-medium text-ink">{title}</h3>
-      <div className="cell overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left">
-              <th className={`${TH} pl-4 pr-2 sm:pl-5`}>#</th>
-              <th className={`${TH} px-2`}>Spieler</th>
-              <th className={`${TH} px-2 text-right`}>Pick</th>
-              <th className={`${TH} pl-2 pr-4 text-right sm:pr-5`}>Grade</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((p, i) => (
-              <tr key={`${p.season_year}-${p.overall_pick}`} className="border-t border-rule">
-                <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
-                <td className="px-2 py-2.5">
-                  <div className="font-medium text-ink">{p.player_name}</div>
-                  <div className="flex items-center gap-1.5 text-xs text-muted">
-                    <ManagerName id={p.manager_id} /> <span className="measured">{p.season_year}</span>
-                  </div>
-                </td>
-                <td className="px-2 py-2.5 text-right measured text-muted">#{p.overall_pick}</td>
-                <td className={`py-2.5 pl-2 pr-4 text-right font-semibold measured sm:pr-5 ${tone === "positive" ? "text-ok" : "text-bad"}`}>
-                  {sign(p.grade4)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <section>
+      <h3 className="mb-2 text-base font-bold">{title}</h3>
+      <ol className="border-t-2 border-ink">
+        {rows.map((p, i) => (
+          <li key={`${p.season_year}-${p.overall_pick}`} className="border-b border-rule">
+            <Link href={`/drafts/${p.season_year}`} className="flex min-h-14 items-center gap-3 py-2 hover:bg-surface-2">
+              <span className="w-4 shrink-0 text-sm tabular-nums text-muted">{i + 1}</span>
+              <Helmet id={p.manager_id} size={24} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{p.player_name}</span>
+                <span className="block text-sm text-muted">{p.manager_id} {p.season_year}, Pick {p.overall_pick}</span>
+              </span>
+              <span className={`score shrink-0 text-xl ${tone === "positive" ? "text-ok" : "text-bad"}`}>{sign(p.grade4)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -80,45 +64,39 @@ export default function PositionStats({ data }: { data: PositionData[] }) {
 
   const current = data.find((d) => d.position === pos);
   if (!current) return null;
+  const max = Math.max(...current.ownerRankings.map((o) => Math.abs(o.avgGrade)), 0.01);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title text-ink">{POS_LABEL[pos] ?? pos}</h2>
-        <Tabs tabs={POSITION_TABS} value={pos} onChange={setPos} label="Position" />
-      </div>
+    <div className="space-y-12">
+      <Tabs tabs={data.map((d) => ({ key: d.position, label: d.position }))} value={pos} onChange={setPos} label="Position" />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div>
-          <h3 className="mb-2 text-base font-medium text-ink">Owner-Ranking</h3>
-          <div className="cell overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left">
-                  <th className={`${TH} pl-4 pr-2 sm:pl-5`}>#</th>
-                  <th className={`${TH} px-2`}>Owner</th>
-                  <th className={`${TH} px-2 text-right`}>Ø Grade</th>
-                  <th className={`${TH} pl-2 pr-4 text-right sm:pr-5`}>Picks</th>
-                </tr>
-              </thead>
-              <tbody>
-                {current.ownerRankings.map((o, i) => (
-                  <tr key={o.id} className="border-t border-rule">
-                    <td className="py-2.5 pl-4 pr-2 measured text-faint sm:pl-5">{i + 1}</td>
-                    <td className="px-2 py-2.5 font-medium text-ink"><ManagerName id={o.id} /></td>
-                    <td className={`px-2 py-2.5 text-right font-semibold measured ${o.avgGrade >= 0 ? "text-ok" : "text-bad"}`}>
-                      {sign(o.avgGrade)}
-                    </td>
-                    <td className="py-2.5 pl-2 pr-4 text-right measured text-muted sm:pr-5">{o.picks}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <section>
+        <h2 className="section-title">Wer draftet die besten {POS_LABEL[pos] ?? pos}?</h2>
+        <p className="mt-2 text-muted">Ø Note je Manager. Die Balken gehen von der Null aus nach rechts (besser als erwartet) oder links.</p>
+        <ol className="mt-4 border-t-2 border-ink">
+          {current.ownerRankings.map((o) => (
+            <li key={o.id} className="flex min-h-14 items-center gap-2 border-b border-rule">
+              <ManagerName id={o.id} className="w-[5.75rem] shrink-0 font-bold sm:w-32" />
+              <span aria-hidden className="relative h-6 flex-1">
+                <span className="absolute inset-y-[-0.5rem] left-1/2 w-0.5 bg-ink" />
+                <span className="absolute inset-y-0" style={{
+                  background: MANAGER_COLORS[o.id],
+                  width: `${(Math.abs(o.avgGrade) / max) * 50}%`,
+                  ...(o.avgGrade >= 0 ? { left: "50%" } : { right: "50%" }),
+                }} />
+              </span>
+              <span className="w-24 shrink-0 text-right sm:w-32">
+                <span className={`score block text-lg ${o.avgGrade >= 0 ? "text-ok" : "text-bad"}`}>{sign(o.avgGrade)}</span>
+                <span className="block text-xs tabular-nums text-muted">{o.picks} Picks<span className="max-sm:hidden">, </span><span className="max-sm:block">{o.positive} positiv</span></span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <PickTable title="Beste 5 Picks" rows={current.top5} tone="positive" />
-        <PickTable title="Schlechteste 5 Picks" rows={current.worst5} tone="negative" />
+      <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
+        <PickList title="Die fünf besten Picks" rows={current.top5} tone="positive" />
+        <PickList title="Die fünf schlechtesten Picks" rows={current.worst5} tone="negative" />
       </div>
     </div>
   );
